@@ -16,3 +16,8 @@ CREATE TABLE system_users (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,    
     FOREIGN KEY (role_id) REFERENCES user_roles(id)
 );
+
+ALTER TABLE system_users
+  ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
+

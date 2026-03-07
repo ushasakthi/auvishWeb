@@ -1,21 +1,53 @@
 <?php
 session_start();
 
-$valid_username = "admin123";
-$valid_password = "vv123";
+if (!empty($_SESSION["admin_user_id"])) {
+    header("Location: ../dashboard/index.php");
+    exit;
+}
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'] ?? '';
-    $password = $_POST['password'] ?? '';
-    if ($username === $valid_username && $password === $valid_password) {
-        $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
-        echo "<script>
-                setTimeout(function() {
-                    window.location.href = '../dashboard/index.php';
-                }, 3000); // Redirect after 3 seconds
-              </script>";
+$message = "";
+$message_class = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $email = trim($_POST["email"] ?? "");
+    $password = $_POST["password"] ?? "";
+
+    if ($email === "" || $password === "") {
+        $message = "Email and password are required.";
+        $message_class = "error";
     } else {
-        $_SESSION['message'] = "<span style='color: red;'>Incorrect username or password.</span>";
+        $conn = new mysqli("localhost", "root", "", "auvishWeb");
+        if ($conn->connect_error) {
+            $message = "Database connection failed.";
+            $message_class = "error";
+        } else {
+            $stmt = $conn->prepare("SELECT id, role_id, email, password, first_name, last_name, is_active FROM system_users WHERE email = ? LIMIT 1");
+            if ($stmt) {
+                $stmt->bind_param("s", $email);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                $user = $result->fetch_assoc();
+                $stmt->close();
+
+                if ($user && (int)$user["is_active"] === 1 && password_verify($password, $user["password"])) {
+                    $_SESSION["admin_user_id"] = (int)$user["id"];
+                    $_SESSION["admin_role_id"] = (int)$user["role_id"];
+                    $_SESSION["admin_email"] = $user["email"];
+                    $_SESSION["admin_name"] = trim(($user["first_name"] ?? "") . " " . ($user["last_name"] ?? ""));
+                    header("Location: ../dashboard/index.php");
+                    exit;
+                }
+
+                $message = "Invalid credentials or inactive account.";
+                $message_class = "error";
+            } else {
+                $message = "Login query failed.";
+                $message_class = "error";
+            }
+
+            $conn->close();
+        }
     }
 }
 ?>
@@ -108,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: block;
       }
 
-      input[type="text"],
+      input[type="email"],
       input[type="password"] {
             width: 100%;
             border: 1px solid var(--line);
@@ -145,6 +177,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 0.92rem;
       }
 
+      .message.error {
+            color: #a63232;
+      }
+
       .auth-links {
             margin-top: 0.8rem;
             text-align: center;
@@ -166,8 +202,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1>Admin Login</h1>
         <form method="POST">
             <div>
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
             </div>
 
             <div>
@@ -178,25 +214,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit">Login</button>
         </form>
 
-        <!-- Display the message -->
-        <p class="message" id="message">
-            <?php 
-            if (isset($_SESSION['message'])) {
-                echo $_SESSION['message']; 
-                unset($_SESSION['message']); 
-            }
-            ?>
-        </p>
+        <p class="message <?php echo htmlspecialchars($message_class); ?>" id="message"><?php echo htmlspecialchars($message); ?></p>
+        <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
         <p class="auth-links"><a href="../../customer/home-page/Home.php">Back to store</a></p>
     </div>
 
     <script>
-        
         const messageElement = document.getElementById('message');
-        if (messageElement && messageElement.innerHTML.trim() !== '') {
+        if (messageElement && messageElement.textContent.trim() !== '') {
             setTimeout(() => {
-                messageElement.innerHTML = ''; 
-            }, 3000);
+                messageElement.textContent = '';
+            }, 4000);
         }
     </script>
 
