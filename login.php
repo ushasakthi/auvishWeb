@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
 
   
-    $conn = new mysqli('localhost', 'root', '', 'Velvetvogue');
+    $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
     if ($conn->connect_error) {
         die('Connection failed: ' . $conn->connect_error);
     }   

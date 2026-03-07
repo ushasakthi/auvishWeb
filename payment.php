@@ -1,8 +1,8 @@
 <?php 
 session_start();
 
-// Database connection for Velvetvogue database
-$conn = new mysqli('localhost', 'root', '', 'Velvetvogue');
+// Database connection for auvishWeb database
+$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 
 
 if ($conn->connect_error) {

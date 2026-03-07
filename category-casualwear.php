@@ -41,7 +41,7 @@ session_start();
       <div class="product-grid">
       <?php
           // Database connection
-          $conn = new mysqli('localhost', 'root', '', 'Velvetvogue');
+          $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 
      
           if ($conn->connect_error) {

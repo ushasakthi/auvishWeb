@@ -3,7 +3,7 @@ include("header.php");
 
 if (isset($_POST['submit'])) {
     // Database connection
-    $conn = new mysqli('localhost', 'root', '', 'Velvetvogue');
+    $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 
     
     if ($conn->connect_error) {
