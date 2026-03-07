@@ -10,7 +10,7 @@ session_start();
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Prata&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="category-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -29,8 +29,8 @@ session_start();
       <input type="text" placeholder="Search for products..." />
     </div>
     <div class="auth-links">
-      <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   </header>
   <main>
@@ -58,7 +58,7 @@ session_start();
               while ($row = $result->fetch_assoc()) {
                   ?>
                   <div class="product-card">
-                      <img src="admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
+                      <img src="../../admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
                       <h3><?php echo $row['name']; ?></h3>
                       <p class="description"><?php echo $row['description']; ?></p>
                       <p class="price">$<?php echo $row['price']; ?></p>
@@ -94,7 +94,7 @@ session_start();
       <div class="product-grid">
       <!-- Product 1 -->
 <div class="product-card">
-  <img src="image/image68.jpeg" alt="Casual Puff Hand Frock">
+  <img src="../../Image/image68.jpeg" alt="Casual Puff Hand Frock">
   <h3>Casual Puff Hand Frock</h3>
   <p class="description">A stylish puff-hand frock, perfect for casual outings and relaxed events.</p>
   <p class="price">$130</p>
@@ -123,7 +123,7 @@ session_start();
 
 <!-- Product 2 -->
 <div class="product-card">
-  <img src="image/image69.jpeg" alt="Women Sporty Wear">
+  <img src="../../Image/image69.jpeg" alt="Women Sporty Wear">
   <h3>Women Sporty Wear</h3>
   <p class="description">Comfortable and trendy sporty wear for your fitness routine or casual wear.</p>
   <p class="price">$170</p>
@@ -152,7 +152,7 @@ session_start();
 
 <!-- Product 3 -->
 <div class="product-card">
-  <img src="image/image70.jpeg" alt="Full Neck T Shirt with Pant">
+  <img src="../../Image/image70.jpeg" alt="Full Neck T Shirt with Pant">
   <h3>Full Neck T-Shirt with Pant</h3>
   <p class="description">A comfortable full-neck t-shirt paired with pants for a stylish casual look.</p>
   <p class="price">$105</p>
@@ -181,7 +181,7 @@ session_start();
 
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image71.jpeg" alt="Trendy Pants">
+  <img src="../../Image/image71.jpeg" alt="Trendy Pants">
   <h3>Trendy Pants</h3>
   <p class="description">Fashionable and comfortable trendy pants perfect for any casual occasion.</p>
   <p class="price">$150</p>
@@ -210,7 +210,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image72.jpeg" alt="Women Casual Shirt">
+  <img src="../../Image/image72.jpeg" alt="Women Casual Shirt">
   <h3>Women Casual Shirt</h3>
   <p class="description">A comfortable and stylish casual shirt, perfect for a day out with friends.</p>
   <p class="price">$100</p>
@@ -239,7 +239,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image73.jpeg" alt="Velvet Full Sleeve Long Frock">
+  <img src="../../Image/image73.jpeg" alt="Velvet Full Sleeve Long Frock">
   <h3>Velvet Full Sleeve Long Frock</h3>
   <p class="description">A luxurious velvet full-sleeve long frock, perfect for casual and semi-casual occasions.</p>
   <p class="price">$145</p>
@@ -268,7 +268,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image74.jpeg" alt="V Neck Short Sleeve T-Shirt">
+  <img src="../../Image/image74.jpeg" alt="V Neck Short Sleeve T-Shirt">
   <h3>V Neck Short Sleeve T-Shirt</h3>
   <p class="description">A comfortable V-neck short sleeve t-shirt for a laid-back, casual look.</p>
   <p class="price">$190</p>
@@ -296,7 +296,7 @@ session_start();
 </div>
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image75.jpeg" alt="Long Skirt and Blouse">
+  <img src="../../Image/image75.jpeg" alt="Long Skirt and Blouse">
   <h3>Long Skirt and Blouse</h3>
   <p class="description">A graceful long skirt paired with a matching blouse, perfect for elegant and casual outings.</p>
   <p class="price">$200</p>
@@ -325,7 +325,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image76.jpeg" alt="Button Frock with Shirt Neck">
+  <img src="../../Image/image76.jpeg" alt="Button Frock with Shirt Neck">
   <h3>Button Frock with Shirt Neck</h3>
   <p class="description">A charming button-up frock with a stylish shirt collar, perfect for both casual and casual occasions.</p>
   <p class="price">$160</p>
@@ -354,7 +354,7 @@ session_start();
 
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image77.jpeg" alt="Denim Skirt">
+  <img src="../../Image/image77.jpeg" alt="Denim Skirt">
   <h3>Denim Skirt</h3>
   <p class="description">A classic denim skirt that provides comfort and style for everyday wear.</p>
   <p class="price">$100</p>
@@ -383,7 +383,7 @@ session_start();
 
 <!-- Product 11 -->
 <div class="product-card">
-  <img src="image/image78.jpeg" alt="Denim Trouser">
+  <img src="../../Image/image78.jpeg" alt="Denim Trouser">
   <h3>Denim Trouser</h3>
   <p class="description">Comfortable denim trousers for a stylish, laid-back look, ideal for casual outings.</p>
   <p class="price">$230</p>
@@ -412,7 +412,7 @@ session_start();
 
 <!-- Product 12 -->
 <div class="product-card">
-  <img src="image/image79.jpg" alt="Trendy Full Sleeve Shirt and Short Skirt">
+  <img src="../../Image/image79.jpg" alt="Trendy Full Sleeve Shirt and Short Skirt">
   <h3>Trendy Full Sleeve Shirt and Short Skirt</h3>
   <p class="description">A trendy full-sleeve shirt paired with a short skirt for a fashionable and youthful look.</p>
   <p class="price">$185</p>
@@ -441,7 +441,7 @@ session_start();
 
 <!-- Product 13 -->
 <div class="product-card">
-  <img src="image/image80.jpg" alt="Long Leggings">
+  <img src="../../Image/image80.jpg" alt="Long Leggings">
   <h3>Long Leggings</h3>
   <p class="description">Comfortable and stylish long leggings, great for workouts, casual wear, or lounging.</p>
   <p class="price">$95</p>
@@ -470,7 +470,7 @@ session_start();
 
 <!-- Product 14 -->
 <div class="product-card">
-  <img src="image/image81.jpg" alt="V Neck Frock">
+  <img src="../../Image/image81.jpg" alt="V Neck Frock">
   <h3>V Neck Frock</h3>
   <p class="description">A flattering V-neck frock, perfect for a smart yet relaxed casual appearance.</p>
   <p class="price">$170</p>
@@ -499,7 +499,7 @@ session_start();
 
 <!-- Product 15 -->
 <div class="product-card">
-  <img src="image/image82.jpeg" alt="Denim Shirt">
+  <img src="../../Image/image82.jpeg" alt="Denim Shirt">
   <h3>Denim Shirt</h3>
   <p class="description">A classic denim shirt, stylish and versatile for both casual and semi-casual wear.</p>
   <p class="price">$150</p>
@@ -532,7 +532,7 @@ session_start();
   <div class="product-grid">
   <!-- Product 1 -->
   <div class="product-card">
-    <img src="image/image85.jpeg" alt="Stripes Full Sleeve T-Shirt">
+    <img src="../../Image/image85.jpeg" alt="Stripes Full Sleeve T-Shirt">
     <h3>Stripes Full Sleeve T-Shirt</h3>
     <p class="description">A stylish full sleeve t-shirt with stripes, perfect for casual outings and 
       comfort.</p>
@@ -558,7 +558,7 @@ session_start();
 
   <!-- Product 2 -->
   <div class="product-card">
-    <img src="image/image86.jpeg" alt="Short Sleeve Neck T-Shirt">
+    <img src="../../Image/image86.jpeg" alt="Short Sleeve Neck T-Shirt">
     <h3>Short Sleeve Neck T-Shirt</h3>
     <p class="description">Comfortable and breathable short sleeve neck t-shirt for casual wear.</p>
     <p class="price">$130</p>
@@ -583,7 +583,7 @@ session_start();
 
   <!-- Product 3 -->
   <div class="product-card">
-    <img src="image/image87.jpeg" alt="Casual Shorts">
+    <img src="../../Image/image87.jpeg" alt="Casual Shorts">
     <h3>Casual Shorts</h3>
     <p class="description">Comfortable casual shorts for summer and easygoing days.</p>
     <p class="price">$225</p>
@@ -607,7 +607,7 @@ session_start();
   </div>
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image88.jpeg" alt="Casual Full Sleeve T-Shirt">
+  <img src="../../Image/image88.jpeg" alt="Casual Full Sleeve T-Shirt">
   <h3>Casual Full Sleeve T-Shirt</h3>
   <p class="description">A comfortable and stylish full sleeve T-shirt for casual outings.</p>
   <p class="price">$300</p>
@@ -626,7 +626,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image89.jpeg" alt="Denim Set">
+  <img src="../../Image/image89.jpeg" alt="Denim Set">
   <h3>Denim Set</h3>
   <p class="description">A stylish denim set for a trendy look.</p>
   <p class="price">$190</p>
@@ -645,7 +645,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image90.jpeg" alt="Full Sleeve Shirt">
+  <img src="../../Image/image90.jpeg" alt="Full Sleeve Shirt">
   <h3>Full Sleeve Shirt</h3>
   <p class="description">A classic full sleeve shirt for a sharp appearance.</p>
   <p class="price">$150</p>
@@ -664,7 +664,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image91.jpeg" alt="Denim Trouser">
+  <img src="../../Image/image91.jpeg" alt="Denim Trouser">
   <h3>Denim Trouser</h3>
   <p class="description">Durable denim trousers, perfect for any casual setting.</p>
   <p class="price">$250</p>
@@ -683,7 +683,7 @@ session_start();
 
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image92.jpeg" alt="Casual Shirt with Inner T-Shirt">
+  <img src="../../Image/image92.jpeg" alt="Casual Shirt with Inner T-Shirt">
   <h3>Casual Shirt with Inner T-Shirt</h3>
   <p class="description">A fashionable shirt paired with a matching inner T-shirt.</p>
   <p class="price">$400</p>
@@ -702,7 +702,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image93.jpeg" alt="High Neck Full Sleeve T-Shirt">
+  <img src="../../Image/image93.jpeg" alt="High Neck Full Sleeve T-Shirt">
   <h3>High Neck Full Sleeve T-Shirt</h3>
   <p class="description">Stay cozy with this high neck full sleeve T-shirt.</p>
   <p class="price">$350</p>
@@ -720,7 +720,7 @@ session_start();
 </div>
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image94.jpg" alt="Casual Shirts">
+  <img src="../../Image/image94.jpg" alt="Casual Shirts">
   <h3>Casual Shirts</h3>
   <p class="description">Lightweight casual shirts for a relaxed and stylish look.</p>
   <p class="price">$500</p>
@@ -739,7 +739,7 @@ session_start();
 
 <!-- Product 11 -->
 <div class="product-card">
-  <img src="image/image95.jpg" alt="Floral Casual Shirts">
+  <img src="../../Image/image95.jpg" alt="Floral Casual Shirts">
   <h3>Floral Casual Shirts</h3>
   <p class="description">Vibrant floral-patterned casual shirts for a unique style.</p>
   <p class="price">$150</p>
@@ -758,7 +758,7 @@ session_start();
 
 <!-- Product 12 -->
 <div class="product-card">
-  <img src="image/image96.jpeg" alt="Shorts">
+  <img src="../../Image/image96.jpeg" alt="Shorts">
   <h3>Shorts</h3>
   <p class="description">Comfortable and breathable shorts for casual wear.</p>
   <p class="price">$200</p>
@@ -777,7 +777,7 @@ session_start();
 
 <!-- Product 13 -->
 <div class="product-card">
-  <img src="image/image97.jpeg" alt="Full Sleeve Shirt with Trouser">
+  <img src="../../Image/image97.jpeg" alt="Full Sleeve Shirt with Trouser">
   <h3>Full Sleeve Shirt with Trouser</h3>
   <p class="description">A smart combination of a full sleeve shirt and matching trouser.</p>
   <p class="price">$450</p>
@@ -796,7 +796,7 @@ session_start();
 
 <!-- Product 14 -->
 <div class="product-card">
-  <img src="image/image98.jpeg" alt="Casual Trouser">
+  <img src="../../Image/image98.jpeg" alt="Casual Trouser">
   <h3>Casual Trouser</h3>
   <p class="description">Classic and comfortable casual trousers for everyday wear.</p>
   <p class="price">$180</p>
@@ -815,7 +815,7 @@ session_start();
 
 <!-- Product 15 -->
 <div class="product-card">
-  <img src="image/image99.jpeg" alt="Stripes Wear">
+  <img src="../../Image/image99.jpeg" alt="Stripes Wear">
   <h3>Stripes Wear</h3>
   <p class="description">A stylish striped outfit for a modern look.</p>
   <p class="price">$190</p>
@@ -838,7 +838,7 @@ session_start();
   <div class="product-grid">
     <!-- Product 1 -->
 <div class="product-card">
-  <img src="image/image100.jpeg" alt="Kid Boy Shorts with T-Shirt">
+  <img src="../../Image/image100.jpeg" alt="Kid Boy Shorts with T-Shirt">
   <h3>Kid Boy Shorts with T-Shirt</h3>
   <p class="description">A comfortable and stylish set for active kids.</p>
   <p class="price">$125</p>
@@ -860,7 +860,7 @@ session_start();
 
 <!-- Product 2 -->
 <div class="product-card">
-  <img src="image/image109.jpeg" alt="Kid Girl T-Shirt">
+  <img src="../../Image/image109.jpeg" alt="Kid Girl T-Shirt">
   <h3>Kid Girl T-Shirt</h3>
   <p class="description">A cute and comfy T-shirt for everyday wear.</p>
   <p class="price">$150</p>
@@ -882,7 +882,7 @@ session_start();
 
 <!-- Product 3 -->
 <div class="product-card">
-  <img src="image/image101.jpeg" alt="Kid Boy Full Sleeve T-Shirt">
+  <img src="../../Image/image101.jpeg" alt="Kid Boy Full Sleeve T-Shirt">
   <h3>Kid Boy Full Sleeve T-Shirt</h3>
   <p class="description">Stylish and cozy full-sleeve T-shirt for boys.</p>
   <p class="price">$200</p>
@@ -904,7 +904,7 @@ session_start();
 
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image107.jpeg" alt="Kid Girl Denim Shirt">
+  <img src="../../Image/image107.jpeg" alt="Kid Girl Denim Shirt">
   <h3>Kid Girl Denim Shirt</h3>
   <p class="description">Trendy denim shirt for girls, perfect for outings.</p>
   <p class="price">$130</p>
@@ -926,7 +926,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image102.jpeg" alt="Kid Boy Shirt with Inner T-Shirt">
+  <img src="../../Image/image102.jpeg" alt="Kid Boy Shirt with Inner T-Shirt">
   <h3>Kid Boy Shirt with Inner T-Shirt</h3>
   <p class="description">A stylish layered look for boys.</p>
   <p class="price">$128</p>
@@ -948,7 +948,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image104.jpeg" alt="Kid Girl Ruffle Long Set">
+  <img src="../../Image/image104.jpeg" alt="Kid Girl Ruffle Long Set">
   <h3>Kid Girl Ruffle Long Set</h3>
   <p class="description">Adorable ruffle outfit set for special occasions.</p>
   <p class="price">$180</p>
@@ -970,7 +970,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image103.jpeg" alt="Kid Boy Printed T-Shirt with Shorts Set">
+  <img src="../../Image/image103.jpeg" alt="Kid Boy Printed T-Shirt with Shorts Set">
   <h3>Kid Boy Printed T-Shirt with Shorts Set</h3>
   <p class="description">Fun and playful outfit set for boys.</p>
   <p class="price">$220</p>
@@ -992,7 +992,7 @@ session_start();
 
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image105.jpeg" alt="Kid Girl Sun Suit Dress">
+  <img src="../../Image/image105.jpeg" alt="Kid Girl Sun Suit Dress">
   <h3>Kid Girl Sun Suit Dress</h3>
   <p class="description">Bright and breezy dress perfect for summer.</p>
   <p class="price">$180</p>
@@ -1014,7 +1014,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image108.jpeg" alt="Kid Boy Denim Wear">
+  <img src="../../Image/image108.jpeg" alt="Kid Boy Denim Wear">
   <h3>Kid Boy Denim Wear</h3>
   <p class="description">Durable and trendy denim outfit for boys.</p>
   <p class="price">$140</p>
@@ -1036,7 +1036,7 @@ session_start();
 
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image106.jpeg" alt="Kid Girl Shirt">
+  <img src="../../Image/image106.jpeg" alt="Kid Girl Shirt">
   <h3>Kid Girl Shirt</h3>
   <p class="description">Chic and versatile shirt for girls.</p>
   <p class="price">$250</p>

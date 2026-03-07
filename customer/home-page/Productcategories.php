@@ -354,8 +354,8 @@
       <input type="text" placeholder="Search for products...">
     </div>
     <div class="auth-links">
-      <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   </header>
 
@@ -411,7 +411,7 @@
       <h2 class="heading">Product <span>Categories</span></h2>
       <div class="category-grid">
         <div class="category-card" data-gender="all" data-category="casualwear" data-size="all" data-price="36.89">
-          <img src="image/image45.jpeg" alt="Casualwear">
+          <img src="../../Image/image45.jpeg" alt="Casualwear">
           <div class="card-content">
             <h3>Casualwear</h3>
             <p>Trendy casual outfits for daily wear.</p>
@@ -420,7 +420,7 @@
         </div>
 
         <div class="category-card" data-gender="male" data-category="formalwear" data-size="m" data-price="30.69">
-          <img src="image/image46.jpeg" alt="Formalwear">
+          <img src="../../Image/image46.jpeg" alt="Formalwear">
           <div class="card-content">
             <h3>Formalwear</h3>
             <p>Elegant attire for special occasions.</p>
@@ -429,7 +429,7 @@
         </div>
 
         <div class="category-card" data-gender="all" data-category="accessories" data-size="all" data-price="9.89">
-          <img src="image/image11.png" alt="Accessories">
+          <img src="../../Image/image11.png" alt="Accessories">
           <div class="card-content">
             <h3>Accessories</h3>
             <p>Complete your look with stylish accessories.</p>

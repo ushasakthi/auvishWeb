@@ -12,7 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" type="text/css" href="admin.css">
+    <link rel="stylesheet" type="text/css" href="../admin.css">
     <style>
         :root {
             --bg: #f8f4ef;
@@ -123,16 +123,22 @@
         </div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link active" href="index.php"><i class="fas fa-home"></i>Home</a>
+                <a class="nav-link active" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
+                <a class="nav-link" href="../products/add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+                <a class="nav-link" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>
+                <a class="nav-link" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../auth/logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>
             </li>
         </ul>
     </div>
