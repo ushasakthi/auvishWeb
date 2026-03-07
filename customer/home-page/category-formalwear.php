@@ -10,7 +10,7 @@ session_start();
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Prata&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="category-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -29,8 +29,8 @@ session_start();
       <input type="text" placeholder="Search for products..." />
     </div>
     <div class="auth-links">
-      <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   </header>
 
@@ -59,7 +59,7 @@ session_start();
               while ($row = $result->fetch_assoc()) {
                   ?>
                   <div class="product-card">
-                      <img src="admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
+                      <img src="../../admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
                       <h3><?php echo $row['name']; ?></h3>
                       <p class="description"><?php echo $row['description']; ?></p>
                       <p class="price">$<?php echo $row['price']; ?></p>
@@ -95,7 +95,7 @@ session_start();
       <div class="product-grid">
 <!-- Product 1 -->
 <div class="product-card">
-  <img src="image/image110.jpeg" alt="High Neck T-Shirt with Coat">
+  <img src="../../Image/image110.jpeg" alt="High Neck T-Shirt with Coat">
   <h3>High Neck T-Shirt with Coat</h3>
   <p class="description">Elegant and stylish, perfect for formal occasions.</p>
   <p class="price">$145</p>
@@ -124,7 +124,7 @@ session_start();
 
 <!-- Product 2 -->
 <div class="product-card">
-  <img src="image/image111.jpeg" alt="Sleeveless T-Shirt with Coat Set">
+  <img src="../../Image/image111.jpeg" alt="Sleeveless T-Shirt with Coat Set">
   <h3>Sleeveless T-Shirt with Coat Set</h3>
   <p class="description">A sophisticated two-piece set for a professional look.</p>
   <p class="price">$150</p>
@@ -153,7 +153,7 @@ session_start();
 
 <!-- Product 3 -->
 <div class="product-card">
-  <img src="image/image112.jpeg" alt="Sleeveless Formal Suit with Pockets">
+  <img src="../../Image/image112.jpeg" alt="Sleeveless Formal Suit with Pockets">
   <h3>Sleeveless Formal Suit with Pockets</h3>
   <p class="description">A chic sleeveless suit with functional pockets.</p>
   <p class="price">$200</p>
@@ -182,7 +182,7 @@ session_start();
 
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image113.jpeg" alt="Formal Pants">
+  <img src="../../Image/image113.jpeg" alt="Formal Pants">
   <h3>Formal Pants</h3>
   <p class="description">Classic straight-cut pants for office wear.</p>
   <p class="price">$140</p>
@@ -213,7 +213,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image114.jpeg" alt="Formal Coat with Short Skirt">
+  <img src="../../Image/image114.jpeg" alt="Formal Coat with Short Skirt">
   <h3>Formal Coat with Short Skirt</h3>
   <p class="description">A modern and stylish coat-skirt combination.</p>
   <p class="price">$170</p>
@@ -242,7 +242,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image115.jpeg" alt="Full Raffle Formal Suit">
+  <img src="../../Image/image115.jpeg" alt="Full Raffle Formal Suit">
   <h3>Full Raffle Formal Suit</h3>
   <p class="description">An elegant formal suit with unique raffle details.</p>
   <p class="price">$280</p>
@@ -272,7 +272,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image116.jpeg" alt="Short Sleeve V-Neck Formal Attire">
+  <img src="../../Image/image116.jpeg" alt="Short Sleeve V-Neck Formal Attire">
   <h3>Short Sleeve V-Neck Formal Attire</h3>
   <p class="description">A trendy and comfortable formal V-neck outfit.</p>
   <p class="price">$155</p>
@@ -301,7 +301,7 @@ session_start();
 
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image117.jpeg" alt="Button-Up Formal Full Sleeve Wear">
+  <img src="../../Image/image117.jpeg" alt="Button-Up Formal Full Sleeve Wear">
   <h3>Button-Up Formal Full Sleeve Wear</h3>
   <p class="description">A classic full-sleeve formal shirt with buttons.</p>
   <p class="price">$135</p>
@@ -331,7 +331,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image118.jpeg" alt="V-Neck Shirt">
+  <img src="../../Image/image118.jpeg" alt="V-Neck Shirt">
   <h3>V-Neck Shirt</h3>
   <p class="description">A versatile V-neck shirt ideal for formal or casual wear.</p>
   <p class="price">$230</p>
@@ -360,7 +360,7 @@ session_start();
 
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image119.jpeg" alt="Shirt with Short Skirt">
+  <img src="../../Image/image119.jpeg" alt="Shirt with Short Skirt">
   <h3>Shirt with Short Skirt</h3>
   <p class="description">A modern shirt and skirt combination for business meetings.</p>
   <p class="price">$165</p>
@@ -390,7 +390,7 @@ session_start();
 
 <!-- Product 11 -->
 <div class="product-card">
-  <img src="image/image120.jpeg" alt="Shirt with Formal Pant">
+  <img src="../../Image/image120.jpeg" alt="Shirt with Formal Pant">
   <h3>Shirt with Formal Pant</h3>
   <p class="description">A timeless shirt and pant set for a formal appearance.</p>
   <p class="price">$170</p>
@@ -419,7 +419,7 @@ session_start();
 
 <!-- Product 12 -->
 <div class="product-card">
-  <img src="image/image121.jpeg" alt="Diana Formal Wear">
+  <img src="../../Image/image121.jpeg" alt="Diana Formal Wear">
   <h3>Diana Formal Wear</h3>
   <p class="description">A luxurious and elegant set for high-profile occasions.</p>
   <p class="price">$120</p>
@@ -454,7 +454,7 @@ session_start();
   <div class="product-grid">
   <!-- Product 1 -->
 <div class="product-card">
-  <img src="image/image122.jpeg" alt="High Neck Flip Suit">
+  <img src="../../Image/image122.jpeg" alt="High Neck Flip Suit">
   <h3>High Neck Flip Suit</h3>
   <p class="description">A stylish high neck suit for formal occasions.</p>
   <p class="price">$120</p> 
@@ -479,7 +479,7 @@ session_start();
 
 <!-- Product 2 -->
 <div class="product-card">
-  <img src="image/image124.jpeg" alt="Formal Shirt and Trouser">
+  <img src="../../Image/image124.jpeg" alt="Formal Shirt and Trouser">
   <h3>Formal Shirt and Trouser</h3>
   <p class="description">Perfect for office wear or formal events.</p>
   <p class="price">$180</p>
@@ -508,7 +508,7 @@ session_start();
 
 <!-- Product 3 -->
 <div class="product-card">
-  <img src="image/image123.jpeg" alt="High Neck Coat Suit">
+  <img src="../../Image/image123.jpeg" alt="High Neck Coat Suit">
   <h3>High Neck Coat Suit</h3>
   <p class="description">A sophisticated and elegant high neck coat suit.</p>
   <p class="price">$250</p>
@@ -537,7 +537,7 @@ session_start();
 
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image125.jpeg" alt="Floral Coat Suit">
+  <img src="../../Image/image125.jpeg" alt="Floral Coat Suit">
   <h3>Floral Coat Suit</h3>
   <p class="description">A stylish floral pattern suit perfect for special events.</p>
   <p class="price">$135</p>
@@ -566,7 +566,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image126.jpeg" alt="Formal Coat without Inner Shirt">
+  <img src="../../Image/image126.jpeg" alt="Formal Coat without Inner Shirt">
   <h3>Formal Coat without Inner Shirt</h3>
   <p class="description">A sharp formal coat, perfect for pairing with shirts.</p>
   <p class="price">$190</p>
@@ -595,7 +595,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image127.jpeg" alt="V Style Shirt with Coat">
+  <img src="../../Image/image127.jpeg" alt="V Style Shirt with Coat">
   <h3>V Style Shirt with Coat</h3>
   <p class="description">A modern V-style shirt with a sophisticated coat.</p>
   <p class="price">$150</p>
@@ -625,7 +625,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image128.jpeg" alt="Formal Coat with Tie Set">
+  <img src="../../Image/image128.jpeg" alt="Formal Coat with Tie Set">
   <h3>Formal Coat with Tie Set</h3>
   <p class="description">A complete formal look with a tie and coat set.</p>
   <p class="price">$240</p>
@@ -654,7 +654,7 @@ session_start();
 
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image129.jpeg" alt="Long Button Coat">
+  <img src="../../Image/image129.jpeg" alt="Long Button Coat">
   <h3>Long Button Coat</h3>
   <p class="description">A long stylish coat with button detailing.</p>
   <p class="price">$330</p>
@@ -683,7 +683,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image130.jpeg" alt="Rajasthani Style Neck Full Sleeve Attire">
+  <img src="../../Image/image130.jpeg" alt="Rajasthani Style Neck Full Sleeve Attire">
   <h3>Rajasthani Style Neck Full Sleeve Attire</h3>
   <p class="description">A unique and traditional Rajasthani style outfit.</p>
   <p class="price">$175</p>
@@ -714,7 +714,7 @@ session_start();
 
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image131.jpeg" alt="Pakistani Sherwani">
+  <img src="../../Image/image131.jpeg" alt="Pakistani Sherwani">
   <h3>Pakistani Sherwani</h3>
   <p class="description">Traditional Pakistani Sherwani for weddings and formal events.</p>
   <p class="price">$200</p>
@@ -744,7 +744,7 @@ session_start();
 
 <!-- Product 11 -->
 <div class="product-card">
-  <img src="image/image132.jpeg" alt="Short Sleeve Formal Shirt with Sleeveless Coat">
+  <img src="../../Image/image132.jpeg" alt="Short Sleeve Formal Shirt with Sleeveless Coat">
   <h3>Short Sleeve Formal Shirt with Sleeveless Coat</h3>
   <p class="description">A stylish short sleeve shirt with a formal sleeveless coat.</p>
   <p class="price">$195</p>
@@ -774,7 +774,7 @@ session_start();
 
 <!-- Product 12 -->
 <div class="product-card">
-  <img src="image/image133.jpeg" alt="Formal T-Shirt with Long Trouser">
+  <img src="../../Image/image133.jpeg" alt="Formal T-Shirt with Long Trouser">
   <h3>Formal T-Shirt with Long Trouser</h3>
   <p class="description">A modern formal T-shirt and trouser set.</p>
   <p class="price">$160</p>
@@ -809,7 +809,7 @@ session_start();
   <div class="product-grid">
 <!-- Product 1 -->
 <div class="product-card">
-  <img src="image/image134.jpeg" alt="Kid Boy Formal Coat with Tie">
+  <img src="../../Image/image134.jpeg" alt="Kid Boy Formal Coat with Tie">
   <h3>Kid Boy Formal Coat with Tie</h3>
   <p class="description">Classic formal coat paired with a stylish tie.</p>
   <p class="price">$120</p>
@@ -835,7 +835,7 @@ session_start();
 
 <!-- Product 2 -->
 <div class="product-card">
-  <img src="image/image140.jpeg" alt="Kid Girl Velvet Long Frock">
+  <img src="../../Image/image140.jpeg" alt="Kid Girl Velvet Long Frock">
   <h3>Kid Girl Velvet Long Frock</h3>
   <p class="description">Elegant long velvet frock perfect for formal occasions.</p>
   <p class="price">$150</p>
@@ -864,7 +864,7 @@ session_start();
 
 <!-- Product 3 -->
 <div class="product-card">
-  <img src="image/image135.jpeg" alt="Kid Boy Formal Sleeveless Coat">
+  <img src="../../Image/image135.jpeg" alt="Kid Boy Formal Sleeveless Coat">
   <h3>Kid Boy Formal Sleeveless Coat</h3>
   <p class="description">Stylish sleeveless coat for boys, ideal for formal wear.</p>
   <p class="price">$200</p>
@@ -893,7 +893,7 @@ session_start();
 
 <!-- Product 4 -->
 <div class="product-card">
-  <img src="image/image141.jpeg" alt="Kid Girl Long Coat with V-Style Neck">
+  <img src="../../Image/image141.jpeg" alt="Kid Girl Long Coat with V-Style Neck">
   <h3>Kid Girl Long Coat with V-Style Neck</h3>
   <p class="description">Chic long coat with a stylish V-neck design for girls.</p>
   <p class="price">$200</p>
@@ -922,7 +922,7 @@ session_start();
 
 <!-- Product 5 -->
 <div class="product-card">
-  <img src="image/image137.jpeg" alt="Kid Boy Formal Shirts with Trouser">
+  <img src="../../Image/image137.jpeg" alt="Kid Boy Formal Shirts with Trouser">
   <h3>Kid Boy Formal Shirts with Trouser</h3>
   <p class="description">Formal shirt and trouser set for boys, a classic ensemble.</p>
   <p class="price">$180</p>
@@ -951,7 +951,7 @@ session_start();
 
 <!-- Product 6 -->
 <div class="product-card">
-  <img src="image/image138.jpeg" alt="Kid Boy Coat with Inner T-Shirt">
+  <img src="../../Image/image138.jpeg" alt="Kid Boy Coat with Inner T-Shirt">
   <h3>Kid Boy Coat with Inner T-Shirt</h3>
   <p class="description">Trendy coat with a comfortable inner T-shirt for boys.</p>
   <p class="price">$230</p>
@@ -980,7 +980,7 @@ session_start();
 
 <!-- Product 7 -->
 <div class="product-card">
-  <img src="image/image142.jpeg" alt="Kid Girl Diana Formal Attire">
+  <img src="../../Image/image142.jpeg" alt="Kid Girl Diana Formal Attire">
   <h3>Kid Girl Diana Formal Attire</h3>
   <p class="description">Graceful Diana-style formal outfit for girls.</p>
   <p class="price">$220</p>
@@ -1008,7 +1008,7 @@ session_start();
 </div>
 <!-- Product 8 -->
 <div class="product-card">
-  <img src="image/image143.jpeg" alt="Kid Girl Formal Bow Frock">
+  <img src="../../Image/image143.jpeg" alt="Kid Girl Formal Bow Frock">
   <h3>Kid Girl Formal Bow Frock</h3>
   <p class="description">Charming frock with a bow design, perfect for formal events.</p>
   <p class="price">$150</p>
@@ -1037,7 +1037,7 @@ session_start();
 
 <!-- Product 9 -->
 <div class="product-card">
-  <img src="image/image136.jpeg" alt="Kid Boy Rajasthani Shaj Suit">
+  <img src="../../Image/image136.jpeg" alt="Kid Boy Rajasthani Shaj Suit">
   <h3>Kid Boy Rajasthani Shaj Suit</h3>
   <p class="description">Traditional Rajasthani-style formal wear for boys.</p>
   <p class="price">$160</p>
@@ -1065,7 +1065,7 @@ session_start();
 </div>
 <!-- Product 10 -->
 <div class="product-card">
-  <img src="image/image144.jpeg" alt="Kid Girl High Neck T-Shirt with Coat">
+  <img src="../../Image/image144.jpeg" alt="Kid Girl High Neck T-Shirt with Coat">
   <h3>Kid Girl High Neck T-Shirt with Coat</h3>
   <p class="description">Stylish high-neck t-shirt paired with a matching coat for girls.</p>
   <p class="price">$145</p>
@@ -1094,7 +1094,7 @@ session_start();
 
 <!-- Product 11 -->
 <div class="product-card">
-  <img src="image/image145.jpeg" alt="Kid Girl Coat with Short Trouser">
+  <img src="../../Image/image145.jpeg" alt="Kid Girl Coat with Short Trouser">
   <h3>Kid Girl Coat with Short Trouser</h3>
   <p class="description">Elegant coat with matching short trouser for girls.</p>
   <p class="price">$155</p>
@@ -1123,7 +1123,7 @@ session_start();
 
 <!-- Product 12 -->
 <div class="product-card">
-  <img src="image/image139.jpeg" alt="Kid Boy High Neck Suit">
+  <img src="../../Image/image139.jpeg" alt="Kid Boy High Neck Suit">
   <h3>Kid Boy High Neck Suit</h3>
   <p class="description">A refined high-neck suit for boys, ideal for formal occasions.</p>
   <p class="price">$135</p>
@@ -1152,7 +1152,7 @@ session_start();
 
 <!-- Product 13 -->
 <div class="product-card">
-  <img src="image/image148.jpeg" alt="Kid Girl Formal Coat Suit">
+  <img src="../../Image/image148.jpeg" alt="Kid Girl Formal Coat Suit">
   <h3>Kid Girl Formal Coat Suit</h3>
   <p class="description">Sophisticated coat suit for girls, designed for elegance.</p>
   <p class="price">$175</p>
@@ -1181,7 +1181,7 @@ session_start();
 
 <!-- Product 14 -->
 <div class="product-card">
-  <img src="image/image146.jpeg" alt="Kid Girl Button V-Neck Style Formal Suit">
+  <img src="../../Image/image146.jpeg" alt="Kid Girl Button V-Neck Style Formal Suit">
   <h3>Kid Girl Button V-Neck Style Formal Suit</h3>
   <p class="description">Stylish V-neck formal suit for girls with button details.</p>
   <p class="price">$165</p>
@@ -1210,7 +1210,7 @@ session_start();
 
 <!-- Product 15 -->
 <div class="product-card">
-  <img src="image/image147.jpeg" alt="Kid Girl Striped Formal Coat with Trouser">
+  <img src="../../Image/image147.jpeg" alt="Kid Girl Striped Formal Coat with Trouser">
   <h3>Kid Girl Striped Formal Coat with Trouser</h3>
   <p class="description">Chic striped formal coat and trouser set for girls.</p>
   <p class="price">$170</p>

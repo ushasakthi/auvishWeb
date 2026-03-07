@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify($password, $hashed_password)) {
             $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
             $_SESSION['logged_in'] = true; 
-            header("Location: home.php");
+            header("Location: ../home-page/Home.php");
             exit();
         } else {
             $_SESSION['message'] = "<span style='color: red;'>Incorrect username or password.</span>";

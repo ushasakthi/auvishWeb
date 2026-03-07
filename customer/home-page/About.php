@@ -306,19 +306,19 @@
     <h1 class="heading"><span>Our</span> Fashion Story</h1>
     <div class="about-grid">
       <article class="video-card">
-        <video src="image/video3.mp4" loop autoplay muted></video>
+        <video src="../../Image/video3.mp4" loop autoplay muted></video>
         <p>Curated looks for modern wardrobes.</p>
       </article>
       <article class="video-card">
-        <video src="image/Video4.mp4" loop autoplay muted></video>
+        <video src="../../Image/video4.mp4" loop autoplay muted></video>
         <p>From smart casual to statement formalwear.</p>
       </article>
       <article class="video-card">
-        <video src="image/Video5.mp4" loop autoplay muted></video>
+        <video src="../../Image/video5.mp4" loop autoplay muted></video>
         <p>Accessories and layers that complete every fit.</p>
       </article>
       <article class="video-card">
-        <video src="image/Video6.mp4" loop autoplay muted></video>
+        <video src="../../Image/video6.mp4" loop autoplay muted></video>
         <p>Comfort, quality, and style in every detail.</p>
       </article>
     </div>
@@ -369,7 +369,7 @@
   <section>
     <h1 class="heading">Founder <span>Spotlight</span></h1>
     <div class="ceo">
-      <img src="image/image44.jpeg" alt="John Finlo">
+      <img src="../../Image/image44.jpeg" alt="John Finlo">
       <div>
         <h3>John Finlo</h3>
         <p class="role">CEO & Founder</p>

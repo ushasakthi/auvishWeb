@@ -33,7 +33,7 @@ if (isset($_POST['add_to_cart'])) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Prata&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="category-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -52,8 +52,8 @@ if (isset($_POST['add_to_cart'])) {
       <input type="text" placeholder="Search for products..." />
     </div>
     <div class="auth-links">
-      <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   </header>
   <main>
@@ -82,7 +82,7 @@ if (isset($_POST['add_to_cart'])) {
               while ($row = $result->fetch_assoc()) {
                   ?>
                   <div class="product-card">
-                      <img src="admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
+                      <img src="../../admin/uploads/<?php echo $row['image']; ?>" alt="<?php echo $row['name']; ?>">
                       <h3><?php echo $row['name']; ?></h3>
                       <p class="description"><?php echo $row['description']; ?></p>
                       <p class="price">$<?php echo $row['price']; ?></p>
@@ -119,7 +119,7 @@ if (isset($_POST['add_to_cart'])) {
  <div class="product-grid">  
   <!-- Product 1 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image47.jpeg" alt="Sunglass">
+  <img src="../../Image/image47.jpeg" alt="Sunglass">
   <h3>Sunglass</h3>
   <p class="description">A sleek and stylish sunglass, perfect for elevating your everyday look 
     with UV protection and comfort.</p>
@@ -144,7 +144,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 2 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image48.jpeg" alt="Braided Bracelets">
+  <img src="../../Image/image48.jpeg" alt="Braided Bracelets">
   <h3>Braided Bracelets</h3>
   <p class="description">A classic braided bracelet, blending comfort and style for a timeless look on any occasion.</p>
   <p class="price">$140</p>
@@ -169,7 +169,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 3 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image49.jpeg" alt="Evil Eye Decor Bracelets">
+  <img src="../../Image/image49.jpeg" alt="Evil Eye Decor Bracelets">
   <h3>Evil Eye Decor Bracelets</h3>
   <p class="description">A stylish Evil Eye decor bracelet, designed to bring good vibes while adding a trendy touch to your outfit.</p>
   <p class="price">$120</p>
@@ -193,7 +193,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 4 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image50.jpg" alt="Trendy Watch">
+  <img src="../../Image/image50.jpg" alt="Trendy Watch">
   <h3>Trendy Watch</h3>
   <p class="description">A trendy watch, combining elegance and practicality, ideal for both casual and formal settings.</p>
   <p class="price">$230</p>
@@ -216,7 +216,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 5 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image51.jpeg" alt="Cross Brooch">
+  <img src="../../Image/image51.jpeg" alt="Cross Brooch">
   <h3>Cross Brooch</h3>
   <p class="description">A sleek and elegant cross brooch that adds a touch of sophistication and charm to any formal or casual attire.</p>
   <p class="price">$145</p>
@@ -239,7 +239,7 @@ if (isset($_POST['add_to_cart'])) {
 </form>
 <!-- Product 6 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image52.jpeg" alt="Geometric Pendant Necklace">
+  <img src="../../Image/image52.jpeg" alt="Geometric Pendant Necklace">
   <h3>Geometric Pendant Necklace</h3>
   <p class="description">A stylish geometric pendant necklace that brings a modern and artistic touch to your look, suitable for any occasion.</p>
   <p class="price">$200</p>
@@ -262,7 +262,7 @@ if (isset($_POST['add_to_cart'])) {
 </form>
 <!-- Product 7 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image53.jpeg" alt="Men's Tie">
+  <img src="../../Image/image53.jpeg" alt="Men's Tie">
   <h3>Men's Tie</h3>
   <p class="description">A classic and stylish tie perfect for formal occasions, weddings, or business meetings, adding a touch of elegance to your outfit.</p>
   <p class="price">$150</p>
@@ -287,7 +287,7 @@ if (isset($_POST['add_to_cart'])) {
 </form>
 <!-- Product 8 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image54.jpeg" alt="Men's Wallet">
+  <img src="../../Image/image54.jpeg" alt="Men's Wallet">
   <h3>Men's Wallet</h3>
   <p class="description">A premium leather wallet with multiple compartments for cash, cards, and IDs, combining functionality with timeless style.</p>
   <p class="price">$250</p>
@@ -309,7 +309,7 @@ if (isset($_POST['add_to_cart'])) {
 </form>
 <!-- Product 9 (Men's Accessories) -->
 <form method="post" action="category-accessories.php" class="product-card">
-  <img src="image/image55.jpeg" alt="Cross Ring">
+  <img src="../../Image/image55.jpeg" alt="Cross Ring">
   <h3>Cross Ring</h3>
   <p class="description">A stylish cross ring crafted with high-quality materials, perfect for adding a bold statement to any outfit.</p>
   <p class="price">$110</p>
@@ -338,7 +338,7 @@ if (isset($_POST['add_to_cart'])) {
 <div class="product-grid">
     <!-- Product 1 (Neck Scarf) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image56.jpeg" alt="Neck Scarf">
+        <img src="../../Image/image56.jpeg" alt="Neck Scarf">
         <h3>Neck Scarf</h3>
         <p class="description">A stylish neck scarf that adds a chic touch to any outfit. 
           Available in multiple vibrant colors.</p>
@@ -366,7 +366,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 2 (Trendy Women's Watch) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image57.jpeg" alt="Trendy Women's Watch">
+        <img src="../../Image/image57.jpeg" alt="Trendy Women's Watch">
         <h3>Trendy Women's Watch</h3>
         <p class="description">A chic women's watch, perfect for both casual and formal occasions.</p>
         <p class="price">$290</p>
@@ -392,7 +392,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 3 (Hip Belt) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image58.jpeg" alt="Hip Belt">
+        <img src="../../Image/image58.jpeg" alt="Hip Belt">
         <h3>Hip Belt</h3>
         <p class="description">A trendy hip belt to accessorize your outfit with style and elegance.</p>
         <p class="price">$150</p>
@@ -417,7 +417,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 4 (Fashion Glasses) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image59.jpeg" alt="Fashion Glasses">
+        <img src="../../Image/image59.jpeg" alt="Fashion Glasses">
         <h3>Fashion Glasses</h3>
         <p class="description">Sunglasses that bring a trendy and fashionable look to any outfit.</p>
         <p class="price">$200</p>
@@ -443,7 +443,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 5 (Jewelry Set) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image60.jpeg" alt="Jewelry Set">
+        <img src="../../Image/image60.jpeg" alt="Jewelry Set">
         <h3>Jewelry Set</h3>
         <p class="description">An elegant jewelry set to complement any formal or casual look.</p>
         <p class="price">$570</p>
@@ -467,7 +467,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 6 (Infinity Bracelet) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image61.jpeg" alt="Infinity Bracelet">
+        <img src="../../Image/image61.jpeg" alt="Infinity Bracelet">
         <h3>Infinity Bracelet</h3>
         <p class="description">An elegant infinity bracelet, perfect for adding a timeless touch to your accessory collection.</p>
         <p class="price">$220</p>
@@ -492,7 +492,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 7 (Bool Bands) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image67.jpg" alt="Bool Bands">
+        <img src="../../Image/image67.jpg" alt="Bool Bands">
         <h3>Bool Bands</h3>
         <p class="description">Comfortable and stylish bands, perfect for casual and sporty looks.</p>
         <p class="price">$25</p>
@@ -521,7 +521,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 8 (Anklets) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image62.jpeg" alt="Anklets">
+        <img src="../../Image/image62.jpeg" alt="Anklets">
         <h3>Anklets</h3>
         <p class="description">Charming anklets designed to elevate your casual look with a touch of elegance.</p>
         <p class="price">$200</p>
@@ -544,7 +544,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 9 (Chiffon Hair Clips) -->
     <form method="post" action="category-accessories.php" class="product-card">
-        <img src="image/image64.jpeg" alt="Chiffon Hair Clips">
+        <img src="../../Image/image64.jpeg" alt="Chiffon Hair Clips">
         <h3>Chiffon Hair Clips</h3>
         <p class="description">Stylish chiffon hair clips, perfect for creating an elegant hairstyle.</p>
         <p class="price">$50</p>
@@ -570,7 +570,7 @@ if (isset($_POST['add_to_cart'])) {
 
     <!-- Product 10 (Crock Brooch) -->
 <form method="post" action="category-accessories.php" class="product-card">
-    <img src="image/image65.jpeg" alt="Crock Brooch">
+    <img src="../../Image/image65.jpeg" alt="Crock Brooch">
     <h3>Crock Brooch</h3>
     <p class="description">A beautiful brooch to add a stylish touch to any outfit.</p>
     <p class="price">$300</p>
@@ -593,7 +593,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 11 (Women's Wallet) -->
 <form method="post" action="category-accessories.php" class="product-card">
-    <img src="image/image66.jpeg" alt="Women's Wallet">
+    <img src="../../Image/image66.jpeg" alt="Women's Wallet">
     <h3>Women's Wallet</h3>
     <p class="description">A sleek and stylish wallet perfect for everyday use.</p>
     <p class="price">$350</p>
@@ -619,7 +619,7 @@ if (isset($_POST['add_to_cart'])) {
 
 <!-- Product 12 (Latest Handbags with Chain) -->
 <form method="post" action="category-accessories.php" class="product-card">
-    <img src="image/image63.jpeg" alt="Latest Handbags with Chain">
+    <img src="../../Image/image63.jpeg" alt="Latest Handbags with Chain">
     <h3>Latest Handbags with Chain</h3>
     <p class="description">A trendy handbag with a stylish chain, perfect for any occasion.</p>
     <p class="price">$420</p>

@@ -462,8 +462,8 @@
       <input type="text" placeholder="Search for products...">
     </div>
     <div class="auth-links">
-      <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   </header>
 
@@ -479,10 +479,10 @@
     </div>
 
     <div class="hero-media">
-      <div class="slide fade"><img src="image/image3.jpg" alt="Fashion look"></div>
-      <div class="slide fade"><img src="image/image12.jpg" alt="Style showcase"></div>
-      <div class="slide fade"><img src="image/image13.jpg" alt="Elegant set"></div>
-      <div class="slide fade"><img src="image/image2.jpg" alt="Season fit"></div>
+      <div class="slide fade"><img src="../../Image/image3.jpg" alt="Fashion look"></div>
+      <div class="slide fade"><img src="../../Image/image12.jpg" alt="Style showcase"></div>
+      <div class="slide fade"><img src="../../Image/image13.jpg" alt="Elegant set"></div>
+      <div class="slide fade"><img src="../../Image/image2.jpg" alt="Season fit"></div>
       <span class="hero-tag">Exclusive Drops</span>
     </div>
   </section>
@@ -493,7 +493,7 @@
       <div class="box">
         <span class="discount">-10%</span>
         <div class="image">
-          <img src="image/image16.jpg" alt="Derby Casual Top">
+          <img src="../../Image/image16.jpg" alt="Derby Casual Top">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -508,7 +508,7 @@
       <div class="box">
         <span class="discount">-5%</span>
         <div class="image">
-          <img src="image/image18.jpeg" alt="Mango Men Casual Wear">
+          <img src="../../Image/image18.jpeg" alt="Mango Men Casual Wear">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -523,7 +523,7 @@
       <div class="box">
         <span class="discount">-7%</span>
         <div class="image">
-          <img src="image/image17.jpg" alt="Cairo Formal Wear">
+          <img src="../../Image/image17.jpg" alt="Cairo Formal Wear">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -538,7 +538,7 @@
       <div class="box">
         <span class="discount">-10%</span>
         <div class="image">
-          <img src="image/image19.jpeg" alt="Mens Formal Suit">
+          <img src="../../Image/image19.jpeg" alt="Mens Formal Suit">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -553,7 +553,7 @@
       <div class="box">
         <span class="discount">-5%</span>
         <div class="image">
-          <img src="image/image22.jpg" alt="Fashion Accessories">
+          <img src="../../Image/image22.jpg" alt="Fashion Accessories">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -568,7 +568,7 @@
       <div class="box">
         <span class="discount">-9%</span>
         <div class="image">
-          <img src="image/image21.jpg" alt="Leather Purse">
+          <img src="../../Image/image21.jpg" alt="Leather Purse">
           <div class="icons">
             <a href="#" class="fas fa-heart"></a>
             <a href="#" class="cart-btn">add to cart</a>
@@ -585,15 +585,15 @@
   <section class="trending-products">
     <h1 class="heading">Latest <span>Products</span></h1>
     <div class="product-grid">
-      <div class="product-card"><img src="image/image25.jpg" alt="Womens Cairo Wear"><h3>Womens Cairo Wear</h3><p>$25.99</p></div>
-      <div class="product-card"><img src="image/image29.jpeg" alt="KutKid T-Shirt"><h3>KutKid T-Shirt</h3><p>$17.50</p></div>
-      <div class="product-card"><img src="image/image30.jpeg" alt="Mens Button Down Casual Shirt"><h3>Mens Button Down Casual Shirt</h3><p>$23.00</p></div>
-      <div class="product-card"><img src="image/image27.jpg" alt="Womens Casual Leggings"><h3>Womens Casual Leggings</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="image/image32.jpeg" alt="Couple Sunglass"><h3>Couple Sunglass</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="image/image26.jpg" alt="Mens Formal Shirt"><h3>Mens Formal Shirt</h3><p>$28.99</p></div>
-      <div class="product-card"><img src="image/image5.jpeg" alt="Women Formal Suit"><h3>Women Formal Suit</h3><p>$27.99</p></div>
-      <div class="product-card"><img src="image/image31.jpg" alt="Trendy HandBag"><h3>Trendy HandBag</h3><p>$18.99</p></div>
-      <div class="product-card"><img src="image/image33.jpeg" alt="Boys Nehru Suit"><h3>Boys Nehru Suit</h3><p>$21.99</p></div>
+      <div class="product-card"><img src="../../Image/image25.jpg" alt="Womens Cairo Wear"><h3>Womens Cairo Wear</h3><p>$25.99</p></div>
+      <div class="product-card"><img src="../../Image/image29.jpeg" alt="KutKid T-Shirt"><h3>KutKid T-Shirt</h3><p>$17.50</p></div>
+      <div class="product-card"><img src="../../Image/image30.jpeg" alt="Mens Button Down Casual Shirt"><h3>Mens Button Down Casual Shirt</h3><p>$23.00</p></div>
+      <div class="product-card"><img src="../../Image/image27.jpg" alt="Womens Casual Leggings"><h3>Womens Casual Leggings</h3><p>$10.99</p></div>
+      <div class="product-card"><img src="../../Image/image32.jpeg" alt="Couple Sunglass"><h3>Couple Sunglass</h3><p>$10.99</p></div>
+      <div class="product-card"><img src="../../Image/image26.jpg" alt="Mens Formal Shirt"><h3>Mens Formal Shirt</h3><p>$28.99</p></div>
+      <div class="product-card"><img src="../../Image/image5.jpeg" alt="Women Formal Suit"><h3>Women Formal Suit</h3><p>$27.99</p></div>
+      <div class="product-card"><img src="../../Image/image31.jpg" alt="Trendy HandBag"><h3>Trendy HandBag</h3><p>$18.99</p></div>
+      <div class="product-card"><img src="../../Image/image33.jpeg" alt="Boys Nehru Suit"><h3>Boys Nehru Suit</h3><p>$21.99</p></div>
     </div>
 
     <div class="pagination-buttons">
@@ -605,15 +605,15 @@
   <section class="latest-arrivals">
     <h1 class="heading">New <span>Arrivals</span></h1>
     <div class="arrivals-grid">
-      <div class="arrival-card"><img src="image/image35.jpg" alt="Womens Buff Skirt with Coat"><h3>Womens Buff Skirt with Coat</h3><p>$31.99</p></div>
-      <div class="arrival-card"><img src="image/image7.jpeg" alt="Boys Gabana Formal Suit"><h3>Boys Gabana Formal Suit</h3><p>$19.99</p></div>
-      <div class="arrival-card"><img src="image/image40.jpeg" alt="Silk Scarves"><h3>Silk Scarves</h3><p>$8.50</p></div>
-      <div class="arrival-card"><img src="image/image38.jpeg" alt="Mens Formal High Neck Suit"><h3>Mens Formal High Neck Suit</h3><p>$32.99</p></div>
-      <div class="arrival-card"><img src="image/image39.jpeg" alt="Womens Trendy Suit"><h3>Womens Trendy Suit</h3><p>$25.99</p></div>
-      <div class="arrival-card"><img src="image/image41.jpg" alt="Leather HandBag"><h3>Leather HandBag</h3><p>$12.00</p></div>
-      <div class="arrival-card"><img src="image/image36.jpeg" alt="Girls Raffle Trim Casual Wear"><h3>Girls Raffle Trim Casual Wear</h3><p>$18.99</p></div>
-      <div class="arrival-card"><img src="image/image43.jpg" alt="Trendy Womens Watch"><h3>Trendy Womens Watch</h3><p>$11.99</p></div>
-      <div class="arrival-card"><img src="image/image42.jpeg" alt="Mens Casual Strips T-Shirt"><h3>Mens Casual Strips T-Shirt</h3><p>$16.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image35.jpg" alt="Womens Buff Skirt with Coat"><h3>Womens Buff Skirt with Coat</h3><p>$31.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image7.jpeg" alt="Boys Gabana Formal Suit"><h3>Boys Gabana Formal Suit</h3><p>$19.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image40.jpeg" alt="Silk Scarves"><h3>Silk Scarves</h3><p>$8.50</p></div>
+      <div class="arrival-card"><img src="../../Image/image38.jpeg" alt="Mens Formal High Neck Suit"><h3>Mens Formal High Neck Suit</h3><p>$32.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image39.jpeg" alt="Womens Trendy Suit"><h3>Womens Trendy Suit</h3><p>$25.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image41.jpg" alt="Leather HandBag"><h3>Leather HandBag</h3><p>$12.00</p></div>
+      <div class="arrival-card"><img src="../../Image/image36.jpeg" alt="Girls Raffle Trim Casual Wear"><h3>Girls Raffle Trim Casual Wear</h3><p>$18.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image43.jpg" alt="Trendy Womens Watch"><h3>Trendy Womens Watch</h3><p>$11.99</p></div>
+      <div class="arrival-card"><img src="../../Image/image42.jpeg" alt="Mens Casual Strips T-Shirt"><h3>Mens Casual Strips T-Shirt</h3><p>$16.99</p></div>
     </div>
   </section>
 

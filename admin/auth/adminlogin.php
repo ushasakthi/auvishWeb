@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
         echo "<script>
                 setTimeout(function() {
-                    window.location.href = 'index.php';
+                    window.location.href = '../dashboard/index.php';
                 }, 3000); // Redirect after 3 seconds
               </script>";
     } else {
@@ -187,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             ?>
         </p>
-        <p class="auth-links"><a href="../Home.php">Back to store</a></p>
+        <p class="auth-links"><a href="../../customer/home-page/Home.php">Back to store</a></p>
     </div>
 
     <script>
