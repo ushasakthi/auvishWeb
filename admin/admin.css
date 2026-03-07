@@ -1,0 +1,384 @@
+body {
+    overflow-x: hidden; 
+    margin: 0; 
+    background-color: #f5f5f5;
+}
+
+/* Google Fonts Link */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+
+   /* CSS for footer */
+   footer {
+    background-color: #333;
+    color: #08c962;
+    text-align: center;
+    padding: 10px 0;
+    position: fixed;
+    width: 100%;
+    left: 0; 
+    bottom: 0;
+}
+
+  
+  footer p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+
+  /* index  php*/
+
+  p {
+    margin-right: 0; 
+    font-size: 16px; 
+    border: none; 
+    margin-left: 72px;
+}
+
+
+/* General styles for small screens */
+@media (max-width: 425px) {
+   
+
+     /* Section styling for responsiveness */
+     .welcome h1 {
+        font-size: 22px; 
+        text-align: center; 
+        font-weight: bold; /* Makes the heading bold */
+        margin-bottom: 20px; /* Adjusted margin for better spacing */
+    }
+
+    .welcome p {
+        font-size: 15px;
+        color: #00008B; /* Dark blue color */
+        line-height: 1.6; /* Corrected line height for better readability */
+        text-align: center; 
+        margin: 0 auto; /* Centers the paragraph content */
+        max-width: 600px; /* Optional: Set a max-width for better appearance on larger screens */
+    }
+
+/*  375px width */
+@media (max-width: 375px) {
+    .welcome h1 {
+        font-size: 20px; 
+        margin-bottom: -173px;
+    }
+
+    p {
+        margin-right: 94px;
+        font-size: 14px;
+        line-height: -19.6;
+        text-align: center;
+        margin-top: 182px;
+
+    }
+}
+
+   
+}
+
+/* Styles specifically for 320px width */
+@media (max-width: 320px) {
+    .welcome h1 {
+        font-size: 18px;
+    }
+
+    p {
+        margin-right: 94px;
+        font-size: 12px;
+        line-height: -19.6;
+        text-align: center;
+        margin-top: 182px;
+    }
+
+    button {
+        padding: 6px;
+        font-size: 12px;
+    }
+}
+
+
+
+ 
+
+
+
+
+
+/* mobile menu.php */
+
+.status-label {
+    display: flex;
+    justify-content: space-between;
+    width: 200px;
+    margin-top: 20px;
+    
+}
+
+.status-label div {
+    display: flex;
+    align-items: center;
+     margin-bottom: 20px;
+}
+
+.status-label input[type="radio"] {
+    margin-right: 5px;
+}
+
+.table-responsive {
+    display: block; 
+    width: 61%; 
+    margin: 0 auto; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch; 
+    align-items: center; 
+}
+
+
+
+.Menu-title {
+    font-size: 28px; 
+    color: #333;
+    margin: 20px 0; 
+    text-align: center; 
+}
+
+.create-menu-title {
+    font-size: 38px;
+    color: #ffffff;
+    margin-bottom: 14px;
+    text-align: center;
+    transform: translateY(-1px);
+    margin: -50px auto 0;
+    padding: 27px;
+    background-color: #474747;
+    width: calc(100% + 68px);
+    position: relative;
+    margin-left: -25px;
+    border-radius: 0.8px;
+}
+
+
+
+
+/* mobile menu.php */
+
+@media (max-width: 425px) {
+    .status-label {
+        width: 90%;
+    }
+
+    .Menu-title {
+        font-size: 24px;
+    }
+
+    .create-menu-title {
+        font-size: 30px;
+    }
+
+    .table-responsive {
+        width: 100%;
+    }
+}
+
+@media (max-width: 375px) {
+    .status-label {
+        width: 95%;
+    }
+
+    .Menu-title {
+        font-size: 22px;
+    }
+
+    .create-menu-title {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 320px) {
+    .status-label {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .Menu-title {
+        font-size: 20px;
+    }
+
+    .create-menu-title {
+        font-size: 26px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+/* admin_panelllll*/
+
+
+
+.sidebar {
+    width: 250px;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-top: -05px;
+    background-color:  #474747 !important; 
+    margin-left: -10px;
+}
+
+
+.sidebar.collapsed {
+    width: 0;
+    overflow: hidden;
+}
+
+.sidebar-header {
+    font-size: 24px;
+    font-weight: bold;
+    background-color:  white !important; 
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.nav-link {
+    color:rgb(13 174 228);
+    font-size: 16px;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px; 
+    font-weight: bold;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: #046833;
+    color: white;
+}
+
+
+
+.main-content {
+    .container {
+        background-color: rgb(162, 189, 201);
+        padding: 20px;
+        border-radius: 8px;
+    }
+    
+
+    flex-grow: 2;
+    transition: margin-left 0.3s;
+    max-width: 100%;
+    padding-right: 1 !important;
+}
+
+.card {
+    padding: 70px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+
+
+.btn-primary:hover {
+    color: #fff;
+    background-color: #046833;
+    border-color: black;
+}
+
+.btn-primary{
+    background-color: white;
+    color:  black;
+    border-color: black;
+    
+}
+
+
+#sidebarToggle {
+    width: 40px; 
+    padding: 5px; 
+    font-size: 16px; 
+    display: flex; 
+    justify-content: justify; 
+    position: absolute;
+    align-items: center;
+    z-index: 9;
+    top: 35px;
+    
+
+}
+
+
+
+
+
+
+@media (max-width: 425px) {
+    .sidebar {
+        width: 250px;
+    }
+
+    .sidebar-header {
+        font-size: 22px;
+    }
+
+    .nav-link {
+        font-size: 15px;
+    }
+
+    .main-content {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 375px) {
+    .sidebar {
+        width: 220px;
+    }
+
+    .sidebar-header {
+        font-size: 20px;
+    }
+
+    .nav-link {
+        font-size: 14px;
+    }
+
+    .main-content {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 320px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar-header {
+        font-size: 18px;
+    }
+
+    .nav-link {
+        font-size: 13px;
+    }
+
+    .main-content {
+        max-width: 100%;
+    }
+
+    #sidebarToggle {
+        width: 30px;
+        font-size: 14px;
+    }
+}
+
