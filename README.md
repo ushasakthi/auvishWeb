@@ -2,6 +2,7 @@ Open XAMPP Control Panel and start:
 
 Apache
 MySQL
+
 Create database:
 
 Go to http://localhost/phpmyadmin
@@ -56,5 +57,5 @@ CREATE TABLE delivery_addresses (
 
 Run project:
 Home page:
-Admin login: http://localhost/auvishWeb/admin/adminlogin.php
-If localhost doesn’t open, use Apache port URL like http://localhost:8080/auvishWeb/Home.php.
+Admin login: http://localhost/auvishWeb/admin/auth/adminlogin.php
+If localhost doesn’t open, use Apache port URL like http://localhost:8080/auvishWeb/customer/home-page/Home.php.
