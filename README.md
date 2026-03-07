@@ -53,6 +53,7 @@ CREATE TABLE delivery_addresses (
   postal_code VARCHAR(20) NOT NULL,
   country VARCHAR(100) NOT NULL
 );
+
 Run project:
 Home page:
 Admin login: http://localhost/auvishWeb/admin/adminlogin.php
