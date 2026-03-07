@@ -57,13 +57,14 @@
     }
 
     .welcome {
-        margin-top: 2.8rem;
+        margin: 2.8rem auto 0;
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 18px;
         box-shadow: var(--shadow);
         padding: 1.4rem;
         max-width: 840px;
+        text-align: center;
     }
 
     .welcome h1 {
@@ -106,3 +107,5 @@
 </section>
 
 <?php include("footer.php"); ?>
+
+
