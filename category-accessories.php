@@ -65,7 +65,7 @@ if (isset($_POST['add_to_cart'])) {
       <div class="product-grid">
       <?php
           // Database connection
-          $conn = new mysqli('localhost', 'root', '', 'Velvetvogue');
+          $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 
      
           if ($conn->connect_error) {
