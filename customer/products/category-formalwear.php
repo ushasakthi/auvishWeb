@@ -52,7 +52,7 @@ $show_customer_auth_links = true;
                       <p class="description"><?php echo $row['description']; ?></p>
                       <p class="price">$<?php echo $row['price']; ?></p>
                       
-                      <form method="post" action="cart.php">
+                      <form method="post" action="../checkout/cart.php">
                           <input type="hidden" name="product_name" value="<?php echo $row['name']; ?>">
                           <input type="hidden" name="price" value="<?php echo $row['price']; ?>">
                           
@@ -88,7 +88,7 @@ $show_customer_auth_links = true;
   <p class="description">Elegant and stylish, perfect for formal occasions.</p>
   <p class="price">$145</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="High Neck T-Shirt with Coat">
     <input type="hidden" name="price" value="145">
     
@@ -117,7 +117,7 @@ $show_customer_auth_links = true;
   <p class="description">A sophisticated two-piece set for a professional look.</p>
   <p class="price">$150</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Sleeveless T-Shirt with Coat Set">
     <input type="hidden" name="price" value="150">
     
@@ -146,7 +146,7 @@ $show_customer_auth_links = true;
   <p class="description">A chic sleeveless suit with functional pockets.</p>
   <p class="price">$200</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Sleeveless Formal Suit with Pockets">
     <input type="hidden" name="price" value="200">
     
@@ -175,7 +175,7 @@ $show_customer_auth_links = true;
   <p class="description">Classic straight-cut pants for office wear.</p>
   <p class="price">$140</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal Pants">
     <input type="hidden" name="price" value="140">
     
@@ -206,7 +206,7 @@ $show_customer_auth_links = true;
   <p class="description">A modern and stylish coat-skirt combination.</p>
   <p class="price">$170</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal Coat with Short Skirt">
     <input type="hidden" name="price" value="170">
     
@@ -235,7 +235,7 @@ $show_customer_auth_links = true;
   <p class="description">An elegant formal suit with unique raffle details.</p>
   <p class="price">$280</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Full Raffle Formal Suit">
     <input type="hidden" name="price" value="280">
     
@@ -265,7 +265,7 @@ $show_customer_auth_links = true;
   <p class="description">A trendy and comfortable formal V-neck outfit.</p>
   <p class="price">$155</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Short Sleeve V-Neck Formal Attire">
     <input type="hidden" name="price" value="155">
     
@@ -294,7 +294,7 @@ $show_customer_auth_links = true;
   <p class="description">A classic full-sleeve formal shirt with buttons.</p>
   <p class="price">$135</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Button-Up Formal Full Sleeve Wear">
     <input type="hidden" name="price" value="135">
     
@@ -324,7 +324,7 @@ $show_customer_auth_links = true;
   <p class="description">A versatile V-neck shirt ideal for formal or casual wear.</p>
   <p class="price">$230</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="V-Neck Shirt">
     <input type="hidden" name="price" value="230">
     
@@ -353,7 +353,7 @@ $show_customer_auth_links = true;
   <p class="description">A modern shirt and skirt combination for business meetings.</p>
   <p class="price">$165</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Shirt with Short Skirt">
     <input type="hidden" name="price" value="165">
     
@@ -383,7 +383,7 @@ $show_customer_auth_links = true;
   <p class="description">A timeless shirt and pant set for a formal appearance.</p>
   <p class="price">$170</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Shirt with Formal Pant">
     <input type="hidden" name="price" value="170">
     
@@ -412,7 +412,7 @@ $show_customer_auth_links = true;
   <p class="description">A luxurious and elegant set for high-profile occasions.</p>
   <p class="price">$120</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Diana Formal Wear">
     <input type="hidden" name="price" value="120">
     
@@ -446,7 +446,7 @@ $show_customer_auth_links = true;
   <h3>High Neck Flip Suit</h3>
   <p class="description">A stylish high neck suit for formal occasions.</p>
   <p class="price">$120</p> 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="High Neck Flip Suit">
     <input type="hidden" name="price" value="120">  
     <label for="size1">Size:</label>
@@ -472,7 +472,7 @@ $show_customer_auth_links = true;
   <p class="description">Perfect for office wear or formal events.</p>
   <p class="price">$180</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal Shirt and Trouser">
     <input type="hidden" name="price" value="180">
     
@@ -501,7 +501,7 @@ $show_customer_auth_links = true;
   <p class="description">A sophisticated and elegant high neck coat suit.</p>
   <p class="price">$250</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="High Neck Coat Suit">
     <input type="hidden" name="price" value="250">
     
@@ -530,7 +530,7 @@ $show_customer_auth_links = true;
   <p class="description">A stylish floral pattern suit perfect for special events.</p>
   <p class="price">$135</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Floral Coat Suit">
     <input type="hidden" name="price" value="135">
     
@@ -559,7 +559,7 @@ $show_customer_auth_links = true;
   <p class="description">A sharp formal coat, perfect for pairing with shirts.</p>
   <p class="price">$190</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal Coat without Inner Shirt">
     <input type="hidden" name="price" value="190">
     
@@ -588,7 +588,7 @@ $show_customer_auth_links = true;
   <p class="description">A modern V-style shirt with a sophisticated coat.</p>
   <p class="price">$150</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="V Style Shirt with Coat">
     <input type="hidden" name="price" value="150">
     
@@ -618,7 +618,7 @@ $show_customer_auth_links = true;
   <p class="description">A complete formal look with a tie and coat set.</p>
   <p class="price">$240</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal Coat with Tie Set">
     <input type="hidden" name="price" value="240">
     
@@ -647,7 +647,7 @@ $show_customer_auth_links = true;
   <p class="description">A long stylish coat with button detailing.</p>
   <p class="price">$330</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Long Button Coat">
     <input type="hidden" name="price" value="330">
     
@@ -676,7 +676,7 @@ $show_customer_auth_links = true;
   <p class="description">A unique and traditional Rajasthani style outfit.</p>
   <p class="price">$175</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Rajasthani Style Neck Full Sleeve Attire">
     <input type="hidden" name="price" value="175">
     
@@ -707,7 +707,7 @@ $show_customer_auth_links = true;
   <p class="description">Traditional Pakistani Sherwani for weddings and formal events.</p>
   <p class="price">$200</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Pakistani Sherwani">
     <input type="hidden" name="price" value="200">
     
@@ -737,7 +737,7 @@ $show_customer_auth_links = true;
   <p class="description">A stylish short sleeve shirt with a formal sleeveless coat.</p>
   <p class="price">$195</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Short Sleeve Formal Shirt with Sleeveless Coat">
     <input type="hidden" name="price" value="195">
     
@@ -767,7 +767,7 @@ $show_customer_auth_links = true;
   <p class="description">A modern formal T-shirt and trouser set.</p>
   <p class="price">$160</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Formal T-Shirt with Long Trouser">
     <input type="hidden" name="price" value="160">
     
@@ -801,7 +801,7 @@ $show_customer_auth_links = true;
   <h3>Kid Boy Formal Coat with Tie</h3>
   <p class="description">Classic formal coat paired with a stylish tie.</p>
   <p class="price">$120</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Formal Coat with Tie">
     <input type="hidden" name="price" value="120">
 
@@ -828,7 +828,7 @@ $show_customer_auth_links = true;
   <p class="description">Elegant long velvet frock perfect for formal occasions.</p>
   <p class="price">$150</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Velvet Long Frock">
     <input type="hidden" name="price" value="150">
 
@@ -857,7 +857,7 @@ $show_customer_auth_links = true;
   <p class="description">Stylish sleeveless coat for boys, ideal for formal wear.</p>
   <p class="price">$200</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Formal Sleeveless Coat">
     <input type="hidden" name="price" value="200">
 
@@ -886,7 +886,7 @@ $show_customer_auth_links = true;
   <p class="description">Chic long coat with a stylish V-neck design for girls.</p>
   <p class="price">$200</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Long Coat with V-Style Neck">
     <input type="hidden" name="price" value="200">
 
@@ -915,7 +915,7 @@ $show_customer_auth_links = true;
   <p class="description">Formal shirt and trouser set for boys, a classic ensemble.</p>
   <p class="price">$180</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Formal Shirts with Trouser">
     <input type="hidden" name="price" value="180">
 
@@ -944,7 +944,7 @@ $show_customer_auth_links = true;
   <p class="description">Trendy coat with a comfortable inner T-shirt for boys.</p>
   <p class="price">$230</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Coat with Inner T-Shirt">
     <input type="hidden" name="price" value="230">
 
@@ -973,7 +973,7 @@ $show_customer_auth_links = true;
   <p class="description">Graceful Diana-style formal outfit for girls.</p>
   <p class="price">$220</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Diana Formal Attire">
     <input type="hidden" name="price" value="220">
 
@@ -1001,7 +1001,7 @@ $show_customer_auth_links = true;
   <p class="description">Charming frock with a bow design, perfect for formal events.</p>
   <p class="price">$150</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Formal Bow Frock">
     <input type="hidden" name="price" value="150">
     
@@ -1030,7 +1030,7 @@ $show_customer_auth_links = true;
   <p class="description">Traditional Rajasthani-style formal wear for boys.</p>
   <p class="price">$160</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Rajasthani Shaj Suit">
     <input type="hidden" name="price" value="160">
     
@@ -1058,7 +1058,7 @@ $show_customer_auth_links = true;
   <p class="description">Stylish high-neck t-shirt paired with a matching coat for girls.</p>
   <p class="price">$145</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl High Neck T-Shirt with Coat">
     <input type="hidden" name="price" value="145">
     
@@ -1087,7 +1087,7 @@ $show_customer_auth_links = true;
   <p class="description">Elegant coat with matching short trouser for girls.</p>
   <p class="price">$155</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Coat with Short Trouser">
     <input type="hidden" name="price" value="155">
     
@@ -1116,7 +1116,7 @@ $show_customer_auth_links = true;
   <p class="description">A refined high-neck suit for boys, ideal for formal occasions.</p>
   <p class="price">$135</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy High Neck Suit">
     <input type="hidden" name="price" value="135">
     
@@ -1145,7 +1145,7 @@ $show_customer_auth_links = true;
   <p class="description">Sophisticated coat suit for girls, designed for elegance.</p>
   <p class="price">$175</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Formal Coat Suit">
     <input type="hidden" name="price" value="175">
     
@@ -1174,7 +1174,7 @@ $show_customer_auth_links = true;
   <p class="description">Stylish V-neck formal suit for girls with button details.</p>
   <p class="price">$165</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Button V-Neck Style Formal Suit">
     <input type="hidden" name="price" value="165">
     
@@ -1203,7 +1203,7 @@ $show_customer_auth_links = true;
   <p class="description">Chic striped formal coat and trouser set for girls.</p>
   <p class="price">$170</p>
 
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Striped Formal Coat with Trouser">
     <input type="hidden" name="price" value="170">
     
@@ -1231,4 +1231,5 @@ $show_customer_auth_links = true;
 
 </body>
 </html>
+
 

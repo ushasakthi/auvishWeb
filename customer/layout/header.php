@@ -3,6 +3,10 @@ $customer_active_page = $customer_active_page ?? '';
 $show_customer_auth_links = $show_customer_auth_links ?? false;
 $is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['customer_id']);
 $customer_full_name = trim(($_SESSION['customer_first_name'] ?? '') . ' ' . ($_SESSION['customer_last_name'] ?? ''));
+$script_name = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$customer_pos = strpos($script_name, '/customer/');
+$app_base = $customer_pos !== false ? substr($script_name, 0, $customer_pos) : '';
+$customer_base = rtrim($app_base, '/') . '/customer';
 if ($customer_full_name === '') {
     $customer_full_name = 'My Account';
 }
@@ -61,11 +65,11 @@ if ($customer_full_name === '') {
 <header class="header">
   <div class="logo">Auvish Closet</div>
   <nav class="navbar">
-    <a href="Home.php"<?php echo $customer_active_page === 'home' ? ' class="active"' : ''; ?>>Home</a>
-    <a href="About.php"<?php echo $customer_active_page === 'about' ? ' class="active"' : ''; ?>>About</a>
-    <a href="Productcategories.php"<?php echo $customer_active_page === 'categories' ? ' class="active"' : ''; ?>>Product Categories</a>
-    <a href="cart.php"<?php echo $customer_active_page === 'cart' ? ' class="active"' : ''; ?>>Shopping Cart</a>
-    <a href="inquiry.php"<?php echo $customer_active_page === 'inquiry' ? ' class="active"' : ''; ?>>Support/Inquiry</a>
+    <a href="<?php echo $customer_base; ?>/home-page/Home.php"<?php echo $customer_active_page === 'home' ? ' class="active"' : ''; ?>>Home</a>
+    <a href="<?php echo $customer_base; ?>/home-page/About.php"<?php echo $customer_active_page === 'about' ? ' class="active"' : ''; ?>>About</a>
+    <a href="<?php echo $customer_base; ?>/products/Productcategories.php"<?php echo $customer_active_page === 'categories' ? ' class="active"' : ''; ?>>Product Categories</a>
+    <a href="<?php echo $customer_base; ?>/checkout/cart.php"<?php echo $customer_active_page === 'cart' ? ' class="active"' : ''; ?>>Shopping Cart</a>
+    <a href="<?php echo $customer_base; ?>/home-page/inquiry.php"<?php echo $customer_active_page === 'inquiry' ? ' class="active"' : ''; ?>>Support/Inquiry</a>
   </nav>
   <div class="search-bar">
     <input type="text" placeholder="Search for products..." />
@@ -81,13 +85,13 @@ if ($customer_full_name === '') {
         <li>My Wishlists</li>
         <li>My Requests</li>
         <li>Manage Profile</li>
-        <li><a href="../auth/logout.php">Logout</a></li>
+        <li><a href="<?php echo $customer_base; ?>/auth/logout.php">Logout</a></li>
       </ul>
     </div>
   <?php elseif ($show_customer_auth_links): ?>
     <div class="auth-links">
-      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
+      <a href="<?php echo $customer_base; ?>/auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <a href="<?php echo $customer_base; ?>/auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
     </div>
   <?php endif; ?>
 </header>

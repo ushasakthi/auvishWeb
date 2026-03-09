@@ -465,7 +465,7 @@ $show_customer_auth_links = true;
       <h1>Elevate everyday style with Auvish Closet.</h1>
       <p>Explore sharp formalwear, easy casual sets, and statement accessories curated for modern wardrobes. Fresh arrivals land weekly across men, women, and kids collections.</p>
       <div class="hero-actions">
-        <a href="Productcategories.php" class="btn primary">Shop Collections</a>
+        <a href="../products/Productcategories.php" class="btn primary">Shop Collections</a>
         <a href="About.php" class="btn secondary">Our Story</a>
       </div>
     </div>
@@ -665,4 +665,5 @@ $show_customer_auth_links = true;
   </script>
 </body>
 </html>
+
 

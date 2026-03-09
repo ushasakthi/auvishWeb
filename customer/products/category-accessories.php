@@ -20,7 +20,7 @@ if (isset($_POST['add_to_cart'])) {
         $_SESSION['cart'] = [];
     }
     $_SESSION['cart'][] = $product;   
-    header("Location: cart.php");
+    header("Location: ../checkout/cart.php");
     exit();
 }
 ?>
@@ -638,4 +638,5 @@ $show_customer_auth_links = true;
 
 </body>
 </html>
+
 

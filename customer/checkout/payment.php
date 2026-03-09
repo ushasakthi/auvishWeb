@@ -391,12 +391,13 @@ $show_customer_auth_links = false;
         Thank you!</p>
   <?php endif; ?>
 
-  <a href="Home.php" class="back-link">Back to Home</a>
+  <a href="../home-page/Home.php" class="back-link">Back to Home</a>
   </div>
   </main>
 
   <?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>
 </html>
+
 
 
