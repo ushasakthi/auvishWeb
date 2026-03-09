@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . "/../auth/permission.php";
+admin_require_permission("User Role Summary");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
 if ($conn->connect_error) {
@@ -27,10 +29,17 @@ if (isset($_GET["error"])) {
         $error_message = "Role name is required.";
     } elseif ($_GET["error"] === "prepare_failed") {
         $error_message = "Failed to prepare query.";
+    } elseif ($_GET["error"] === "no_permission") {
+        $error_message = "You do not have permission for this action.";
     }
 }
 
 if (isset($_GET["delete_id"])) {
+    if (!admin_has_permission("Delete User Role")) {
+        header("Location: user_roles.php?error=no_permission");
+        exit;
+    }
+
     $delete_id = (int)$_GET["delete_id"];
 
     if ($delete_id > 0) {
@@ -61,6 +70,11 @@ if (isset($_GET["delete_id"])) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!admin_has_permission("Add User Role")) {
+        header("Location: user_roles.php?error=no_permission");
+        exit;
+    }
+
     $role_name = trim($_POST["role_name"] ?? "");
 
     if ($role_name === "") {
@@ -222,11 +236,15 @@ include("../layout/header.php");
   <?php endif; ?>
 
   <div class="card-box">
-    <form method="POST">
-      <label for="role_name">Add New Role</label>
-      <input type="text" id="role_name" name="role_name" placeholder="Enter role name" required>
-      <button class="submit-btn" type="submit">Add Role</button>
-    </form>
+    <?php if (admin_has_permission("Add User Role")): ?>
+      <form method="POST">
+        <label for="role_name">Add New Role</label>
+        <input type="text" id="role_name" name="role_name" placeholder="Enter role name" required>
+        <button class="submit-btn" type="submit">Add Role</button>
+      </form>
+    <?php else: ?>
+      <div class="empty-state">You do not have permission to add user roles.</div>
+    <?php endif; ?>
   </div>
 
   <div class="card-box">
@@ -245,13 +263,22 @@ include("../layout/header.php");
             <td><?php echo (int)$row["id"]; ?></td>
             <td><?php echo htmlspecialchars($row["role_name"]); ?></td>
             <td>
-              <a class="action-link" href="view_user_role.php?id=<?php echo (int)$row["id"]; ?>">View</a>
-              <a class="action-link" href="edit_user_role.php?id=<?php echo (int)$row["id"]; ?>">Edit</a>
-              <a
-                class="action-link"
-                href="user_roles.php?delete_id=<?php echo (int)$row["id"]; ?>"
-                onclick="return confirm('Are you sure you want to delete this role?');"
-              >Delete</a>
+              <?php if (admin_has_permission("View User Role")): ?>
+                <a class="action-link" href="view_user_role.php?id=<?php echo (int)$row["id"]; ?>">View</a>
+              <?php endif; ?>
+              <?php if (admin_has_permission("Edit User Role")): ?>
+                <a class="action-link" href="edit_user_role.php?id=<?php echo (int)$row["id"]; ?>">Edit</a>
+              <?php endif; ?>
+              <?php if (admin_has_permission("Delete User Role")): ?>
+                <a
+                  class="action-link"
+                  href="user_roles.php?delete_id=<?php echo (int)$row["id"]; ?>"
+                  onclick="return confirm('Are you sure you want to delete this role?');"
+                >Delete</a>
+              <?php endif; ?>
+              <?php if (!admin_has_permission("View User Role") && !admin_has_permission("Edit User Role") && !admin_has_permission("Delete User Role")): ?>
+                -
+              <?php endif; ?>
             </td>
           </tr>
         <?php endwhile; ?>

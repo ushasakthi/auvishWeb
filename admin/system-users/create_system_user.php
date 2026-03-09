@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . "/mailhog_mailer.php";
+require_once __DIR__ . "/../auth/permission.php";
+admin_require_permission("Create System User");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
 if ($conn->connect_error) {

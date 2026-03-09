@@ -58,7 +58,7 @@ country VARCHAR(100) NOT NULL
 Run project:
 Home page:
 Admin login: http://localhost/auvishWeb/admin/auth/adminlogin.php
-If localhost doesn’t open, use Apache port URL like http://localhost:8080/auvishWeb/customer/home-page/Home.php.
+If localhost doesn’t open, use Apache port URL like http://localhost/auvishWeb/customer/home-page/Home.php.
 
 Run MailHog
 Go to:

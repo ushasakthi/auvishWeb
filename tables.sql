@@ -21,3 +21,56 @@ ALTER TABLE system_users
   ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
   ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
 
+CREATE TABLE permission (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    perm_name VARCHAR(100) NOT NULL,
+    perm_category VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE role_permission (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    role_id INT NOT NULL,
+    permission_id INT NOT NULL,
+    UNIQUE KEY uq_role_permission (role_id, permission_id),
+    FOREIGN KEY (role_id) REFERENCES user_roles(id),
+    FOREIGN KEY (permission_id) REFERENCES permission(id)
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(1,'Add User Role','User Roles'),
+(2,'Edit User Role','User Roles'),
+(3,'Delete User Role','User Roles'),
+(4,'View User Role','User Roles'),
+(5,'User Role Summary','User Roles'),
+(6,'View System Summary','System Users'),
+(7,'Create System User','System Users'),
+(8,'Edit System User','System Users'),
+(9,'View System User','System Users'),
+(10,'Disable System User','System Users'),
+(11,'Active System User','System Users');
+
+
+-- Assign ALL User Roles + System Users permissions to a role (change role_id)
+INSERT INTO role_permission (role_id, permission_id)
+SELECT 1 AS role_id, p.id
+FROM permission p
+WHERE p.perm_name IN (
+  'Add User Role',
+  'Edit User Role',
+  'Delete User Role',
+  'View User Role',
+  'User Role Summary',
+  'View System Summary',
+  'Create System User',
+  'Edit System User',
+  'View System User',
+  'Disable System User',
+  'Active System User'
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM role_permission rp
+  WHERE rp.role_id = 1
+    AND rp.permission_id = p.id
+);
+
