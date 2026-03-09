@@ -18,20 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-
-    if (window.jQuery) {
-        var activeLink = localStorage.getItem('activeNavLink');
-        if (activeLink) {
-            $('.nav-link').removeClass('active-btn');
-            $('.nav-link[href="' + activeLink + '"]').addClass('active-btn');
-        }
-
-        $('.nav-link').on('click', function () {
-            $('.nav-link').removeClass('active-btn');
-            $(this).addClass('active-btn');
-            localStorage.setItem('activeNavLink', $(this).attr('href'));
-        });
-    }
 });
 </script>
 </body>

@@ -97,4 +97,18 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (15,'Disable Brand','Brand'),
 (16,'Active Brand','Brand');
 
+CREATE TABLE category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    image VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(17,'View Category Summary','Category'),
+(18,'Add Category','Category'),
+(19,'Edit Category','Category'),
+(20,'Disable Category','Category'),
+(21,'Active Category','Category');
+
 

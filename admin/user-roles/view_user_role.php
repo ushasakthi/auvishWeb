@@ -30,6 +30,11 @@ $managed_permissions = array(
     "Edit Brand",
     "Disable Brand",
     "Active Brand",
+    "View Category Summary",
+    "Add Category",
+    "Edit Category",
+    "Disable Category",
+    "Active Category",
 );
 
 $updated_message = "";
