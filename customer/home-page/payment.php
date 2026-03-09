@@ -41,6 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
     }
 }
 ?>
+<?php
+$customer_active_page = '';
+$show_customer_auth_links = false;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,6 +1,10 @@
 <?php 
 session_start();
 ?>
+<?php
+$customer_active_page = 'categories';
+$show_customer_auth_links = true;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

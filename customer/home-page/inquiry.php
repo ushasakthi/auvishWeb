@@ -1,4 +1,8 @@
 <?php 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 // Database connection
 $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 
@@ -35,6 +39,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $conn->close();
+?>
+<?php
+$customer_active_page = 'inquiry';
+$show_customer_auth_links = false;
 ?>
 <!DOCTYPE html>
 <html lang="en">

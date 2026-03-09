@@ -115,6 +115,10 @@ if (isset($_POST['update_quantity'])) {
     exit();
 }
 ?>
+<?php
+$customer_active_page = 'cart';
+$show_customer_auth_links = false;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,3 +1,11 @@
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+  session_start();
+}
+
+$customer_active_page = 'home';
+$show_customer_auth_links = true;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
