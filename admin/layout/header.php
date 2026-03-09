@@ -7,6 +7,10 @@ if (empty($_SESSION["admin_user_id"])) {
     header("Location: ../auth/adminlogin.php");
     exit;
 }
+
+require_once __DIR__ . "/../auth/permission.php";
+$can_user_roles_menu = admin_has_any_permission_in_category("User Roles");
+$can_system_users_menu = admin_has_any_permission_in_category("System Users");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -95,6 +99,14 @@ if (empty($_SESSION["admin_user_id"])) {
             color: var(--brand) !important;
         }
 
+        .nav-link.disabled {
+            pointer-events: none;
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: #eee8e2 !important;
+            color: #7e736b !important;
+        }
+
         .main-content {
             padding: 1rem 5vw 2rem !important;
             max-width: 100%;
@@ -135,14 +147,22 @@ if (empty($_SESSION["admin_user_id"])) {
             <li class="nav-item">
                 <a class="nav-link active" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
             </li>
-            <li class="nav-item">
+            <!-- <li class="nav-item">
                 <a class="nav-link" href="../products/add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
+            </li> -->
+            <li class="nav-item">
+                <?php if ($can_user_roles_menu): ?>
+                    <a class="nav-link" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-user-shield"></i>User Roles</span>
+                <?php endif; ?>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
+                <?php if ($can_system_users_menu): ?>
+                    <a class="nav-link" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
+                <?php endif; ?>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>

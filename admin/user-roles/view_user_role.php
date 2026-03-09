@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . "/../auth/permission.php";
+admin_require_permission("View User Role");
+
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
@@ -10,9 +13,101 @@ if ($id <= 0) {
     exit;
 }
 
+$managed_permissions = array(
+    "Add User Role",
+    "Edit User Role",
+    "Delete User Role",
+    "View User Role",
+    "User Role Summary",
+    "View System Summary",
+    "Create System User",
+    "Edit System User",
+    "Disable System User",
+    "Active System User",
+    "View System User",
+);
+
 $updated_message = "";
+$error_message = "";
+
 if (isset($_GET["updated"]) && $_GET["updated"] === "1") {
     $updated_message = "Role updated successfully.";
+}
+if (isset($_GET["perm"]) && $_GET["perm"] === "enabled") {
+    $updated_message = "Permission enabled successfully.";
+}
+if (isset($_GET["perm"]) && $_GET["perm"] === "disabled") {
+    $updated_message = "Permission disabled successfully.";
+}
+if (isset($_GET["perm"]) && $_GET["perm"] === "failed") {
+    $error_message = "Failed to update permission.";
+}
+
+if (isset($_GET["permission_id"], $_GET["enable"])) {
+    if (!admin_has_permission("Edit User Role")) {
+        header("Location: view_user_role.php?id=$id&perm=failed");
+        exit;
+    }
+
+    $permission_id = (int)$_GET["permission_id"];
+    $enable = (int)$_GET["enable"] === 1 ? 1 : 0;
+
+    if ($permission_id > 0) {
+        $perm_stmt = $conn->prepare("SELECT id, perm_name FROM permission WHERE id = ? LIMIT 1");
+        if ($perm_stmt) {
+            $perm_stmt->bind_param("i", $permission_id);
+            $perm_stmt->execute();
+            $perm_result = $perm_stmt->get_result();
+            $perm_row = $perm_result->fetch_assoc();
+            $perm_stmt->close();
+
+            if ($perm_row && in_array($perm_row["perm_name"], $managed_permissions, true)) {
+                if ($enable === 1) {
+                    $exists_stmt = $conn->prepare("SELECT id FROM role_permission WHERE role_id = ? AND permission_id = ? LIMIT 1");
+                    if ($exists_stmt) {
+                        $exists_stmt->bind_param("ii", $id, $permission_id);
+                        $exists_stmt->execute();
+                        $exists_result = $exists_stmt->get_result();
+                        $exists = $exists_result->fetch_assoc();
+                        $exists_stmt->close();
+
+                        if (!$exists) {
+                            $insert_stmt = $conn->prepare("INSERT INTO role_permission (role_id, permission_id) VALUES (?, ?)");
+                            if ($insert_stmt) {
+                                $insert_stmt->bind_param("ii", $id, $permission_id);
+                                $ok = $insert_stmt->execute();
+                                $insert_stmt->close();
+                                if (!$ok) {
+                                    header("Location: view_user_role.php?id=$id&perm=failed");
+                                    exit;
+                                }
+                            } else {
+                                header("Location: view_user_role.php?id=$id&perm=failed");
+                                exit;
+                            }
+                        }
+
+                        header("Location: view_user_role.php?id=$id&perm=enabled");
+                        exit;
+                    }
+                } else {
+                    $delete_stmt = $conn->prepare("DELETE FROM role_permission WHERE role_id = ? AND permission_id = ?");
+                    if ($delete_stmt) {
+                        $delete_stmt->bind_param("ii", $id, $permission_id);
+                        $ok = $delete_stmt->execute();
+                        $delete_stmt->close();
+                        if ($ok) {
+                            header("Location: view_user_role.php?id=$id&perm=disabled");
+                            exit;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    header("Location: view_user_role.php?id=$id&perm=failed");
+    exit;
 }
 
 $stmt = $conn->prepare("SELECT id, role_name FROM user_roles WHERE id = ?");
@@ -22,12 +117,34 @@ $result = $stmt->get_result();
 $role = $result->fetch_assoc();
 $stmt->close();
 
+$permissions = array();
+$perm_result = $conn->query("SELECT id, perm_name FROM permission ORDER BY id ASC");
+if ($perm_result) {
+    while ($row = $perm_result->fetch_assoc()) {
+        if (in_array($row["perm_name"], $managed_permissions, true)) {
+            $permissions[] = $row;
+        }
+    }
+}
+
+$assigned_ids = array();
+$assigned_stmt = $conn->prepare("SELECT permission_id FROM role_permission WHERE role_id = ?");
+if ($assigned_stmt) {
+    $assigned_stmt->bind_param("i", $id);
+    $assigned_stmt->execute();
+    $assigned_result = $assigned_stmt->get_result();
+    while ($a = $assigned_result->fetch_assoc()) {
+        $assigned_ids[] = (int)$a["permission_id"];
+    }
+    $assigned_stmt->close();
+}
+
 include("../layout/header.php");
 ?>
 
 <style>
   .role-view-wrap {
-    max-width: 800px;
+    max-width: 900px;
     margin: 1rem auto 0;
   }
 
@@ -67,6 +184,7 @@ include("../layout/header.php");
     border-radius: 18px;
     box-shadow: var(--shadow);
     padding: 1.2rem;
+    margin-bottom: 1rem;
   }
 
   .detail-item {
@@ -75,6 +193,45 @@ include("../layout/header.php");
 
   .detail-item strong {
     color: #3f342d;
+  }
+
+  .permission-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .permission-table th,
+  .permission-table td {
+    padding: 0.8rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+
+  .permission-table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: #fbf7f2;
+  }
+
+  .status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .status-on {
+    color: #1f7a46;
+    background: #e8f8ef;
+  }
+
+  .status-off {
+    color: #a63232;
+    background: #fdeaea;
   }
 
   .action-link {
@@ -96,6 +253,10 @@ include("../layout/header.php");
     <div class="message-box success-message"><?php echo htmlspecialchars($updated_message); ?></div>
   <?php endif; ?>
 
+  <?php if ($error_message !== ""): ?>
+    <div class="message-box error-message"><?php echo htmlspecialchars($error_message); ?></div>
+  <?php endif; ?>
+
   <?php if (!$role): ?>
     <div class="message-box error-message">Role not found.</div>
     <a class="action-link" href="user_roles.php">Back to User Roles</a>
@@ -105,6 +266,50 @@ include("../layout/header.php");
       <div class="detail-item"><strong>Role Name:</strong> <?php echo htmlspecialchars($role["role_name"]); ?></div>
       <a class="action-link" href="edit_user_role.php?id=<?php echo (int)$role["id"]; ?>">Edit Role</a>
       <a class="action-link" href="user_roles.php">Back to User Roles</a>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-item"><strong>Permissions (User Roles + System Users)</strong></div>
+
+      <?php if (count($permissions) === 0): ?>
+        <div class="message-box error-message">No matching permissions found. Run the SQL seed query first.</div>
+      <?php else: ?>
+        <table class="permission-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Permission</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($permissions as $perm): ?>
+              <?php $enabled = in_array((int)$perm["id"], $assigned_ids, true); ?>
+              <tr>
+                <td><?php echo (int)$perm["id"]; ?></td>
+                <td><?php echo htmlspecialchars($perm["perm_name"]); ?></td>
+                <td>
+                  <span class="status-pill <?php echo $enabled ? "status-on" : "status-off"; ?>">
+                    <?php echo $enabled ? "Enabled" : "Disabled"; ?>
+                  </span>
+                </td>
+                <td>
+                  <?php if (admin_has_permission("Edit User Role")): ?>
+                    <?php if ($enabled): ?>
+                      <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=0">Disable</a>
+                    <?php else: ?>
+                      <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=1">Enable</a>
+                    <?php endif; ?>
+                  <?php else: ?>
+                    -
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      <?php endif; ?>
     </div>
   <?php endif; ?>
 </section>

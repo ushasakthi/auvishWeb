@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . "/../auth/permission.php";
+admin_require_any_permission(array("View System Summary", "View System Users"), "You do not have permission: View System Summary");
+
 include("../layout/header.php");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -23,8 +26,13 @@ if (isset($_GET["created"]) && (int)$_GET["created"] === 1) {
 if (isset($_GET["toggle_id"], $_GET["state"])) {
     $toggle_id = (int)$_GET["toggle_id"];
     $state = (int)$_GET["state"] === 1 ? 1 : 0;
+    $toggle_permission = $state === 1 ? "Active System User" : "Disable System User";
 
-    if ($toggle_id > 0) {
+    if (!admin_has_permission($toggle_permission)) {
+        $error_message = "You do not have permission for this action.";
+    }
+
+    if ($toggle_id > 0 && $error_message === "") {
         $toggle_stmt = $conn->prepare("UPDATE system_users SET is_active = ? WHERE id = ?");
         if ($toggle_stmt) {
             $toggle_stmt->bind_param("ii", $state, $toggle_id);
@@ -193,7 +201,9 @@ $users_result = $conn->query(
   <?php endif; ?>
 
   <div class="table-toolbar">
-    <a class="create-btn" href="create_system_user.php">Create System User</a>
+    <?php if (admin_has_permission("Create System User")): ?>
+      <a class="create-btn" href="create_system_user.php">Create System User</a>
+    <?php endif; ?>
   </div>
 
   <div class="card-box table-card">
@@ -229,11 +239,20 @@ $users_result = $conn->query(
             <td><span class="status <?php echo $status_class; ?>"><?php echo $status_text; ?></span></td>
             <td><?php echo htmlspecialchars($user["created_at"]); ?></td>
             <td>
-              <a class="action-link" href="view_system_user.php?id=<?php echo (int)$user["id"]; ?>">View</a>
-              <a class="action-link" href="edit_system_user.php?id=<?php echo (int)$user["id"]; ?>">Edit</a>
-              <a class="action-link" href="system_users.php?toggle_id=<?php echo (int)$user["id"]; ?>&state=<?php echo $toggle_state; ?>">
-                <?php echo $toggle_text; ?>
-              </a>
+              <?php if (admin_has_permission("View System User")): ?>
+                <a class="action-link" href="view_system_user.php?id=<?php echo (int)$user["id"]; ?>">View</a>
+              <?php endif; ?>
+              <?php if (admin_has_permission("Edit System User")): ?>
+                <a class="action-link" href="edit_system_user.php?id=<?php echo (int)$user["id"]; ?>">Edit</a>
+              <?php endif; ?>
+              <?php if (($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User"))): ?>
+                <a class="action-link" href="system_users.php?toggle_id=<?php echo (int)$user["id"]; ?>&state=<?php echo $toggle_state; ?>">
+                  <?php echo $toggle_text; ?>
+                </a>
+              <?php endif; ?>
+              <?php if (!admin_has_permission("View System User") && !admin_has_permission("Edit System User") && !(($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User")))): ?>
+                -
+              <?php endif; ?>
             </td>
           </tr>
         <?php endwhile; ?>
