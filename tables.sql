@@ -136,4 +136,8 @@ CREATE TABLE customer (
     country VARCHAR(100)
 );
 
+ALTER TABLE customer
+  ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
+
 

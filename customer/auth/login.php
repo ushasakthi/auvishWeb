@@ -193,6 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             ?>
         </p>
+        <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
         <p class="auth-links">New here? <a href="Registration.php">Create an account</a></p>
     </div>
 
