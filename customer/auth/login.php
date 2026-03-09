@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($customer) {
         if ((int) $customer['is_active'] !== 1) {
-            $_SESSION['message'] = "<span style='color: red;'>Your account is disabled.</span>";
+            $_SESSION['message'] = "<span style='color: red;'>Account disabled. Contact admin.</span>";
         } elseif (password_verify($password, $customer['password'])) {
             $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
             $_SESSION['logged_in'] = true;
