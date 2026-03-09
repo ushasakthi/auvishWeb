@@ -3,7 +3,7 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
-    $username = $_POST['username'] ?? '';
+    $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
   
@@ -11,26 +11,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($conn->connect_error) {
         die('Connection failed: ' . $conn->connect_error);
     }   
-    $stmt = $conn->prepare("SELECT password FROM users WHERE username = ?");
-    $stmt->bind_param("s", $username);
+    $stmt = $conn->prepare("SELECT id, email, password, first_name, last_name, is_active FROM customer WHERE email = ? LIMIT 1");
+    $stmt->bind_param("s", $email);
     $stmt->execute();
-    $stmt->store_result();
+    $result = $stmt->get_result();
+    $customer = $result ? $result->fetch_assoc() : null;
 
-    if ($stmt->num_rows > 0) {
-        $stmt->bind_result($hashed_password);
-        $stmt->fetch();
-
-       
-        if (password_verify($password, $hashed_password)) {
+    if ($customer) {
+        if ((int) $customer['is_active'] !== 1) {
+            $_SESSION['message'] = "<span style='color: red;'>Account disabled. Contact admin.</span>";
+        } elseif (password_verify($password, $customer['password'])) {
             $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
-            $_SESSION['logged_in'] = true; 
+            $_SESSION['logged_in'] = true;
+            $_SESSION['customer_id'] = (int) $customer['id'];
+            $_SESSION['customer_email'] = $customer['email'];
+            $_SESSION['customer_first_name'] = $customer['first_name'] ?? '';
+            $_SESSION['customer_last_name'] = $customer['last_name'] ?? '';
             header("Location: ../home-page/Home.php");
             exit();
         } else {
-            $_SESSION['message'] = "<span style='color: red;'>Incorrect username or password.</span>";
+            $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";
         }
     } else {
-        $_SESSION['message'] = "<span style='color: red;'>Incorrect username or password.</span>";
+        $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";
     }
 
     $stmt->close();
@@ -169,8 +172,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1>Login to Your Account</h1>
         <form method="POST">
             <div>
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
             </div>
 
             <div>
@@ -190,6 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             ?>
         </p>
+        <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
         <p class="auth-links">New here? <a href="Registration.php">Create an account</a></p>
     </div>
 

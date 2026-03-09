@@ -1,6 +1,10 @@
 <?php 
 session_start();
 ?>
+<?php
+$customer_active_page = 'categories';
+$show_customer_auth_links = true;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,23 +20,7 @@ session_start();
 </head>
 <body>
   <!-- Header -->
-  <header class="header">
-    <div class="logo">Auvish Closet</div>
-    <nav class="navbar">
-      <a href="Home.php">Home</a>
-      <a href="About.php">About</a>
-      <a href="Productcategories.php">Product Categories</a>
-      <a href="cart.php">Shopping Cart</a>
-      <a href="inquiry.php">Support/Inquiry</a>
-    </nav>
-    <div class="search-bar">
-      <input type="text" placeholder="Search for products..." />
-    </div>
-    <div class="auth-links">
-      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
-    </div>
-  </header>
+  <?php require_once __DIR__ . '/../layout/header.php'; ?>
   <main>
     <section class="products">
       <h2>Casual Wear</h2>
@@ -63,7 +51,7 @@ session_start();
                       <p class="description"><?php echo $row['description']; ?></p>
                       <p class="price">$<?php echo $row['price']; ?></p>
                       
-                      <form method="post" action="cart.php">
+                      <form method="post" action="../checkout/cart.php">
                           <input type="hidden" name="product_name" value="<?php echo $row['name']; ?>">
                           <input type="hidden" name="price" value="<?php echo $row['price']; ?>">
                           
@@ -99,7 +87,7 @@ session_start();
   <p class="description">A stylish puff-hand frock, perfect for casual outings and relaxed events.</p>
   <p class="price">$130</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Casual Puff Hand Frock">
     <input type="hidden" name="price" value="130">
     
@@ -128,7 +116,7 @@ session_start();
   <p class="description">Comfortable and trendy sporty wear for your fitness routine or casual wear.</p>
   <p class="price">$170</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Women Sporty Wear">
     <input type="hidden" name="price" value="170">
     
@@ -157,7 +145,7 @@ session_start();
   <p class="description">A comfortable full-neck t-shirt paired with pants for a stylish casual look.</p>
   <p class="price">$105</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Full Neck T-Shirt with Pant">
     <input type="hidden" name="price" value="105">
     
@@ -186,7 +174,7 @@ session_start();
   <p class="description">Fashionable and comfortable trendy pants perfect for any casual occasion.</p>
   <p class="price">$150</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Trendy Pants">
     <input type="hidden" name="price" value="150">
     
@@ -215,7 +203,7 @@ session_start();
   <p class="description">A comfortable and stylish casual shirt, perfect for a day out with friends.</p>
   <p class="price">$100</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Women Casual Shirt">
     <input type="hidden" name="price" value="100">
     
@@ -244,7 +232,7 @@ session_start();
   <p class="description">A luxurious velvet full-sleeve long frock, perfect for casual and semi-casual occasions.</p>
   <p class="price">$145</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Velvet Full Sleeve Long Frock">
     <input type="hidden" name="price" value="145">
     
@@ -273,7 +261,7 @@ session_start();
   <p class="description">A comfortable V-neck short sleeve t-shirt for a laid-back, casual look.</p>
   <p class="price">$190</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="V Neck Short Sleeve T-Shirt">
     <input type="hidden" name="price" value="190">
     
@@ -301,7 +289,7 @@ session_start();
   <p class="description">A graceful long skirt paired with a matching blouse, perfect for elegant and casual outings.</p>
   <p class="price">$200</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Long Skirt and Blouse">
     <input type="hidden" name="price" value="200">
     
@@ -330,7 +318,7 @@ session_start();
   <p class="description">A charming button-up frock with a stylish shirt collar, perfect for both casual and casual occasions.</p>
   <p class="price">$160</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Button Frock with Shirt Neck">
     <input type="hidden" name="price" value="160">
     
@@ -359,7 +347,7 @@ session_start();
   <p class="description">A classic denim skirt that provides comfort and style for everyday wear.</p>
   <p class="price">$100</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Denim Skirt">
     <input type="hidden" name="price" value="100">
     
@@ -388,7 +376,7 @@ session_start();
   <p class="description">Comfortable denim trousers for a stylish, laid-back look, ideal for casual outings.</p>
   <p class="price">$230</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Denim Trouser">
     <input type="hidden" name="price" value="230">
     
@@ -417,7 +405,7 @@ session_start();
   <p class="description">A trendy full-sleeve shirt paired with a short skirt for a fashionable and youthful look.</p>
   <p class="price">$185</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Trendy Full Sleeve Shirt and Short Skirt">
     <input type="hidden" name="price" value="185">
     
@@ -446,7 +434,7 @@ session_start();
   <p class="description">Comfortable and stylish long leggings, great for workouts, casual wear, or lounging.</p>
   <p class="price">$95</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Long Leggings">
     <input type="hidden" name="price" value="95">
     
@@ -475,7 +463,7 @@ session_start();
   <p class="description">A flattering V-neck frock, perfect for a smart yet relaxed casual appearance.</p>
   <p class="price">$170</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="V Neck Frock">
     <input type="hidden" name="price" value="170">
     
@@ -504,7 +492,7 @@ session_start();
   <p class="description">A classic denim shirt, stylish and versatile for both casual and semi-casual wear.</p>
   <p class="price">$150</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Denim Shirt">
     <input type="hidden" name="price" value="150">
     
@@ -537,7 +525,7 @@ session_start();
     <p class="description">A stylish full sleeve t-shirt with stripes, perfect for casual outings and 
       comfort.</p>
     <p class="price">$140</p>
-    <form method="post" action="cart.php">
+    <form method="post" action="../checkout/cart.php">
       <input type="hidden" name="product_name" value="Stripes Full Sleeve T-Shirt">
       <input type="hidden" name="price" value="140">
       <label for="size1">Size:</label>
@@ -562,7 +550,7 @@ session_start();
     <h3>Short Sleeve Neck T-Shirt</h3>
     <p class="description">Comfortable and breathable short sleeve neck t-shirt for casual wear.</p>
     <p class="price">$130</p>
-    <form method="post" action="cart.php">
+    <form method="post" action="../checkout/cart.php">
       <input type="hidden" name="product_name" value="Short Sleeve Neck T-Shirt">
       <input type="hidden" name="price" value="130">
       <label for="size2">Size:</label>
@@ -587,7 +575,7 @@ session_start();
     <h3>Casual Shorts</h3>
     <p class="description">Comfortable casual shorts for summer and easygoing days.</p>
     <p class="price">$225</p>
-    <form method="post" action="cart.php">
+    <form method="post" action="../checkout/cart.php">
       <input type="hidden" name="product_name" value="Casual Shorts">
       <input type="hidden" name="price" value="225">
       <label for="size3">Size:</label>
@@ -611,7 +599,7 @@ session_start();
   <h3>Casual Full Sleeve T-Shirt</h3>
   <p class="description">A comfortable and stylish full sleeve T-shirt for casual outings.</p>
   <p class="price">$300</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Casual Full Sleeve T-Shirt">
     <input type="hidden" name="price" value="300">
     <label for="size4">Size:</label>
@@ -630,7 +618,7 @@ session_start();
   <h3>Denim Set</h3>
   <p class="description">A stylish denim set for a trendy look.</p>
   <p class="price">$190</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Denim Set">
     <input type="hidden" name="price" value="190">
     <label for="size5">Size:</label>
@@ -649,7 +637,7 @@ session_start();
   <h3>Full Sleeve Shirt</h3>
   <p class="description">A classic full sleeve shirt for a sharp appearance.</p>
   <p class="price">$150</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Full Sleeve Shirt">
     <input type="hidden" name="price" value="150">
     <label for="size6">Size:</label>
@@ -668,7 +656,7 @@ session_start();
   <h3>Denim Trouser</h3>
   <p class="description">Durable denim trousers, perfect for any casual setting.</p>
   <p class="price">$250</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Denim Trouser">
     <input type="hidden" name="price" value="250">
     <label for="size7">Size:</label>
@@ -687,7 +675,7 @@ session_start();
   <h3>Casual Shirt with Inner T-Shirt</h3>
   <p class="description">A fashionable shirt paired with a matching inner T-shirt.</p>
   <p class="price">$400</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Casual Shirt with Inner T-Shirt">
     <input type="hidden" name="price" value="400">
     <label for="size8">Size:</label>
@@ -706,7 +694,7 @@ session_start();
   <h3>High Neck Full Sleeve T-Shirt</h3>
   <p class="description">Stay cozy with this high neck full sleeve T-shirt.</p>
   <p class="price">$350</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="High Neck Full Sleeve T-Shirt">
     <input type="hidden" name="price" value="350">
     <label for="size9">Size:</label>
@@ -724,7 +712,7 @@ session_start();
   <h3>Casual Shirts</h3>
   <p class="description">Lightweight casual shirts for a relaxed and stylish look.</p>
   <p class="price">$500</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Casual Shirts">
     <input type="hidden" name="price" value="500">
     <label for="size10">Size:</label>
@@ -743,7 +731,7 @@ session_start();
   <h3>Floral Casual Shirts</h3>
   <p class="description">Vibrant floral-patterned casual shirts for a unique style.</p>
   <p class="price">$150</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Floral Casual Shirts">
     <input type="hidden" name="price" value="150">
     <label for="size11">Size:</label>
@@ -762,7 +750,7 @@ session_start();
   <h3>Shorts</h3>
   <p class="description">Comfortable and breathable shorts for casual wear.</p>
   <p class="price">$200</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Shorts">
     <input type="hidden" name="price" value="200">
     <label for="size12">Size:</label>
@@ -781,7 +769,7 @@ session_start();
   <h3>Full Sleeve Shirt with Trouser</h3>
   <p class="description">A smart combination of a full sleeve shirt and matching trouser.</p>
   <p class="price">$450</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Full Sleeve Shirt with Trouser">
     <input type="hidden" name="price" value="450">
     <label for="size13">Size:</label>
@@ -800,7 +788,7 @@ session_start();
   <h3>Casual Trouser</h3>
   <p class="description">Classic and comfortable casual trousers for everyday wear.</p>
   <p class="price">$180</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Casual Trouser">
     <input type="hidden" name="price" value="180">
     <label for="size14">Size:</label>
@@ -819,7 +807,7 @@ session_start();
   <h3>Stripes Wear</h3>
   <p class="description">A stylish striped outfit for a modern look.</p>
   <p class="price">$190</p>
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Stripes Wear">
     <input type="hidden" name="price" value="190">
     <label for="size15">Size:</label>
@@ -843,7 +831,7 @@ session_start();
   <p class="description">A comfortable and stylish set for active kids.</p>
   <p class="price">$125</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Shorts with T-Shirt">
     <input type="hidden" name="price" value="125">
     
@@ -865,7 +853,7 @@ session_start();
   <p class="description">A cute and comfy T-shirt for everyday wear.</p>
   <p class="price">$150</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl T-Shirt">
     <input type="hidden" name="price" value="150">
     
@@ -887,7 +875,7 @@ session_start();
   <p class="description">Stylish and cozy full-sleeve T-shirt for boys.</p>
   <p class="price">$200</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Full Sleeve T-Shirt">
     <input type="hidden" name="price" value="200">
     
@@ -909,7 +897,7 @@ session_start();
   <p class="description">Trendy denim shirt for girls, perfect for outings.</p>
   <p class="price">$130</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Denim Shirt">
     <input type="hidden" name="price" value="130">
     
@@ -931,7 +919,7 @@ session_start();
   <p class="description">A stylish layered look for boys.</p>
   <p class="price">$128</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Shirt with Inner T-Shirt">
     <input type="hidden" name="price" value="128">
     
@@ -953,7 +941,7 @@ session_start();
   <p class="description">Adorable ruffle outfit set for special occasions.</p>
   <p class="price">$180</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Ruffle Long Set">
     <input type="hidden" name="price" value="180">
     
@@ -975,7 +963,7 @@ session_start();
   <p class="description">Fun and playful outfit set for boys.</p>
   <p class="price">$220</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Printed T-Shirt with Shorts Set">
     <input type="hidden" name="price" value="220">
     
@@ -997,7 +985,7 @@ session_start();
   <p class="description">Bright and breezy dress perfect for summer.</p>
   <p class="price">$180</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Sun Suit Dress">
     <input type="hidden" name="price" value="180">
     
@@ -1019,7 +1007,7 @@ session_start();
   <p class="description">Durable and trendy denim outfit for boys.</p>
   <p class="price">$140</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Boy Denim Wear">
     <input type="hidden" name="price" value="140">
     
@@ -1041,7 +1029,7 @@ session_start();
   <p class="description">Chic and versatile shirt for girls.</p>
   <p class="price">$250</p>
   
-  <form method="post" action="cart.php">
+  <form method="post" action="../checkout/cart.php">
     <input type="hidden" name="product_name" value="Kid Girl Shirt">
     <input type="hidden" name="price" value="250">
     
@@ -1057,41 +1045,8 @@ session_start();
 </div>
 </section>
 
-<footer class="footer">
-  <div class="footer-container">
-    <div class="footer-links">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a href="Home.php">Home</a></li>
-        <li><a href="About.php">About Us</a></li>
-        <li><a href="Productcategories.php">Products</a></li>
-        <li><a href="inquiry.php">Services</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-contact">
-      <h3>Contact Info</h3>
-      <ul>
-        <li><i class="fas fa-phone"></i> <a href="tel:+94710560495">+94 710 560 495</a></li>
-        <li><i class="fas fa-envelope"></i> <a href="mailto:auvishcloset@gmail.com">auvishcloset@gmail.com</a></li>
-        <li><i class="fas fa-map-marker-alt"></i> 05, Hill Street, London</li>
-      </ul>
-    </div>
-
-    <div class="footer-social">
-      <h3>Follow Us</h3>
-      <div class="social-icons">
-        <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-linkedin"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-bottom">
-    <p>&copy; 2026 Powered by <strong>Auvish Closet</strong>. All Rights Reserved.</p>
-  </div>
-</footer>
+<?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>
 </html>
+
+

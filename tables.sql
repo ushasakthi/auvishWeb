@@ -120,4 +120,24 @@ CREATE TABLE activity_log (
     FOREIGN KEY (user_id) REFERENCES system_users(id)
 );
 
+CREATE TABLE customer (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    address_line1 VARCHAR(255),
+    address_line2 VARCHAR(255),
+    city VARCHAR(100),
+    postal_code VARCHAR(20),
+    country VARCHAR(100)
+);
+
+ALTER TABLE customer
+  ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
+  ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
+
 

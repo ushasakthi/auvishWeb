@@ -115,6 +115,10 @@ if (isset($_POST['update_quantity'])) {
     exit();
 }
 ?>
+<?php
+$customer_active_page = 'cart';
+$show_customer_auth_links = false;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -440,19 +444,7 @@ if (isset($_POST['update_quantity'])) {
 
 </head>
 <body>
-  <header class="header">
-    <div class="logo">Auvish Closet</div>
-    <nav class="navbar">
-      <a href="Home.php">Home</a>  
-      <a href="About.php">About</a>
-      <a href="Productcategories.php">Product Categories</a>
-      <a href="cart.php" class="active">Shopping Cart</a>
-      <a href="inquiry.php">Support/Inquiry</a>
-    </nav>
-    <div class="search-bar">
-      <input type="text" placeholder="Search for products...">
-    </div>
-  </header>
+  <?php require_once __DIR__ . '/../layout/header.php'; ?>
 
   <main>
     <h1>Your <span>Shopping Cart</span></h1>
@@ -526,51 +518,7 @@ if (isset($_POST['update_quantity'])) {
       <?php endif; ?>
     </section>
   </main>
-<footer class="footer">
-    <div class="footer-container">
-        <div class="footer-links">
-            <h3>Quick Links</h3>
-            <ul>
-                <li><a href="Home.php">Home</a></li>
-                <li><a href="About.php">About Us</a></li>
-                <li><a href="Productcategories.php">Products</a></li>
-                <li><a href="inquiry.php">Services</a></li>
-            </ul>
-        </div>
-
-        <div class="footer-contact">
-            <h3>Contact Info</h3>
-            <ul>
-                <li>
-                    <i class="fas fa-phone"></i> 
-                    <a href="tel:+94710560495">+94 710 560 495</a>
-                </li>
-                <li>
-                    <i class="fas fa-envelope"></i> 
-                    <a href="mailto:auvishcloset@gmail.com">auvishcloset@gmail.com</a>
-                </li>
-                <li>
-                    <i class="fas fa-map-marker-alt"></i> 
-                    05, Hill Street, London
-                </li>
-            </ul>
-        </div>
-
-        <div class="footer-social">
-            <h3>Follow Us</h3>
-            <div class="social-icons">
-                <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
-                <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
-                <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-                <a href="#" target="_blank"><i class="fab fa-linkedin"></i></a>
-            </div>
-        </div>
-    </div>
-
-    <div class="footer-bottom">
-        <p>&copy; 2026 Powered by <strong>Auvish Closet</strong>. All Rights Reserved.</p>
-    </div>
-
-</footer>
+<?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>
 </html>
+

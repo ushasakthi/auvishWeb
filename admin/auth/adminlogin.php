@@ -30,17 +30,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $user = $result->fetch_assoc();
                 $stmt->close();
 
-                if ($user && (int)$user["is_active"] === 1 && password_verify($password, $user["password"])) {
+                if ($user && (int)$user["is_active"] !== 1) {
+                    $message = "Account disabled. Contact admin";
+                    $message_class = "error";
+                } elseif ($user && password_verify($password, $user["password"])) {
                     $_SESSION["admin_user_id"] = (int)$user["id"];
                     $_SESSION["admin_role_id"] = (int)$user["role_id"];
                     $_SESSION["admin_email"] = $user["email"];
                     $_SESSION["admin_name"] = trim(($user["first_name"] ?? "") . " " . ($user["last_name"] ?? ""));
                     header("Location: ../dashboard/index.php");
                     exit;
+                } else {
+                    $message = "Invalid credentials.";
+                    $message_class = "error";
                 }
-
-                $message = "Invalid credentials or inactive account.";
-                $message_class = "error";
             } else {
                 $message = "Login query failed.";
                 $message_class = "error";
@@ -178,7 +181,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       }
 
       .message.error {
-            color: #a63232;
+            color: #b00020;
+            background: #fde8ec;
+            border: 1px solid #f5c2cc;
+            border-radius: 8px;
+            padding: 0.5rem 0.65rem;
       }
 
       .auth-links {
@@ -214,7 +221,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <button type="submit">Login</button>
         </form>
 
-        <p class="message <?php echo htmlspecialchars($message_class); ?>" id="message"><?php echo htmlspecialchars($message); ?></p>
+        <?php if ($message !== ""): ?>
+            <p class="message <?php echo htmlspecialchars($message_class); ?>" id="message"><?php echo htmlspecialchars($message); ?></p>
+        <?php endif; ?>
         <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
         <p class="auth-links"><a href="../../customer/home-page/Home.php">Back to store</a></p>
     </div>
@@ -223,7 +232,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         const messageElement = document.getElementById('message');
         if (messageElement && messageElement.textContent.trim() !== '') {
             setTimeout(() => {
-                messageElement.textContent = '';
+                messageElement.style.display = 'none';
             }, 4000);
         }
     </script>

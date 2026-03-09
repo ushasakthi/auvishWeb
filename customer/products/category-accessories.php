@@ -20,9 +20,13 @@ if (isset($_POST['add_to_cart'])) {
         $_SESSION['cart'] = [];
     }
     $_SESSION['cart'][] = $product;   
-    header("Location: cart.php");
+    header("Location: ../checkout/cart.php");
     exit();
 }
+?>
+<?php
+$customer_active_page = 'categories';
+$show_customer_auth_links = true;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -39,23 +43,7 @@ if (isset($_POST['add_to_cart'])) {
 </head>
 <body>
   <!-- Header -->
-  <header class="header">
-    <div class="logo">Auvish Closet</div>
-    <nav class="navbar">
-      <a href="Home.php">Home</a>
-      <a href="About.php">About</a>
-      <a href="Productcategories.php">Product Categories</a>
-      <a href="cart.php">Shopping Cart</a>
-      <a href="inquiry.php">Support/Inquiry</a>
-    </nav>
-    <div class="search-bar">
-      <input type="text" placeholder="Search for products..." />
-    </div>
-    <div class="auth-links">
-      <a href="../auth/login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-      <a href="../auth/Registration.php"><i class="fas fa-user-plus"></i> Register</a>
-    </div>
-  </header>
+  <?php require_once __DIR__ . '/../layout/header.php'; ?>
   <main>
     <section class="products">
       <h2>Accessories</h2>
@@ -645,43 +633,10 @@ if (isset($_POST['add_to_cart'])) {
 
     </section>
   </main>
-<footer class="footer">
-  <div class="footer-container">
-    <div class="footer-links">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a href="Home.php">Home</a></li>
-        <li><a href="About.php">About Us</a></li>
-        <li><a href="Productcategories.php">Products</a></li>
-        <li><a href="inquiry.php">Services</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-contact">
-      <h3>Contact Info</h3>
-      <ul>
-        <li><i class="fas fa-phone"></i> <a href="tel:+94710560495">+94 710 560 495</a></li>
-        <li><i class="fas fa-envelope"></i> <a href="mailto:auvishcloset@gmail.com">auvishcloset@gmail.com</a></li>
-        <li><i class="fas fa-map-marker-alt"></i> 05, Hill Street, London</li>
-      </ul>
-    </div>
-
-    <div class="footer-social">
-      <h3>Follow Us</h3>
-      <div class="social-icons">
-        <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-        <a href="#" target="_blank"><i class="fab fa-linkedin"></i></a>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-bottom">
-    <p>&copy; 2026 Powered by <strong>Auvish Closet</strong>. All Rights Reserved.</p>
-  </div>
-</footer>
+<?php require_once __DIR__ . '/../layout/footer.php'; ?>
 
 
 </body>
 </html>
+
+
