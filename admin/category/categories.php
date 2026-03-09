@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("View Category Summary");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -43,11 +44,27 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     }
 
     if ($toggle_id > 0) {
+        $before_state = null;
+        $before_stmt = $conn->prepare("SELECT is_active FROM category WHERE id = ?");
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $toggle_id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            if ($before_result && $before_result->num_rows > 0) {
+                $before_row = $before_result->fetch_assoc();
+                $before_state = (int)$before_row["is_active"];
+            }
+            $before_stmt->close();
+        }
+
         $toggle_stmt = $conn->prepare("UPDATE category SET is_active = ? WHERE id = ?");
         if ($toggle_stmt) {
             $toggle_stmt->bind_param("ii", $state, $toggle_id);
             if ($toggle_stmt->execute()) {
                 $toggle_stmt->close();
+                $from_text = $before_state === null ? "Unknown" : ($before_state === 1 ? "Enabled" : "Disabled");
+                $to_text = $state === 1 ? "Enabled" : "Disabled";
+                admin_log_activity($conn, "UPDATE", "Changed category #{$toggle_id} status: {$from_text} -> {$to_text}");
                 $result_key = $state === 1 ? "enabled" : "disabled";
                 header("Location: categories.php?success=" . $result_key);
                 exit;

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Edit Category");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -22,6 +23,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($name === "") {
         $error_message = "Category name is required.";
     } else {
+        $before_stmt = $conn->prepare("SELECT name, image FROM category WHERE id = ?");
+        $before_category = null;
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_category = $before_result ? $before_result->fetch_assoc() : null;
+            $before_stmt->close();
+        }
+
         $new_image_name = $current_image;
 
         if (isset($_FILES["image"]) && (int)($_FILES["image"]["error"] ?? 1) === 0) {
@@ -52,6 +63,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $update_stmt->bind_param("ssi", $name, $new_image_name, $id);
                 if ($update_stmt->execute()) {
                     $update_stmt->close();
+                    $old_name = trim($before_category["name"] ?? "");
+                    $old_image = trim($before_category["image"] ?? "");
+                    $description = "Updated category #{$id}"
+                        . ", name: " . ($old_name !== "" ? $old_name : "-") . " -> {$name}"
+                        . ", image: " . ($old_image !== "" ? $old_image : "-") . " -> " . ($new_image_name !== "" ? $new_image_name : "-");
+                    admin_log_activity($conn, "UPDATE", $description);
                     header("Location: categories.php?success=updated");
                     exit;
                 }

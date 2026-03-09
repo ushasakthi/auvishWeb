@@ -161,20 +161,6 @@ $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
                 <a class="nav-link" href="../products/add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
             </li> -->
             <li class="nav-item">
-                <?php if ($can_user_roles_menu): ?>
-                    <a class="nav-link <?php echo $is_user_roles_menu ? "active" : ""; ?>" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-user-shield"></i>User Roles</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_system_users_menu): ?>
-                    <a class="nav-link <?php echo $is_system_users_menu ? "active" : ""; ?>" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
                 <?php if ($can_brand_menu): ?>
                     <a class="nav-link <?php echo $is_brand_menu ? "active" : ""; ?>" href="../brand/brands.php"><i class="fas fa-tags"></i>Brand</a>
                 <?php else: ?>
@@ -190,6 +176,20 @@ $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
             </li>
             <li class="nav-item">
                 <a class="nav-link <?php echo $is_inquiry_menu ? "active" : ""; ?>" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+            </li>
+             <li class="nav-item">
+                <?php if ($can_user_roles_menu): ?>
+                    <a class="nav-link <?php echo $is_user_roles_menu ? "active" : ""; ?>" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-user-shield"></i>User Roles</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_system_users_menu): ?>
+                    <a class="nav-link <?php echo $is_system_users_menu ? "active" : ""; ?>" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
+                <?php endif; ?>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="../auth/logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>

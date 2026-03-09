@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Edit Brand");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -21,11 +22,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($name === "") {
         $error_message = "Brand name is required.";
     } else {
+        $before_stmt = $conn->prepare("SELECT name FROM brand WHERE id = ?");
+        $old_name = "";
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_brand = $before_result ? $before_result->fetch_assoc() : null;
+            $old_name = trim($before_brand["name"] ?? "");
+            $before_stmt->close();
+        }
+
         $update_stmt = $conn->prepare("UPDATE brand SET name = ? WHERE id = ?");
         if ($update_stmt) {
             $update_stmt->bind_param("si", $name, $id);
             if ($update_stmt->execute()) {
                 $update_stmt->close();
+                admin_log_activity($conn, "UPDATE", "Updated brand #{$id} name: " . ($old_name !== "" ? $old_name : "-") . " -> {$name}");
                 header("Location: brands.php?success=updated");
                 exit;
             }

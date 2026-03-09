@@ -111,4 +111,13 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (20,'Disable Category','Category'),
 (21,'Active Category','Category');
 
+CREATE TABLE activity_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    action VARCHAR(20) NOT NULL, -- e.g., 'CREATE', 'READ', 'UPDATE', 'DELETE', 'VIEW'
+    description TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES system_users(id)
+);
+
 

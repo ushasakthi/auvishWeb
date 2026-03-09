@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("User Role Summary");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -43,11 +44,27 @@ if (isset($_GET["delete_id"])) {
     $delete_id = (int)$_GET["delete_id"];
 
     if ($delete_id > 0) {
+        $role_name = "";
+        $before_stmt = $conn->prepare("SELECT role_name FROM user_roles WHERE id = ? LIMIT 1");
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $delete_id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_role = $before_result ? $before_result->fetch_assoc() : null;
+            $role_name = trim($before_role["role_name"] ?? "");
+            $before_stmt->close();
+        }
+
         $delete_stmt = $conn->prepare("DELETE FROM user_roles WHERE id = ?");
         if ($delete_stmt) {
             $delete_stmt->bind_param("i", $delete_id);
             if ($delete_stmt->execute()) {
                 $delete_stmt->close();
+                admin_log_activity(
+                    $conn,
+                    "DELETE",
+                    "Deleted user role #{$delete_id} (role_name: " . ($role_name !== "" ? $role_name : "-") . ")"
+                );
                 header("Location: user_roles.php?success=deleted");
                 exit;
             } else {
@@ -85,7 +102,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($stmt) {
             $stmt->bind_param("s", $role_name);
             if ($stmt->execute()) {
+                $new_role_id = (int)$conn->insert_id;
                 $stmt->close();
+                admin_log_activity($conn, "CREATE", "Created user role #{$new_role_id} (role_name: {$role_name})");
                 header("Location: user_roles.php?success=added");
                 exit;
             } else {

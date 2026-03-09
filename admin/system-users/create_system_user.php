@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/mailhog_mailer.php";
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Create System User");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -30,8 +31,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($insert_stmt) {
             $insert_stmt->bind_param("isssssi", $role_id, $email, $hashed_password, $first_name, $last_name, $phone, $is_active);
             if ($insert_stmt->execute()) {
+                $new_user_id = (int)$conn->insert_id;
                 $insert_stmt->close();
                 $full_name = trim($first_name . " " . $last_name);
+                $description = "Created system user #{$new_user_id} ({$email})"
+                    . ", name: " . ($full_name !== "" ? $full_name : "-")
+                    . ", role_id: {$role_id}"
+                    . ", phone: " . ($phone !== "" ? $phone : "-")
+                    . ", status: Active";
+                admin_log_activity($conn, "CREATE", $description);
                 $mail_sent = mailhog_send_system_user_welcome($email, $full_name, $password);
                 header("Location: system_users.php?created=1&mail_sent=" . ($mail_sent ? "1" : "0"));
                 exit;

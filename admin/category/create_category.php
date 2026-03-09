@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Add Category");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -39,7 +40,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if ($stmt) {
                     $stmt->bind_param("ss", $name, $new_file_name);
                     if ($stmt->execute()) {
+                        $new_category_id = (int)$conn->insert_id;
                         $stmt->close();
+                        admin_log_activity(
+                            $conn,
+                            "CREATE",
+                            "Created category #{$new_category_id} (name: {$name}, image: {$new_file_name}, status: Enabled)"
+                        );
                         header("Location: categories.php?success=added");
                         exit;
                     }

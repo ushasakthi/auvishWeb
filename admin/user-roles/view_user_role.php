@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("View User Role");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -63,6 +64,17 @@ if (isset($_GET["permission_id"], $_GET["enable"])) {
     $enable = (int)$_GET["enable"] === 1 ? 1 : 0;
 
     if ($permission_id > 0) {
+        $role_name_for_log = "";
+        $role_stmt = $conn->prepare("SELECT role_name FROM user_roles WHERE id = ? LIMIT 1");
+        if ($role_stmt) {
+            $role_stmt->bind_param("i", $id);
+            $role_stmt->execute();
+            $role_result = $role_stmt->get_result();
+            $role_row = $role_result ? $role_result->fetch_assoc() : null;
+            $role_name_for_log = trim($role_row["role_name"] ?? "");
+            $role_stmt->close();
+        }
+
         $perm_stmt = $conn->prepare("SELECT id, perm_name FROM permission WHERE id = ? LIMIT 1");
         if ($perm_stmt) {
             $perm_stmt->bind_param("i", $permission_id);
@@ -91,6 +103,11 @@ if (isset($_GET["permission_id"], $_GET["enable"])) {
                                     header("Location: view_user_role.php?id=$id&perm=failed");
                                     exit;
                                 }
+                                admin_log_activity(
+                                    $conn,
+                                    "UPDATE",
+                                    "Enabled permission '{$perm_row["perm_name"]}' for role #{$id} (" . ($role_name_for_log !== "" ? $role_name_for_log : "-") . ")"
+                                );
                             } else {
                                 header("Location: view_user_role.php?id=$id&perm=failed");
                                 exit;
@@ -107,6 +124,11 @@ if (isset($_GET["permission_id"], $_GET["enable"])) {
                         $ok = $delete_stmt->execute();
                         $delete_stmt->close();
                         if ($ok) {
+                            admin_log_activity(
+                                $conn,
+                                "UPDATE",
+                                "Disabled permission '{$perm_row["perm_name"]}' for role #{$id} (" . ($role_name_for_log !== "" ? $role_name_for_log : "-") . ")"
+                            );
                             header("Location: view_user_role.php?id=$id&perm=disabled");
                             exit;
                         }
@@ -126,6 +148,10 @@ $stmt->execute();
 $result = $stmt->get_result();
 $role = $result->fetch_assoc();
 $stmt->close();
+
+if ($role) {
+    admin_log_activity($conn, "VIEW", "Viewed user role #{$id} (" . ($role["role_name"] ?? "-") . ")");
+}
 
 $permissions = array();
 $perm_result = $conn->query("SELECT id, perm_name FROM permission ORDER BY id ASC");
@@ -210,6 +236,14 @@ include("../layout/header.php");
     border-collapse: collapse;
   }
 
+  .permission-table-wrap {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+
   .permission-table th,
   .permission-table td {
     padding: 0.8rem 0.75rem;
@@ -224,6 +258,9 @@ include("../layout/header.php");
     letter-spacing: 0.05em;
     color: var(--muted);
     background: #fbf7f2;
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
   .status-pill {
@@ -284,41 +321,43 @@ include("../layout/header.php");
       <?php if (count($permissions) === 0): ?>
         <div class="message-box error-message">No matching permissions found. Run the SQL seed query first.</div>
       <?php else: ?>
-        <table class="permission-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Permission</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($permissions as $perm): ?>
-              <?php $enabled = in_array((int)$perm["id"], $assigned_ids, true); ?>
+        <div class="permission-table-wrap">
+          <table class="permission-table">
+            <thead>
               <tr>
-                <td><?php echo (int)$perm["id"]; ?></td>
-                <td><?php echo htmlspecialchars($perm["perm_name"]); ?></td>
-                <td>
-                  <span class="status-pill <?php echo $enabled ? "status-on" : "status-off"; ?>">
-                    <?php echo $enabled ? "Enabled" : "Disabled"; ?>
-                  </span>
-                </td>
-                <td>
-                  <?php if (admin_has_permission("Edit User Role")): ?>
-                    <?php if ($enabled): ?>
-                      <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=0">Disable</a>
-                    <?php else: ?>
-                      <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=1">Enable</a>
-                    <?php endif; ?>
-                  <?php else: ?>
-                    -
-                  <?php endif; ?>
-                </td>
+                <th>ID</th>
+                <th>Permission</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <?php foreach ($permissions as $perm): ?>
+                <?php $enabled = in_array((int)$perm["id"], $assigned_ids, true); ?>
+                <tr>
+                  <td><?php echo (int)$perm["id"]; ?></td>
+                  <td><?php echo htmlspecialchars($perm["perm_name"]); ?></td>
+                  <td>
+                    <span class="status-pill <?php echo $enabled ? "status-on" : "status-off"; ?>">
+                      <?php echo $enabled ? "Enabled" : "Disabled"; ?>
+                    </span>
+                  </td>
+                  <td>
+                    <?php if (admin_has_permission("Edit User Role")): ?>
+                      <?php if ($enabled): ?>
+                        <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=0">Disable</a>
+                      <?php else: ?>
+                        <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=1">Enable</a>
+                      <?php endif; ?>
+                    <?php else: ?>
+                      -
+                    <?php endif; ?>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
       <?php endif; ?>
     </div>
   <?php endif; ?>
