@@ -171,41 +171,6 @@
       font-weight: 700;
     }
 
-    .ceo {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 1rem;
-      align-items: center;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    .ceo img {
-      width: 100%;
-      border-radius: 14px;
-      object-fit: cover;
-      height: 250px;
-    }
-
-    .ceo h3 {
-      font-family: "Prata", serif;
-      font-size: 1.35rem;
-      margin-bottom: 0.3rem;
-    }
-
-    .ceo p.role {
-      color: var(--brand);
-      font-weight: 700;
-      margin-bottom: 0.6rem;
-    }
-
-    .ceo p {
-      color: #463a33;
-    }
-
     .footer {
       margin-top: 1.6rem;
       background: #171311;
@@ -262,13 +227,6 @@
         flex-wrap: wrap;
       }
 
-      .ceo {
-        grid-template-columns: 1fr;
-      }
-
-      .ceo img {
-        height: 320px;
-      }
     }
 
     @media (max-width: 720px) {
@@ -288,19 +246,7 @@
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="logo">Auvish Closet</div>
-    <nav class="navbar">
-      <a href="Home.php">Home</a>
-      <a href="About.php" class="active">About</a>
-      <a href="Productcategories.php">Product Categories</a>
-      <a href="cart.php">Shopping Cart</a>
-      <a href="inquiry.php">Support/Inquiry</a>
-    </nav>
-    <div class="search-bar">
-      <input type="text" placeholder="Search for products...">
-    </div>
-  </header>
+  <?php require_once __DIR__ . '/../layout/header.php'; ?>
 
   <section>
     <h1 class="heading"><span>Our</span> Fashion Story</h1>
@@ -366,53 +312,7 @@
     </div>
   </section>
 
-  <section>
-    <h1 class="heading">Founder <span>Spotlight</span></h1>
-    <div class="ceo">
-      <img src="../../Image/image44.jpeg" alt="John Finlo">
-      <div>
-        <h3>John Finlo</h3>
-        <p class="role">CEO & Founder</p>
-        <p>With a passion for fashion and an eye for detail, John Finlo founded Auvish Closet to offer high-quality, stylish clothing for men and women. His vision blends elegance and comfort so customers can express their individuality with confidence.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-links">
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="Home.php">Home</a></li>
-          <li><a href="About.php">About Us</a></li>
-          <li><a href="Productcategories.php">Products</a></li>
-          <li><a href="inquiry.php">Services</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-contact">
-        <h3>Contact Info</h3>
-        <ul>
-          <li><i class="fas fa-phone"></i> <a href="tel:+94710560495">+94 710 560 495</a></li>
-          <li><i class="fas fa-envelope"></i> <a href="mailto:auvishcloset@gmail.com">auvishcloset@gmail.com</a></li>
-          <li><i class="fas fa-map-marker-alt"></i> 05, Hill Street, London</li>
-        </ul>
-      </div>
-
-      <div class="footer-social">
-        <h3>Follow Us</h3>
-        <div class="social-icons">
-          <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
-          <a href="#" target="_blank"><i class="fab fa-twitter"></i></a>
-          <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-          <a href="#" target="_blank"><i class="fab fa-linkedin"></i></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>&copy; 2026 Powered by <strong>Auvish Closet</strong>. All Rights Reserved.</p>
-    </div>
-  </footer>
+  <?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>
 </html>
+
