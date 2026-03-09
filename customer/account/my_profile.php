@@ -106,7 +106,7 @@ $show_customer_auth_links = false;
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Profile | Auvish Closet</title>
+  <title>Manage Profile | Auvish Closet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Prata&display=swap" rel="stylesheet">
@@ -379,7 +379,7 @@ $show_customer_auth_links = false;
 
   <main>
     <section class="profile-card">
-      <h1 class="profile-title">My Profile</h1>
+      <h1 class="profile-title">Manage Profile</h1>
       <p class="profile-subtitle">Update your account and address details.</p>
 
       <?php if ($message !== ''): ?>

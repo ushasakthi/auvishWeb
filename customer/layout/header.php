@@ -84,7 +84,7 @@ if ($customer_full_name === '') {
         <li>My Orders</li>
         <li>My Wishlists</li>
         <li>My Requests</li>
-        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">My Profile</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Managess Profile</a></li>
         <li><a href="<?php echo $customer_base; ?>/auth/logout.php">Logout</a></li>
       </ul>
     </div>

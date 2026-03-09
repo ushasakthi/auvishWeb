@@ -21,6 +21,7 @@ $is_system_users_menu = strpos($current_path, "/admin/system-users/") !== false;
 $is_brand_menu = strpos($current_path, "/admin/brand/") !== false;
 $is_category_menu = strpos($current_path, "/admin/category/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
+$is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -190,6 +191,9 @@ $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
                 <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link <?php echo $is_my_profile_menu ? "active" : ""; ?>" href="../profile/my_profile.php"><i class="fas fa-user"></i>My Profile</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="../auth/logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>
