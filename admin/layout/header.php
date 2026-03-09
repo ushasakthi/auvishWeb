@@ -11,6 +11,16 @@ if (empty($_SESSION["admin_user_id"])) {
 require_once __DIR__ . "/../auth/permission.php";
 $can_user_roles_menu = admin_has_any_permission_in_category("User Roles");
 $can_system_users_menu = admin_has_any_permission_in_category("System Users");
+$can_brand_menu = admin_has_any_permission_in_category("Brand");
+$can_category_menu = admin_has_any_permission_in_category("Category");
+
+$current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
+$is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
+$is_user_roles_menu = strpos($current_path, "/admin/user-roles/") !== false;
+$is_system_users_menu = strpos($current_path, "/admin/system-users/") !== false;
+$is_brand_menu = strpos($current_path, "/admin/brand/") !== false;
+$is_category_menu = strpos($current_path, "/admin/category/") !== false;
+$is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -145,27 +155,41 @@ $can_system_users_menu = admin_has_any_permission_in_category("System Users");
         </div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link active" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
+                <a class="nav-link <?php echo $is_dashboard_menu ? "active" : ""; ?>" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
             </li>
             <!-- <li class="nav-item">
                 <a class="nav-link" href="../products/add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
             </li> -->
             <li class="nav-item">
+                <?php if ($can_brand_menu): ?>
+                    <a class="nav-link <?php echo $is_brand_menu ? "active" : ""; ?>" href="../brand/brands.php"><i class="fas fa-tags"></i>Brand</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-tags"></i>Brand</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_category_menu): ?>
+                    <a class="nav-link <?php echo $is_category_menu ? "active" : ""; ?>" href="../category/categories.php"><i class="fas fa-layer-group"></i>Category</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-layer-group"></i>Category</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link <?php echo $is_inquiry_menu ? "active" : ""; ?>" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+            </li>
+             <li class="nav-item">
                 <?php if ($can_user_roles_menu): ?>
-                    <a class="nav-link" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
+                    <a class="nav-link <?php echo $is_user_roles_menu ? "active" : ""; ?>" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-user-shield"></i>User Roles</span>
                 <?php endif; ?>
             </li>
             <li class="nav-item">
                 <?php if ($can_system_users_menu): ?>
-                    <a class="nav-link" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
+                    <a class="nav-link <?php echo $is_system_users_menu ? "active" : ""; ?>" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
                 <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="../auth/logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>

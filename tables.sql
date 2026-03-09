@@ -47,7 +47,12 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (8,'Edit System User','System Users'),
 (9,'View System User','System Users'),
 (10,'Disable System User','System Users'),
-(11,'Active System User','System Users');
+(11,'Active System User','System Users'),
+(12,'View Brand Summary','Brand'),
+(13,'Add Brand','Brand'),
+(14,'Edit Brand','Brand'),
+(15,'Disable Brand','Brand'),
+(16,'Active Brand','Brand');
 
 
 -- Assign ALL User Roles + System Users permissions to a role (change role_id)
@@ -65,7 +70,12 @@ WHERE p.perm_name IN (
   'Edit System User',
   'View System User',
   'Disable System User',
-  'Active System User'
+  'Active System User',
+  'View Brand Summary',
+  'Add Brand',
+  'Edit Brand',
+  'Disable Brand',
+  'Active Brand'
 )
 AND NOT EXISTS (
   SELECT 1
@@ -73,4 +83,41 @@ AND NOT EXISTS (
   WHERE rp.role_id = 1
     AND rp.permission_id = p.id
 );
+
+CREATE TABLE brand (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(12,'View Brand Summary','Brand'),
+(13,'Add Brand','Brand'),
+(14,'Edit Brand','Brand'),
+(15,'Disable Brand','Brand'),
+(16,'Active Brand','Brand');
+
+CREATE TABLE category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    image VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(17,'View Category Summary','Category'),
+(18,'Add Category','Category'),
+(19,'Edit Category','Category'),
+(20,'Disable Category','Category'),
+(21,'Active Category','Category');
+
+CREATE TABLE activity_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    action VARCHAR(20) NOT NULL, -- e.g., 'CREATE', 'READ', 'UPDATE', 'DELETE', 'VIEW'
+    description TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES system_users(id)
+);
+
 

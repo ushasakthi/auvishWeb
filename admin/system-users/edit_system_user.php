@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Edit System User");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -25,6 +26,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($role_id <= 0 || $email === "" || $first_name === "" || $last_name === "") {
         $error_message = "Role, email, first name and last name are required.";
     } else {
+        $before_stmt = $conn->prepare("SELECT role_id, email, first_name, last_name, phone FROM system_users WHERE id = ?");
+        $before_user = null;
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_user = $before_result ? $before_result->fetch_assoc() : null;
+            $before_stmt->close();
+        }
+
         $update_stmt = $conn->prepare(
             "UPDATE system_users SET role_id = ?, email = ?, first_name = ?, last_name = ?, phone = ? WHERE id = ?"
         );
@@ -35,6 +46,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (isset($update_stmt) && $update_stmt) {
             if ($update_stmt->execute()) {
                 $update_stmt->close();
+                if ($before_user) {
+                    $old_full_name = trim(($before_user["first_name"] ?? "") . " " . ($before_user["last_name"] ?? ""));
+                    $new_full_name = trim($first_name . " " . $last_name);
+                    $description = "Updated system user #{$id}"
+                        . ", role_id: " . (int)$before_user["role_id"] . " -> {$role_id}"
+                        . ", email: " . ($before_user["email"] ?? "-") . " -> {$email}"
+                        . ", name: " . ($old_full_name !== "" ? $old_full_name : "-") . " -> " . ($new_full_name !== "" ? $new_full_name : "-")
+                        . ", phone: " . (($before_user["phone"] ?? "") !== "" ? $before_user["phone"] : "-") . " -> " . ($phone !== "" ? $phone : "-");
+                    admin_log_activity($conn, "UPDATE", $description);
+                }
                 header("Location: view_system_user.php?id=$id&updated=1");
                 exit;
             }

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("View System User");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -29,6 +30,29 @@ $stmt->execute();
 $result = $stmt->get_result();
 $user = $result->fetch_assoc();
 $stmt->close();
+
+if ($user) {
+    admin_log_activity($conn, "VIEW", "Viewed system user #{$id} (" . ($user["email"] ?? "-") . ")");
+}
+
+$logs_stmt = $conn->prepare(
+    "SELECT al.id, al.action, al.description, al.created_at, su.email AS actor_email
+     FROM activity_log al
+     LEFT JOIN system_users su ON su.id = al.user_id
+     WHERE al.user_id = ?
+     ORDER BY al.id DESC
+     LIMIT 100"
+);
+$logs = array();
+if ($logs_stmt) {
+    $logs_stmt->bind_param("i", $id);
+    $logs_stmt->execute();
+    $logs_result = $logs_stmt->get_result();
+    while ($row = $logs_result->fetch_assoc()) {
+        $logs[] = $row;
+    }
+    $logs_stmt->close();
+}
 
 include("../layout/header.php");
 ?>
@@ -75,6 +99,7 @@ include("../layout/header.php");
     border-radius: 18px;
     box-shadow: var(--shadow);
     padding: 1.2rem;
+    margin-bottom: 0.9rem;
   }
 
   .detail-item {
@@ -94,6 +119,52 @@ include("../layout/header.php");
 
   .action-link:hover {
     text-decoration: underline;
+  }
+
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  .log-title {
+    font-family: "Prata", serif;
+    color: var(--ink);
+    margin: 0 0 0.65rem;
+    font-size: 1.1rem;
+  }
+
+  .log-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+  }
+
+  .log-table th,
+  .log-table td {
+    padding: 0.7rem 0.65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+    vertical-align: top;
+  }
+
+  .log-table th {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: #fbf7f2;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 0.8rem;
   }
 </style>
 
@@ -122,6 +193,38 @@ include("../layout/header.php");
       <div class="detail-item"><strong>Created At:</strong> <?php echo htmlspecialchars($user["created_at"]); ?></div>
       <a class="action-link" href="edit_system_user.php?id=<?php echo (int)$user["id"]; ?>">Edit User</a>
       <a class="action-link" href="system_users.php">Back to System Users</a>
+    </div>
+
+    <div class="table-card">
+      <h2 class="log-title">Activity Log</h2>
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Action</th>
+            <th>Description</th>
+            <th>By User</th>
+            <th>Date Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php if (!empty($logs)): ?>
+            <?php foreach ($logs as $log): ?>
+              <tr>
+                <td><?php echo (int)$log["id"]; ?></td>
+                <td><?php echo htmlspecialchars($log["action"] ?? "-"); ?></td>
+                <td><?php echo htmlspecialchars($log["description"] ?? "-"); ?></td>
+                <td><?php echo htmlspecialchars($log["actor_email"] ?? "-"); ?></td>
+                <td><?php echo htmlspecialchars($log["created_at"] ?? "-"); ?></td>
+              </tr>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <tr>
+              <td class="empty-state" colspan="5">No activity found for this user.</td>
+            </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
     </div>
   <?php endif; ?>
 </section>

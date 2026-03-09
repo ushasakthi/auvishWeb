@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
+require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Edit User Role");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -21,11 +22,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($role_name === "") {
         $error_message = "Role name is required.";
     } else {
+        $before_stmt = $conn->prepare("SELECT role_name FROM user_roles WHERE id = ? LIMIT 1");
+        $old_role_name = "";
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_role = $before_result ? $before_result->fetch_assoc() : null;
+            $old_role_name = trim($before_role["role_name"] ?? "");
+            $before_stmt->close();
+        }
+
         $stmt = $conn->prepare("UPDATE user_roles SET role_name = ? WHERE id = ?");
         if ($stmt) {
             $stmt->bind_param("si", $role_name, $id);
             if ($stmt->execute()) {
                 $stmt->close();
+                admin_log_activity(
+                    $conn,
+                    "UPDATE",
+                    "Updated user role #{$id} name: " . ($old_role_name !== "" ? $old_role_name : "-") . " -> {$role_name}"
+                );
                 header("Location: view_user_role.php?id=$id&updated=1");
                 exit;
             }
