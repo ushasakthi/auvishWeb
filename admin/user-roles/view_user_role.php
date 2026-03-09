@@ -25,6 +25,11 @@ $managed_permissions = array(
     "Disable System User",
     "Active System User",
     "View System User",
+    "View Brand Summary",
+    "Add Brand",
+    "Edit Brand",
+    "Disable Brand",
+    "Active Brand",
 );
 
 $updated_message = "";

@@ -86,6 +86,13 @@ function admin_has_any_permission_in_category($category)
             "Disable System User",
             "Active System User",
         ),
+        "Brand" => array(
+            "View Brand Summary",
+            "Add Brand",
+            "Edit Brand",
+            "Disable Brand",
+            "Active Brand",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {

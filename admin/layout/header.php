@@ -11,6 +11,7 @@ if (empty($_SESSION["admin_user_id"])) {
 require_once __DIR__ . "/../auth/permission.php";
 $can_user_roles_menu = admin_has_any_permission_in_category("User Roles");
 $can_system_users_menu = admin_has_any_permission_in_category("System Users");
+$can_brand_menu = admin_has_any_permission_in_category("Brand");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -162,6 +163,13 @@ $can_system_users_menu = admin_has_any_permission_in_category("System Users");
                     <a class="nav-link" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_brand_menu): ?>
+                    <a class="nav-link" href="../brand/brands.php"><i class="fas fa-tags"></i>Brand</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-tags"></i>Brand</span>
                 <?php endif; ?>
             </li>
             <li class="nav-item">
