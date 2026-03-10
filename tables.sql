@@ -97,6 +97,7 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (15,'Disable Brand','Brand'),
 (16,'Active Brand','Brand');
 
+
 CREATE TABLE category (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -140,4 +141,21 @@ ALTER TABLE customer
   ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
   ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
 
+
+CREATE TABLE IF NOT EXISTS products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10, 2) NOT NULL,
+    product_image VARCHAR(255),
+    color VARCHAR(50),
+    size VARCHAR(50),
+    category VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+
+INSERT INTO products (product_name, description, price, product_image, color, size, category) 
+VALUES ('Classic T-Shirt', 'A comfortable cotton tee.', 19.99, 'tshirt.jpg', 'Blue', 'L', 'Apparel');
 
