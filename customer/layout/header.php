@@ -12,6 +12,78 @@ if ($customer_full_name === '') {
 }
 ?>
 <style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 5vw;
+    background: rgba(248, 244, 239, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    font-family: "Prata", serif;
+    font-size: 1.7rem;
+    color: var(--brand);
+    letter-spacing: 0.03em;
+  }
+
+  .navbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    justify-content: center;
+  }
+
+  .navbar a {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: 0.25s;
+  }
+
+  .navbar a:hover,
+  .navbar a.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .search-bar input {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.6rem 0.95rem;
+    width: 210px;
+    outline: none;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+
+  .auth-links {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .auth-links a {
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    transition: 0.25s;
+    background: #fff;
+  }
+
+  .auth-links a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
   .customer-menu {
     position: relative;
   }
@@ -61,6 +133,33 @@ if ($customer_full_name === '') {
   .customer-menu.open .customer-menu-list {
     display: block;
   }
+
+  @media (max-width: 1120px) {
+    .header {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .search-bar,
+    .auth-links {
+      width: 100%;
+    }
+
+    .search-bar input {
+      width: 100%;
+    }
+
+    .auth-links a {
+      flex: 1;
+      text-align: center;
+    }
+
+    .navbar {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
 </style>
 <header class="header">
   <div class="logo">Auvish Closet</div>
@@ -84,7 +183,7 @@ if ($customer_full_name === '') {
         <li>My Orders</li>
         <li>My Wishlists</li>
         <li>My Requests</li>
-        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Managess Profile</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Manage Profile</a></li>
         <li><a href="<?php echo $customer_base; ?>/auth/logout.php">Logout</a></li>
       </ul>
     </div>

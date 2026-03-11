@@ -4,6 +4,67 @@ $customer_pos = strpos($script_name, '/customer/');
 $app_base = $customer_pos !== false ? substr($script_name, 0, $customer_pos) : '';
 $customer_base = rtrim($app_base, '/') . '/customer';
 ?>
+<style>
+  .footer {
+    margin-top: 1rem;
+    background: #171311;
+    color: #f5ece6;
+  }
+
+  .footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    padding: 2rem 5vw 1.2rem;
+  }
+
+  .footer h3 {
+    font-family: "Prata", serif;
+    font-size: 1.05rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .footer ul {
+    list-style: none;
+  }
+
+  .footer li {
+    margin-bottom: 0.5rem;
+    color: #cabcb1;
+  }
+
+  .footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    color: #fff;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .social-icons a {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+    padding: 1rem 5vw 1.25rem;
+    color: #bcae9f;
+    font-size: 0.9rem;
+  }
+</style>
 <footer class="footer">
   <div class="footer-container">
     <div class="footer-links">

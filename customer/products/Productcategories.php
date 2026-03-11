@@ -1,10 +1,32 @@
 <?php
 if (session_status() !== PHP_SESSION_ACTIVE) {
-  session_start();
+    session_start();
 }
 
 $customer_active_page = 'categories';
 $show_customer_auth_links = true;
+
+$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+if ($conn->connect_error) {
+    die('Connection failed: ' . $conn->connect_error);
+}
+
+$categories = array();
+$categories_result = $conn->query(
+    "SELECT id, name, image
+     FROM category
+     WHERE is_active = 1
+     ORDER BY name ASC"
+);
+
+if ($categories_result) {
+    while ($row = $categories_result->fetch_assoc()) {
+        $categories[] = $row;
+    }
+    $categories_result->close();
+}
+
+$conn->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,148 +68,113 @@ $show_customer_auth_links = true;
       text-decoration: none;
     }
 
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 5vw;
-      background: rgba(248, 244, 239, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .logo {
-      font-family: "Prata", serif;
-      font-size: 1.7rem;
-      color: var(--brand);
-      letter-spacing: 0.03em;
-    }
-
-    .navbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      justify-content: center;
-    }
-
-    .navbar a {
-      padding: 0.45rem 0.9rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      transition: 0.25s;
-    }
-
-    .navbar a:hover,
-    .navbar a.active {
-      background: var(--brand-soft);
-      color: var(--brand);
-    }
-
-    .search-bar input {
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 0.6rem 0.95rem;
-      width: 210px;
-      outline: none;
-      font-size: 0.9rem;
-      background: #fff;
-    }
-
-    .auth-links {
-      display: flex;
-      gap: 0.6rem;
-    }
-
-    .auth-links a {
-      padding: 0.55rem 0.85rem;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      border: 1px solid var(--line);
-      transition: 0.25s;
-      background: #fff;
-    }
-
-    .auth-links a:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
     main {
-      padding: 1rem 5vw 1.6rem;
+      padding: 1.2rem 5vw 2rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(159, 61, 42, 0.12), rgba(255, 248, 240, 0.95));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
 
     .heading {
       font-family: "Prata", serif;
-      font-size: clamp(1.35rem, 2.5vw, 2rem);
-      margin-bottom: 0.9rem;
+      font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+      margin-bottom: 0.25rem;
     }
 
     .heading span {
       color: var(--brand);
     }
 
-    .filter-section {
-      background: #fff;
+    .hero p {
+      max-width: 620px;
+      color: #4d433d;
+      font-size: 0.88rem;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .category-card {
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 18px;
-      box-shadow: var(--shadow);
-      padding: 1rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .filter-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 0.8rem;
-      align-items: end;
-    }
-
-    .filter-actions {
-      grid-column: 1 / -1;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-    }
-
-    .field {
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
+      transition: 0.25s ease;
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      min-height: 100%;
     }
 
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #453933;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
     }
 
-    .field select,
-    .field input {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 0.62rem 0.7rem;
-      background: #fff;
-      outline: none;
-      font-size: 0.9rem;
+    .category-media {
+      aspect-ratio: 5 / 3;
+      background: linear-gradient(135deg, #f9eee8, #efe3da);
+      overflow: hidden;
     }
 
-    .field input:focus,
-    .field select:focus {
-      border-color: #cc8e7f;
+    .category-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .price-range {
+    .category-fallback {
+      width: 100%;
+      height: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      place-items: center;
+      color: var(--brand);
+      font-size: 2rem;
+    }
+
+    .card-content {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
       gap: 0.5rem;
+      flex: 1;
+    }
+
+    .card-content h3 {
+      font-size: 0.98rem;
+      font-family: "Prata", serif;
+    }
+
+    .card-content p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      flex: 1;
     }
 
     .btn {
@@ -196,154 +183,34 @@ $show_customer_auth_links = true;
       background: var(--brand);
       color: #fff;
       font-weight: 700;
-      padding: 0.7rem 0.9rem;
-      cursor: pointer;
-      transition: 0.2s ease;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.05);
-    }
-
-    .categories {
-      margin-top: 0.6rem;
-    }
-
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1rem;
-    }
-
-    .category-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
-      transition: 0.28s ease;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .category-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-    }
-
-    .category-card img {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-content {
-      padding: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      height: 100%;
-    }
-
-    .category-card h3 {
-      font-size: 1.03rem;
-      font-family: "Prata", serif;
-    }
-
-    .category-card p {
-      color: #4b4039;
-      font-size: 0.93rem;
-      flex: 1;
-    }
-
-    .footer {
-      margin-top: 1rem;
-      background: #171311;
-      color: #f5ece6;
-    }
-
-    .footer-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.2rem;
-      padding: 2rem 5vw 1.2rem;
-    }
-
-    .footer h3 {
-      font-family: "Prata", serif;
-      font-size: 1.05rem;
-      margin-bottom: 0.7rem;
-    }
-
-    .footer ul {
-      list-style: none;
-    }
-
-    .footer li {
-      margin-bottom: 0.5rem;
-      color: #cabcb1;
-    }
-
-    .social-icons {
-      display: flex;
-      gap: 0.7rem;
-    }
-
-    .social-icons a {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .footer-bottom {
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.62rem 0.8rem;
       text-align: center;
-      padding: 1rem 5vw 1.25rem;
-      color: #bcae9f;
+      transition: 0.2s ease;
       font-size: 0.9rem;
     }
 
-    @media (max-width: 1120px) {
-      .header {
-        flex-wrap: wrap;
-      }
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .empty-state {
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: var(--shadow);
     }
 
     @media (max-width: 720px) {
-      .search-bar,
-      .auth-links {
-        width: 100%;
+      main {
+        padding-inline: 1rem;
       }
 
-      .search-bar input {
-        width: 100%;
-      }
-
-      .auth-links a {
-        flex: 1;
-        text-align: center;
-      }
-
-      .navbar {
-        width: 100%;
-        justify-content: flex-start;
-      }
-
-      .filter-actions {
-        justify-content: stretch;
-      }
-
-      .filter-actions .btn {
-        width: 100%;
+      .hero {
+        padding: 0.9rem;
       }
     }
   </style>
@@ -352,122 +219,38 @@ $show_customer_auth_links = true;
   <?php require_once __DIR__ . '/../layout/header.php'; ?>
 
   <main>
-    <section class="filter-section">
-      <h2 class="heading">Filter <span>Products</span></h2>
-      <form class="filter-form">
-        <div class="field">
-          <label for="gender">Gender</label>
-          <select id="gender" name="gender">
-            <option value="all">All</option>
-            <option value="male">Men</option>
-            <option value="female">Women</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="category">Category</label>
-          <select id="category" name="category">
-            <option value="all">All Categories</option>
-            <option value="casualwear">Casualwear</option>
-            <option value="formalwear">Formalwear</option>
-            <option value="accessories">Accessories</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="size">Size</label>
-          <select id="size" name="size">
-            <option value="all">All Sizes</option>
-            <option value="s">Small</option>
-            <option value="m">Medium</option>
-            <option value="l">Large</option>
-            <option value="normal">Normal Size</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="price-min">Price Range</label>
-          <div class="price-range">
-            <input type="number" id="price-min" placeholder="Min">
-            <input type="number" id="price-max" placeholder="Max">
-          </div>
-        </div>
-
-        <div class="filter-actions">
-          <button type="submit" class="btn">Apply Filters</button>
-        </div>
-      </form>
+    <section class="hero">
+      <div class="hero-eyebrow"><i class="fas fa-layer-group"></i> Browse Collections</div>
+      <h1 class="heading">Active <span>Product Categories</span></h1>
+      <p>Select a category to explore its products. Filters are available after opening a category.</p>
     </section>
 
-    <section class="categories">
-      <h2 class="heading">Product <span>Categories</span></h2>
-      <div class="category-grid">
-        <div class="category-card" data-gender="all" data-category="casualwear" data-size="all" data-price="36.89">
-          <img src="../../Image/image45.jpeg" alt="Casualwear">
-          <div class="card-content">
-            <h3>Casualwear</h3>
-            <p>Trendy casual outfits for daily wear.</p>
-            <a href="category-casualwear.php" class="btn">Explore</a>
-          </div>
-        </div>
-
-        <div class="category-card" data-gender="male" data-category="formalwear" data-size="m" data-price="30.69">
-          <img src="../../Image/image46.jpeg" alt="Formalwear">
-          <div class="card-content">
-            <h3>Formalwear</h3>
-            <p>Elegant attire for special occasions.</p>
-            <a href="category-formalwear.php" class="btn">Explore</a>
-          </div>
-        </div>
-
-        <div class="category-card" data-gender="all" data-category="accessories" data-size="all" data-price="9.89">
-          <img src="../../Image/image11.png" alt="Accessories">
-          <div class="card-content">
-            <h3>Accessories</h3>
-            <p>Complete your look with stylish accessories.</p>
-            <a href="category-accessories.php" class="btn">Explore</a>
-          </div>
-        </div>
-      </div>
-    </section>
+    <?php if (count($categories) > 0): ?>
+      <section class="category-grid">
+        <?php foreach ($categories as $category): ?>
+          <?php $image_path = !empty($category['image']) ? '../../admin/uploads/' . $category['image'] : ''; ?>
+          <article class="category-card">
+            <div class="category-media">
+              <?php if ($image_path !== ''): ?>
+                <img src="<?php echo htmlspecialchars($image_path); ?>" alt="<?php echo htmlspecialchars($category['name']); ?>">
+              <?php else: ?>
+                <div class="category-fallback"><i class="fas fa-tags"></i></div>
+              <?php endif; ?>
+            </div>
+            <div class="card-content">
+              <h3><?php echo htmlspecialchars($category['name']); ?></h3>
+              <p>Explore currently active products in the <?php echo htmlspecialchars($category['name']); ?> collection.</p>
+              <a class="btn" href="category-products.php?category_id=<?php echo (int) $category['id']; ?>">Explore</a>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </section>
+    <?php else: ?>
+      <div class="empty-state">No active categories are available right now.</div>
+    <?php endif; ?>
   </main>
 
   <?php require_once __DIR__ . '/../layout/footer.php'; ?>
-
-  <script>
-    document.querySelector('.filter-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      const gender = document.getElementById('gender').value;
-      const category = document.getElementById('category').value;
-      const size = document.getElementById('size').value;
-      const minPriceRaw = document.getElementById('price-min').value;
-      const maxPriceRaw = document.getElementById('price-max').value;
-      const minPrice = minPriceRaw === '' ? null : Number(minPriceRaw);
-      const maxPrice = maxPriceRaw === '' ? null : Number(maxPriceRaw);
-
-      const categoryCards = document.querySelectorAll('.category-card');
-
-      categoryCards.forEach(card => {
-        const cardGender = card.getAttribute('data-gender');
-        const cardCategory = card.getAttribute('data-category');
-        const cardSize = card.getAttribute('data-size');
-        const cardPrice = Number(card.getAttribute('data-price'));
-
-        const genderMatch = (gender === 'all' || cardGender === 'all' || gender === cardGender);
-        const categoryMatch = (category === 'all' || category === cardCategory);
-        const sizeMatch = (size === 'all' || cardSize === 'all' || size === cardSize);
-        const minPriceMatch = (minPrice === null || cardPrice >= minPrice);
-        const maxPriceMatch = (maxPrice === null || cardPrice <= maxPrice);
-
-        if (genderMatch && categoryMatch && sizeMatch && minPriceMatch && maxPriceMatch) {
-          card.style.display = '';
-        } else {
-          card.style.display = 'none';
-        }
-      });
-    });
-  </script>
 </body>
 </html>
 

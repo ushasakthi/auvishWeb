@@ -1,5 +1,7 @@
 <?php 
 session_start();
+$is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['customer_id']);
+$login_redirect_target = $_SERVER['HTTP_REFERER'] ?? '../products/Productcategories.php';
 
 // Database connection
 $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
@@ -62,11 +64,16 @@ if (isset($_GET['remove'])) {
 }
 
 if (isset($_POST['add_to_cart'])) {
+    if (!$is_customer_logged_in) {
+        header("Location: ../auth/login.php?redirect=" . rawurlencode($login_redirect_target));
+        exit();
+    }
+
     $product_name = $_POST['product_name'];
     $price = $_POST['price'];
     $size = $_POST['size'];
     $color = $_POST['color'];
-    $user_id = 1; 
+    $user_id = (int) $_SESSION['customer_id'];
 
    
     $product = [

@@ -1,6 +1,11 @@
 <?php
 session_start();
 
+$redirect_target = trim((string) ($_GET['redirect'] ?? $_POST['redirect'] ?? ''));
+if ($redirect_target === '' || strpos($redirect_target, '/customer/') === false) {
+    $redirect_target = '../home-page/Home.php';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     $email = trim($_POST['email'] ?? '');
@@ -27,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['customer_email'] = $customer['email'];
             $_SESSION['customer_first_name'] = $customer['first_name'] ?? '';
             $_SESSION['customer_last_name'] = $customer['last_name'] ?? '';
-            header("Location: ../home-page/Home.php");
+            header("Location: " . $redirect_target);
             exit();
         } else {
             $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";
@@ -171,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="brand">Auvish Closet</div>
         <h1>Login to Your Account</h1>
         <form method="POST">
+            <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect_target); ?>">
             <div>
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" required>
