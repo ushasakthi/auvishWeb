@@ -9,17 +9,6 @@ Go to http://localhost/phpmyadmin
 Create DB named exactly: auvishWeb
 In phpMyAdmin, open auvishWeb -> SQL tab -> run this minimal schema:
 
-CREATE TABLE products (
-id INT AUTO_INCREMENT PRIMARY KEY,
-name VARCHAR(255) NOT NULL,
-description TEXT,
-price DECIMAL(10,2) NOT NULL,
-image VARCHAR(255),
-color VARCHAR(100),
-size VARCHAR(50),
-category VARCHAR(100) NOT NULL
-);
-
 CREATE TABLE cart (
 id INT AUTO_INCREMENT PRIMARY KEY,
 user_id INT NOT NULL,

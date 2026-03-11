@@ -47,12 +47,7 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (8,'Edit System User','System Users'),
 (9,'View System User','System Users'),
 (10,'Disable System User','System Users'),
-(11,'Active System User','System Users'),
-(12,'View Brand Summary','Brand'),
-(13,'Add Brand','Brand'),
-(14,'Edit Brand','Brand'),
-(15,'Disable Brand','Brand'),
-(16,'Active Brand','Brand');
+(11,'Active System User','System Users');
 
 
 -- Assign ALL User Roles + System Users permissions to a role (change role_id)
@@ -141,21 +136,40 @@ ALTER TABLE customer
   ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
   ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
 
-
-CREATE TABLE IF NOT EXISTS products (
+CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT NOT NULL,
+    brand_id INT NOT NULL,
+    product_code VARCHAR(50) UNIQUE NOT NULL,
     product_name VARCHAR(255) NOT NULL,
     description TEXT,
-    price DECIMAL(10, 2) NOT NULL,
-    product_image VARCHAR(255),
+    base_price DECIMAL(10,2) NOT NULL,
+    discount DECIMAL(10,2) DEFAULT 0,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    image_url VARCHAR(255),
+
+    FOREIGN KEY (category_id) REFERENCES category(id),
+    FOREIGN KEY (brand_id) REFERENCES brand(id)
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(22,'View Product Summary','Products'),
+(23,'Add Product','Products'),
+(24,'View Product','Products'),
+(25,'Edit Product','Products'),
+(26,'Disable Product','Products'),
+(27,'Active Product','Products');
+
+
+CREATE TABLE product_variant (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    size ENUM('S','M','L','XL'),
     color VARCHAR(50),
-    size VARCHAR(50),
-    category VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    quantity INT DEFAULT 0,
+    availability ENUM('IN_STOCK','OUT_OF_STOCK','PREORDER'),
 
-
-
-INSERT INTO products (product_name, description, price, product_image, color, size, category) 
-VALUES ('Classic T-Shirt', 'A comfortable cotton tee.', 19.99, 'tshirt.jpg', 'Blue', 'L', 'Apparel');
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
 

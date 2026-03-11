@@ -13,6 +13,7 @@ $can_user_roles_menu = admin_has_any_permission_in_category("User Roles");
 $can_system_users_menu = admin_has_any_permission_in_category("System Users");
 $can_brand_menu = admin_has_any_permission_in_category("Brand");
 $can_category_menu = admin_has_any_permission_in_category("Category");
+$can_product_menu = admin_has_any_permission_in_category("Products");
 
 $current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
 $is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
@@ -20,6 +21,7 @@ $is_user_roles_menu = strpos($current_path, "/admin/user-roles/") !== false;
 $is_system_users_menu = strpos($current_path, "/admin/system-users/") !== false;
 $is_brand_menu = strpos($current_path, "/admin/brand/") !== false;
 $is_category_menu = strpos($current_path, "/admin/category/") !== false;
+$is_product_menu = strpos($current_path, "/admin/products/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
 $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
 ?>
@@ -158,9 +160,6 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
             <li class="nav-item">
                 <a class="nav-link <?php echo $is_dashboard_menu ? "active" : ""; ?>" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
             </li>
-            <!-- <li class="nav-item">
-                <a class="nav-link" href="../products/add_product.php"><i class="fas fa-file-alt"></i>Add Products</a>
-            </li> -->
             <li class="nav-item">
                 <?php if ($can_brand_menu): ?>
                     <a class="nav-link <?php echo $is_brand_menu ? "active" : ""; ?>" href="../brand/brands.php"><i class="fas fa-tags"></i>Brand</a>
@@ -173,6 +172,13 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
                     <a class="nav-link <?php echo $is_category_menu ? "active" : ""; ?>" href="../category/categories.php"><i class="fas fa-layer-group"></i>Category</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-layer-group"></i>Category</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_product_menu): ?>
+                    <a class="nav-link <?php echo $is_product_menu ? "active" : ""; ?>" href="../products/products.php"><i class="fas fa-box-open"></i>Products</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-box-open"></i>Products</span>
                 <?php endif; ?>
             </li>
             <li class="nav-item">

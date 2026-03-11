@@ -36,6 +36,12 @@ $managed_permissions = array(
     "Edit Category",
     "Disable Category",
     "Active Category",
+    "View Product Summary",
+    "Add Product",
+    "View Product",
+    "Edit Product",
+    "Disable Product",
+    "Active Product",
 );
 
 $updated_message = "";
@@ -316,7 +322,7 @@ include("../layout/header.php");
     </div>
 
     <div class="detail-card">
-      <div class="detail-item"><strong>Permissions (User Roles + System Users)</strong></div>
+      <div class="detail-item"><strong>Permissions</strong></div>
 
       <?php if (count($permissions) === 0): ?>
         <div class="message-box error-message">No matching permissions found. Run the SQL seed query first.</div>

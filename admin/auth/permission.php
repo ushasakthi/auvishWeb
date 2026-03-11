@@ -100,6 +100,14 @@ function admin_has_any_permission_in_category($category)
             "Disable Category",
             "Active Category",
         ),
+        "Products" => array(
+            "View Product Summary",
+            "Add Product",
+            "View Product",
+            "Edit Product",
+            "Disable Product",
+            "Active Product",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {
