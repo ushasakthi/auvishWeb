@@ -162,6 +162,7 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (27,'Active Product','Products');
 
 
+
 CREATE TABLE product_variant (
     id INT AUTO_INCREMENT PRIMARY KEY,
     product_id INT NOT NULL,
@@ -171,5 +172,72 @@ CREATE TABLE product_variant (
     availability ENUM('IN_STOCK','OUT_OF_STOCK','PREORDER'),
 
     FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_code VARCHAR(50) UNIQUE NOT NULL,
+    customer_id INT NOT NULL,
+    order_status ENUM('PROCESSING','PACKED','SHIPPED','DELIVERED','CANCELLED') NOT NULL DEFAULT 'PROCESSING',
+    subtotal DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    total_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    shipping_address_line1 VARCHAR(255) NOT NULL,
+    shipping_address_line2 VARCHAR(255),
+    shipping_city VARCHAR(100) NOT NULL,
+    shipping_postal_code VARCHAR(20),
+    shipping_country VARCHAR(100) NOT NULL,
+
+    FOREIGN KEY (customer_id) REFERENCES customer(id)
+);
+
+CREATE TABLE order_item (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    discount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    line_total DECIMAL(10,2) NOT NULL,
+    size VARCHAR(20),
+    color VARCHAR(50),
+
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE payment (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    txn_code VARCHAR(100) UNIQUE,
+    method ENUM('CARD','WALLET','COD','BNPL') NOT NULL,
+    gateway_ref VARCHAR(150),
+    payment_status ENUM('PENDING','SUCCESS','FAILED','REFUNDED') NOT NULL DEFAULT 'PENDING',
+    paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    paid_at DATETIME,
+
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(28,'View Order Summary','Orders'),
+(29,'View Order','Orders'),
+(30,'Update Order Status','Orders');
+
+
+INSERT INTO role_permission (role_id, permission_id)
+SELECT 1 AS role_id, p.id
+FROM permission p
+WHERE p.perm_name IN (
+  'View Order Summary',
+  'View Order',
+  'Update Order Status'
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM role_permission rp
+  WHERE rp.role_id = 1
+    AND rp.permission_id = p.id
 );
 

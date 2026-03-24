@@ -10,52 +10,126 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-$coupon_message = "";
-$coupon_message_class = "";
-$available_coupons = [
-    "SAVE10" => 10,
-    "WELCOME5" => 5,
-    "STYLE15" => 15
-];
-unset($_SESSION['coupon']);
+$cart_message = "";
+$cart_message_class = "";
 
-if (isset($_POST['apply_coupon'])) {
-    $coupon_code = strtoupper(trim($_POST['coupon_code'] ?? ""));
-
-    if ($coupon_code === "") {
-        $coupon_message = "Please enter a coupon code.";
-        $coupon_message_class = "coupon-error";
-    } elseif (isset($available_coupons[$coupon_code])) {
-        $_SESSION['coupon'] = [
-            'code' => $coupon_code,
-            'discount_percent' => $available_coupons[$coupon_code]
-        ];
-        $coupon_message = "Coupon applied successfully.";
-        $coupon_message_class = "coupon-success";
-    } else {
-        $coupon_message = "Invalid coupon code.";
-        $coupon_message_class = "coupon-error";
-    }
+if (isset($_SESSION['cart_flash_message'], $_SESSION['cart_flash_class'])) {
+    $cart_message = (string) $_SESSION['cart_flash_message'];
+    $cart_message_class = (string) $_SESSION['cart_flash_class'];
+    unset($_SESSION['cart_flash_message'], $_SESSION['cart_flash_class']);
 }
 
-if (isset($_POST['remove_coupon'])) {
-    unset($_SESSION['coupon']);
-    $coupon_message = "Coupon removed.";
-    $coupon_message_class = "coupon-success";
+function h($value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function setCartFlash(string $message, string $class): void
+{
+    $_SESSION['cart_flash_message'] = $message;
+    $_SESSION['cart_flash_class'] = $class;
+}
+
+function calculateCartTotals(array $cart): array
+{
+    $subtotal = 0.0;
+    $discountAmount = 0.0;
+
+    foreach ($cart as $item) {
+        $quantity = max(1, (int) ($item['quantity'] ?? 1));
+        $basePrice = isset($item['base_price']) ? (float) $item['base_price'] : (float) ($item['price'] ?? 0);
+        $unitDiscount = (float) ($item['discount'] ?? 0);
+
+        $subtotal += $basePrice * $quantity;
+        $discountAmount += $unitDiscount * $quantity;
+    }
+
+    $total = max(0, $subtotal - $discountAmount);
+
+    return [
+        'subtotal' => $subtotal,
+        'discount_amount' => $discountAmount,
+        'total' => $total,
+    ];
+}
+
+function findVariantStock(mysqli $conn, int $productId, string $size, string $color): ?int
+{
+    if ($productId <= 0) {
+        return null;
+    }
+
+    $sql = "SELECT SUM(quantity) AS available_quantity FROM product_variant WHERE product_id = ?";
+    $types = "i";
+    $params = [$productId];
+
+    if ($size !== '') {
+        $sql .= " AND size = ?";
+        $types .= "s";
+        $params[] = $size;
+    }
+
+    if ($color !== '') {
+        $sql .= " AND color = ?";
+        $types .= "s";
+        $params[] = $color;
+    }
+
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        return null;
+    }
+
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+
+    if (!$row || $row['available_quantity'] === null) {
+        return null;
+    }
+
+    return max(0, (int) $row['available_quantity']);
+}
+
+function getMatchingCartQuantity(array $cart, ?int $productId, string $size, string $color, ?string $excludeItemId = null): int
+{
+    if (!$productId) {
+        return 0;
+    }
+
+    $total = 0;
+
+    foreach ($cart as $item) {
+        if ($excludeItemId !== null && (string) ($item['id'] ?? '') === $excludeItemId) {
+            continue;
+        }
+
+        if ((int) ($item['product_id'] ?? 0) !== $productId) {
+            continue;
+        }
+
+        if (trim((string) ($item['size'] ?? '')) !== $size) {
+            continue;
+        }
+
+        if (trim((string) ($item['color'] ?? '')) !== $color) {
+            continue;
+        }
+
+        $total += max(1, (int) ($item['quantity'] ?? 1));
+    }
+
+    return $total;
 }
 
 if (isset($_GET['remove'])) {
     $product_id = $_GET['remove'];
-    foreach ($_SESSION['cart'] as $key => $item) {
+    foreach (($_SESSION['cart'] ?? []) as $key => $item) {
         if ($item['id'] === $product_id) {
             unset($_SESSION['cart'][$key]); 
             $_SESSION['cart'] = array_values($_SESSION['cart']); 
-     
-            $stmt = $conn->prepare("DELETE FROM cart WHERE product_id = ?");
-            $stmt->bind_param("i", $product_id);
-            $stmt->execute();
-            $stmt->close();
-
             break;
         }
     }
@@ -69,34 +143,94 @@ if (isset($_POST['add_to_cart'])) {
         exit();
     }
 
-    $product_name = $_POST['product_name'];
-    $price = $_POST['price'];
-    $size = $_POST['size'];
-    $color = $_POST['color'];
-    $user_id = (int) $_SESSION['customer_id'];
+    $product_name = trim((string) ($_POST['product_name'] ?? ''));
+    $posted_price = (float) ($_POST['price'] ?? 0);
+    $size = trim((string) ($_POST['size'] ?? ''));
+    $color = trim((string) ($_POST['color'] ?? ''));
+    $posted_product_id = trim((string) ($_POST['product_id'] ?? ''));
+    $productId = 0;
+    $basePrice = $posted_price;
+    $discount = 0.0;
 
-   
-    $product = [
-        'id' => uniqid(), 
-        'name' => $product_name,
-        'price' => $price,
-        'size' => $size,
-        'color' => $color,
-        'quantity' => 1 
-    ];
+    if ($posted_product_id !== '' && ctype_digit($posted_product_id)) {
+        $stmt = $conn->prepare("SELECT id, product_name, base_price, discount FROM products WHERE id = ? LIMIT 1");
+        $productId = (int) $posted_product_id;
+        $stmt->bind_param("i", $productId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $productRow = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+
+        if ($productRow) {
+            $product_name = (string) $productRow['product_name'];
+            $basePrice = (float) $productRow['base_price'];
+            $discount = (float) $productRow['discount'];
+        }
+    } elseif ($product_name !== '') {
+        $stmt = $conn->prepare("SELECT id, product_name, base_price, discount FROM products WHERE product_name = ? LIMIT 1");
+        $stmt->bind_param("s", $product_name);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $productRow = $result ? $result->fetch_assoc() : null;
+        $stmt->close();
+
+        if ($productRow) {
+            $productId = (int) $productRow['id'];
+            $product_name = (string) $productRow['product_name'];
+            $basePrice = (float) $productRow['base_price'];
+            $discount = (float) $productRow['discount'];
+        }
+    }
+
+    $price = max(0, $basePrice - $discount);
+    $requestedQuantity = 1;
+    $availableStock = findVariantStock($conn, $productId, $size, $color);
+    $reservedQuantity = getMatchingCartQuantity($_SESSION['cart'] ?? [], $productId > 0 ? $productId : null, $size, $color);
+
+    if ($availableStock !== null && ($reservedQuantity + $requestedQuantity) > $availableStock) {
+        setCartFlash("Requested quantity exceeds available stock for this item.", "cart-error");
+        header("Location: cart.php");
+        exit();
+    }
 
     if (!isset($_SESSION['cart'])) {
         $_SESSION['cart'] = [];
     }
 
-    $_SESSION['cart'][] = $product;
+    $merged = false;
+    foreach ($_SESSION['cart'] as $key => $item) {
+        if ((int) ($item['product_id'] ?? 0) !== $productId) {
+            continue;
+        }
 
-   
-    $stmt = $conn->prepare("INSERT INTO cart (user_id, product_id, quantity, price, added_at) VALUES 
-    (?, ?, ?, ?, NOW())");
-    $stmt->bind_param("iiid", $user_id, $product['id'], $product['quantity'], $product['price']);
-    $stmt->execute();
-    $stmt->close();
+        if (trim((string) ($item['size'] ?? '')) !== $size) {
+            continue;
+        }
+
+        if (trim((string) ($item['color'] ?? '')) !== $color) {
+            continue;
+        }
+
+        $_SESSION['cart'][$key]['quantity'] = max(1, (int) ($_SESSION['cart'][$key]['quantity'] ?? 1)) + $requestedQuantity;
+        $merged = true;
+        break;
+    }
+
+    if (!$merged) {
+        $_SESSION['cart'][] = [
+            'id' => uniqid(),
+            'product_id' => $productId > 0 ? $productId : null,
+            'name' => $product_name,
+            'price' => $price,
+            'base_price' => $basePrice,
+            'discount' => $discount,
+            'size' => $size,
+            'color' => $color,
+            'quantity' => $requestedQuantity
+        ];
+    }
+
+    setCartFlash("Item added to cart.", "cart-success");
 
     header("Location: cart.php");
     exit();
@@ -104,20 +238,51 @@ if (isset($_POST['add_to_cart'])) {
 
 
 if (isset($_POST['update_quantity'])) {
-    $product_id = $_POST['product_id'];
-    $new_quantity = intval($_POST['quantity']);
+    $cart_item_id = trim((string) ($_POST['product_id'] ?? ''));
+    $new_quantity = (int) ($_POST['quantity'] ?? 0);
+
+    if ($new_quantity < 1) {
+        setCartFlash("Quantity must be at least 1.", "cart-error");
+        header("Location: cart.php");
+        exit();
+    }
+
+    if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
+        setCartFlash("Your cart is empty.", "cart-error");
+        header("Location: cart.php");
+        exit();
+    }
+
+    $itemFound = false;
 
     foreach ($_SESSION['cart'] as $key => $item) {
-        if ($item['id'] === $product_id && $new_quantity > 0) {
-            $_SESSION['cart'][$key]['quantity'] = $new_quantity;
-
-           
-            $stmt = $conn->prepare("UPDATE cart SET quantity = ? WHERE product_id = ?");
-            $stmt->bind_param("ii", $new_quantity, $product_id);
-            $stmt->execute();
-            $stmt->close();
+        if ((string) ($item['id'] ?? '') !== $cart_item_id) {
+            continue;
         }
+
+        $itemFound = true;
+        $productId = (int) ($item['product_id'] ?? 0);
+        $size = trim((string) ($item['size'] ?? ''));
+        $color = trim((string) ($item['color'] ?? ''));
+        $availableStock = findVariantStock($conn, $productId, $size, $color);
+        $reservedQuantity = getMatchingCartQuantity($_SESSION['cart'], $productId > 0 ? $productId : null, $size, $color, $cart_item_id);
+
+        if ($availableStock !== null && ($reservedQuantity + $new_quantity) > $availableStock) {
+            setCartFlash("Only {$availableStock} item(s) are available for the selected size and color.", "cart-error");
+            header("Location: cart.php");
+            exit();
+        }
+
+        $_SESSION['cart'][$key]['quantity'] = $new_quantity;
+        setCartFlash("Quantity updated.", "cart-success");
+
+        break;
     }
+
+    if (!$itemFound) {
+        setCartFlash("Cart item not found.", "cart-error");
+    }
+
     header("Location: cart.php");
     exit();
 }
@@ -279,8 +444,7 @@ $show_customer_auth_links = false;
       flex-wrap: wrap;
     }
 
-    .qty-input,
-    .coupon-input {
+    .qty-input {
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 0.52rem 0.58rem;
@@ -314,7 +478,6 @@ $show_customer_auth_links = false;
       font-weight: 700;
     }
 
-    .coupon-box,
     .cart-summary {
       background: var(--card);
       border: 1px solid var(--line);
@@ -323,23 +486,10 @@ $show_customer_auth_links = false;
       box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
     }
 
-    .coupon-box h3,
     .cart-summary h3 {
       font-family: "Prata", serif;
       margin-bottom: 0.55rem;
       font-size: 1.15rem;
-    }
-
-    .coupon-form {
-      display: flex;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.35rem;
-    }
-
-    .coupon-input {
-      flex: 1;
-      min-width: 190px;
     }
 
     .coupon-hint {
@@ -348,13 +498,13 @@ $show_customer_auth_links = false;
       margin-top: 0.2rem;
     }
 
-    .coupon-error {
+    .cart-error {
       color: #a63232;
       font-weight: 700;
       margin-top: 0.42rem;
     }
 
-    .coupon-success {
+    .cart-success {
       color: #1f7a46;
       font-weight: 700;
       margin-top: 0.42rem;
@@ -455,6 +605,9 @@ $show_customer_auth_links = false;
 
   <main>
     <h1>Your <span>Shopping Cart</span></h1>
+    <?php if ($cart_message !== ''): ?>
+      <p class="<?php echo h($cart_message_class); ?>"><?php echo h($cart_message); ?></p>
+    <?php endif; ?>
     <section class="cart-section">
       <div class="cart-table-wrap">
         <table class="cart-table">
@@ -471,53 +624,57 @@ $show_customer_auth_links = false;
           </thead>
           <tbody id="cart-items">
             <?php
-            $total = 0;
-            $discount_percent = 0;
-            $discount_amount = 0;
-            $final_total = 0;
+            $cartItems = $_SESSION['cart'] ?? [];
+            $totals = calculateCartTotals($cartItems);
 
-            if (!empty($_SESSION['cart'])) {
-                foreach ($_SESSION['cart'] as $item) {
-                    $subtotal = $item['price'] * $item['quantity'];
-                    $total += $subtotal;
+            if (!empty($cartItems)) {
+                foreach ($cartItems as $item) {
+                    $itemQuantity = max(1, (int) ($item['quantity'] ?? 1));
+                    $actualPrice = isset($item['base_price']) ? (float) $item['base_price'] : (float) ($item['price'] ?? 0);
+                    $itemPrice = (float) ($item['price'] ?? 0);
+                    $itemSubtotal = $itemPrice * $itemQuantity;
+                    $itemProductId = (int) ($item['product_id'] ?? 0);
+                    $itemSize = trim((string) ($item['size'] ?? ''));
+                    $itemColor = trim((string) ($item['color'] ?? ''));
+                    $itemStock = findVariantStock($conn, $itemProductId, $itemSize, $itemColor);
+                    $maxQuantityAttribute = $itemStock !== null ? " max='" . h((string) $itemStock) . "'" : "";
+                    $stockHint = $itemStock !== null ? "<div class='coupon-hint'>Available: " . h((string) $itemStock) . "</div>" : "";
                     echo "
                     <tr>
-                      <td>{$item['name']}</td>
-                      <td>$" . number_format((float)$item['price'], 2) . "</td>
-                      <td>{$item['size']}</td>
-                      <td>{$item['color']}</td>
+                      <td>" . h($item['name'] ?? '') . "</td>
+                      <td>LKR " . number_format($actualPrice, 2) . "</td>
+                      <td>" . h($itemSize) . "</td>
+                      <td>" . h($itemColor) . "</td>
                       <td>
                         <form method='post' action='cart.php' class='qty-form'>
-                          <input type='hidden' name='product_id' value='{$item['id']}'>
-                          <input type='number' name='quantity' value='{$item['quantity']}' min='1' class='qty-input'>
+                          <input type='hidden' name='product_id' value='" . h($item['id'] ?? '') . "'>
+                          <input type='number' name='quantity' value='" . h((string) $itemQuantity) . "' min='1'{$maxQuantityAttribute} class='qty-input'>
                           <button type='submit' name='update_quantity' class='btn'>Update</button>
+                          {$stockHint}
                         </form>
                       </td>
-                      <td>$" . number_format($subtotal, 2) . "</td>
-                      <td><a href='cart.php?remove={$item['id']}' class='remove-link'>Remove</a></td>
+                      <td>LKR " . number_format($itemSubtotal, 2) . "</td>
+                      <td><a href='cart.php?remove=" . rawurlencode((string) ($item['id'] ?? '')) . "' class='remove-link'>Remove</a></td>
                     </tr>";
                 }
             } else {
                 echo "<tr><td colspan='7'>Your cart is empty.</td></tr>";
-                unset($_SESSION['coupon']);
             }
 
-            $discount_amount = 0;
-            $final_total = $total;
-
-            $_SESSION['checkout_subtotal'] = $total;
-            $_SESSION['checkout_discount_amount'] = $discount_amount;
-            $_SESSION['checkout_total'] = $final_total;
+            $_SESSION['checkout_subtotal'] = (float) $totals['subtotal'];
+            $_SESSION['checkout_discount_amount'] = (float) $totals['discount_amount'];
+            $_SESSION['checkout_total'] = (float) $totals['total'];
             ?>
           </tbody>
         </table>
       </div>
 
-      <?php if (!empty($_SESSION['cart'])): ?>
+      <?php if (!empty($cartItems)): ?>
           <div class="cart-summary">
             <h3>Cart Summary</h3>
-            <p>Subtotal: $<?php echo number_format($total, 2); ?></p>
-            <p><strong>Payable Total: $<?php echo number_format($final_total, 2); ?></strong></p>
+            <p>Subtotal: LKR <?php echo number_format((float) $totals['subtotal'], 2); ?></p>
+            <p>Discount: LKR <?php echo number_format((float) $totals['discount_amount'], 2); ?></p>
+            <p><strong>Payable Total: LKR <?php echo number_format((float) $totals['total'], 2); ?></strong></p>
             <form method="post" action="payment.php">
                 <button type="submit" class="btn checkout-btn">Proceed to Payment</button>
             </form>

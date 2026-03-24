@@ -108,6 +108,11 @@ function admin_has_any_permission_in_category($category)
             "Disable Product",
             "Active Product",
         ),
+        "Orders" => array(
+            "View Order Summary",
+            "View Order",
+            "Update Order Status",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {

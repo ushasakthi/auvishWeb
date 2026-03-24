@@ -180,7 +180,7 @@ if ($customer_full_name === '') {
         <?php echo htmlspecialchars($customer_full_name); ?>
       </button>
       <ul class="customer-menu-list" id="customerMenuList">
-        <li>My Orders</li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_orders.php">My Orders</a></li>
         <li>My Wishlists</li>
         <li>My Requests</li>
         <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Manage Profile</a></li>

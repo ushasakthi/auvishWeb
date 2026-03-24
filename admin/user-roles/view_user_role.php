@@ -42,6 +42,9 @@ $managed_permissions = array(
     "Edit Product",
     "Disable Product",
     "Active Product",
+    "View Order Summary",
+    "View Order",
+    "Update Order Status",
 );
 
 $updated_message = "";

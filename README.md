@@ -7,35 +7,7 @@ Create database:
 
 Go to http://localhost/phpmyadmin
 Create DB named exactly: auvishWeb
-In phpMyAdmin, open auvishWeb -> SQL tab -> run this minimal schema:
-
-CREATE TABLE cart (
-id INT AUTO_INCREMENT PRIMARY KEY,
-user_id INT NOT NULL,
-product_id INT NOT NULL,
-quantity INT NOT NULL DEFAULT 1,
-price DECIMAL(10,2) NOT NULL,
-added_at DATETIME NOT NULL
-);
-
-CREATE TABLE inquiries (
-id INT AUTO_INCREMENT PRIMARY KEY,
-name VARCHAR(150) NOT NULL,
-email VARCHAR(150) NOT NULL,
-phone VARCHAR(50),
-subject VARCHAR(255) NOT NULL,
-message TEXT NOT NULL,
-response TEXT,
-is_responded TINYINT(1) DEFAULT 0
-);
-
-CREATE TABLE delivery_addresses (
-id INT AUTO_INCREMENT PRIMARY KEY,
-address TEXT NOT NULL,
-city VARCHAR(100) NOT NULL,
-postal_code VARCHAR(20) NOT NULL,
-country VARCHAR(100) NOT NULL
-);
+In phpMyAdmin, open auvishWeb -> SQL tab -> run tables.sql in schema:
 
 Run project:
 Home page:

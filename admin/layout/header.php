@@ -14,6 +14,7 @@ $can_system_users_menu = admin_has_any_permission_in_category("System Users");
 $can_brand_menu = admin_has_any_permission_in_category("Brand");
 $can_category_menu = admin_has_any_permission_in_category("Category");
 $can_product_menu = admin_has_any_permission_in_category("Products");
+$can_order_menu = admin_has_any_permission_in_category("Orders");
 
 $current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
 $is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
@@ -22,6 +23,7 @@ $is_system_users_menu = strpos($current_path, "/admin/system-users/") !== false;
 $is_brand_menu = strpos($current_path, "/admin/brand/") !== false;
 $is_category_menu = strpos($current_path, "/admin/category/") !== false;
 $is_product_menu = strpos($current_path, "/admin/products/") !== false;
+$is_order_menu = strpos($current_path, "/admin/orders/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
 $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
 ?>
@@ -179,6 +181,13 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
                     <a class="nav-link <?php echo $is_product_menu ? "active" : ""; ?>" href="../products/products.php"><i class="fas fa-box-open"></i>Products</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-box-open"></i>Products</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_order_menu): ?>
+                    <a class="nav-link <?php echo $is_order_menu ? "active" : ""; ?>" href="../orders/orders.php"><i class="fas fa-receipt"></i>Orders</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-receipt"></i>Orders</span>
                 <?php endif; ?>
             </li>
             <li class="nav-item">
