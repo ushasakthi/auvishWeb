@@ -113,6 +113,11 @@ function admin_has_any_permission_in_category($category)
             "View Order",
             "Update Order Status",
         ),
+        "Returns" => array(
+            "View Return Request Summary",
+            "View Return Request",
+            "Update Return Request Status",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {

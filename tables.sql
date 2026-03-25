@@ -145,6 +145,8 @@ CREATE TABLE products (
     description TEXT,
     base_price DECIMAL(10,2) NOT NULL,
     discount DECIMAL(10,2) DEFAULT 0,
+    is_new BOOLEAN DEFAULT FALSE,
+    is_popular BOOLEAN DEFAULT FALSE,
     is_active BOOLEAN DEFAULT TRUE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     image_url VARCHAR(255),
@@ -210,6 +212,7 @@ CREATE TABLE order_item (
 CREATE TABLE payment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
+    return_request_id INT NULL,
     txn_code VARCHAR(100) UNIQUE,
     method ENUM('CARD','WALLET','COD','BNPL') NOT NULL,
     gateway_ref VARCHAR(150),
@@ -218,6 +221,7 @@ CREATE TABLE payment (
     paid_at DATETIME,
 
     FOREIGN KEY (order_id) REFERENCES orders(order_id)
+    FOREIGN KEY (return_request_id) REFERENCES return_request(id);
 );
 
 INSERT INTO permission (id,perm_name,perm_category) VALUES
@@ -226,18 +230,54 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (30,'Update Order Status','Orders');
 
 
-INSERT INTO role_permission (role_id, permission_id)
-SELECT 1 AS role_id, p.id
-FROM permission p
-WHERE p.perm_name IN (
-  'View Order Summary',
-  'View Order',
-  'Update Order Status'
-)
-AND NOT EXISTS (
-  SELECT 1
-  FROM role_permission rp
-  WHERE rp.role_id = 1
-    AND rp.permission_id = p.id
+
+CREATE TABLE review (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    product_id INT NOT NULL,
+    rating INT NOT NULL,
+    comment TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (customer_id) REFERENCES customer(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
 );
 
+ALTER TABLE review
+  ADD CONSTRAINT uq_review_customer_product UNIQUE (customer_id, product_id);
+
+CREATE TABLE return_request (    
+    id INT AUTO_INCREMENT PRIMARY KEY,    
+    order_item_id INT NOT NULL,    
+    customer_id INT NOT NULL,    
+    type ENUM('RETURN','EXCHANGE') NOT NULL,    
+    reason TEXT,    
+    status ENUM('REQUESTED','APPROVED','REJECTED','PICKED_UP','REFUNDED','EXCHANGED') NOT NULL DEFAULT 'REQUESTED',    
+    requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,    
+    resolved_at DATETIME,        
+    
+    FOREIGN KEY (order_item_id) REFERENCES order_item(order_item_id),    
+    FOREIGN KEY (customer_id) REFERENCES customer(id)
+);
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(31,'View Return Request Summary','Returns'),
+(32,'View Return Request','Returns'),
+(33,'Update Return Request Status','Returns');
+
+
+CREATE TABLE support_inquiry (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    assigned_to_user_id INT,
+    subject VARCHAR(255) NOT NULL,
+    category ENUM('INQUIRY','COMPLAINT','ORDER_ISSUE','RETURN') NOT NULL,
+    status ENUM('OPEN','IN_PROGRESS','RESOLVED','CLOSED') NOT NULL DEFAULT 'OPEN',
+    priority ENUM('LOW','MEDIUM','HIGH') NOT NULL DEFAULT 'MEDIUM',
+    message_text TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    closed_at DATETIME,
+
+    FOREIGN KEY (customer_id) REFERENCES customer(id),
+    FOREIGN KEY (assigned_to_user_id) REFERENCES system_users(id)
+);

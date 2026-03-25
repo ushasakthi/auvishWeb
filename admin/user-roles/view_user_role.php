@@ -45,6 +45,9 @@ $managed_permissions = array(
     "View Order Summary",
     "View Order",
     "Update Order Status",
+    "View Return Request Summary",
+    "View Return Request",
+    "Update Return Request Status",
 );
 
 $updated_message = "";

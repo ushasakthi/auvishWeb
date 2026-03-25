@@ -20,6 +20,10 @@ if (isset($_GET["success"])) {
         $success_message = "Product enabled successfully.";
     } elseif ($_GET["success"] === "disabled") {
         $success_message = "Product disabled successfully.";
+    } elseif ($_GET["success"] === "new_updated") {
+        $success_message = "Product new flag updated successfully.";
+    } elseif ($_GET["success"] === "popular_updated") {
+        $success_message = "Product popularity flag updated successfully.";
     }
 }
 
@@ -28,6 +32,8 @@ if (isset($_GET["error"])) {
         $error_message = "Failed to update product status.";
     } elseif ($_GET["error"] === "no_permission") {
         $error_message = "You do not have permission for this action.";
+    } elseif ($_GET["error"] === "flag_failed") {
+        $error_message = "Failed to update product flag.";
     }
 }
 
@@ -75,8 +81,54 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     exit;
 }
 
+if (isset($_GET["flag_id"], $_GET["flag"], $_GET["value"])) {
+    $flag_id = (int)$_GET["flag_id"];
+    $flag_value = (int)$_GET["value"] === 1 ? 1 : 0;
+    $flag_key = $_GET["flag"] === "popular" ? "popular" : "new";
+    $column_name = $flag_key === "popular" ? "is_popular" : "is_new";
+
+    if (!admin_has_permission("Edit Product")) {
+        header("Location: products.php?error=no_permission");
+        exit;
+    }
+
+    if ($flag_id > 0) {
+        $before_value = null;
+        $before_stmt = $conn->prepare("SELECT {$column_name} FROM products WHERE id = ?");
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $flag_id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            if ($before_result && $before_result->num_rows > 0) {
+                $before_row = $before_result->fetch_assoc();
+                $before_value = (int)$before_row[$column_name];
+            }
+            $before_stmt->close();
+        }
+
+        $flag_stmt = $conn->prepare("UPDATE products SET {$column_name} = ? WHERE id = ?");
+        if ($flag_stmt) {
+            $flag_stmt->bind_param("ii", $flag_value, $flag_id);
+            if ($flag_stmt->execute()) {
+                $flag_stmt->close();
+                $flag_label = $flag_key === "popular" ? "popular" : "new";
+                $from_text = $before_value === 1 ? "Flagged" : "Unflagged";
+                $to_text = $flag_value === 1 ? "Flagged" : "Unflagged";
+                admin_log_activity($conn, "UPDATE", "Changed product #{$flag_id} {$flag_label} flag: {$from_text} -> {$to_text}");
+                $success_key = $flag_key === "popular" ? "popular_updated" : "new_updated";
+                header("Location: products.php?success={$success_key}");
+                exit;
+            }
+            $flag_stmt->close();
+        }
+    }
+
+    header("Location: products.php?error=flag_failed");
+    exit;
+}
+
 $products_result = $conn->query(
-    "SELECT p.id, p.product_code, p.product_name, p.base_price, p.discount, p.image_url, p.is_active,
+    "SELECT p.id, p.product_code, p.product_name, p.base_price, p.discount, p.image_url, p.is_active, p.is_new, p.is_popular,
             b.name AS brand_name, c.name AS category_name
      FROM products p
      INNER JOIN brand b ON b.id = p.brand_id
@@ -224,6 +276,50 @@ include("../layout/header.php");
     font-weight: 700;
   }
 
+  .product-code-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.2rem;
+    flex-wrap: wrap;
+  }
+
+  .product-code {
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .flag-actions {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .flag-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid #d9c8b7;
+    background: #fff8f0;
+    color: #8b6b4c;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .flag-btn:hover {
+    text-decoration: none;
+    background: #f6ebdf;
+    color: #6f5137;
+  }
+
+  .flag-btn.active {
+    color: #fff;
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+
   .empty-state {
     text-align: center;
     padding: 1rem;
@@ -268,6 +364,8 @@ include("../layout/header.php");
         <?php while ($product = $products_result->fetch_assoc()): ?>
           <?php
             $is_active = (int)$product["is_active"] === 1;
+            $is_new = (int)$product["is_new"] === 1;
+            $is_popular = (int)$product["is_popular"] === 1;
             $status_class = $is_active ? "status-on" : "status-off";
             $status_text = $is_active ? "Enabled" : "Disabled";
             $toggle_state = $is_active ? 0 : 1;
@@ -285,7 +383,29 @@ include("../layout/header.php");
             </td>
             <td>
               <strong><?php echo htmlspecialchars($product["product_name"]); ?></strong><br>
-              <small><?php echo htmlspecialchars($product["product_code"]); ?></small>
+              <span class="product-code-row">
+                <small class="product-code"><?php echo htmlspecialchars($product["product_code"]); ?></small>
+                <?php if (admin_has_permission("Edit Product")): ?>
+                  <span class="flag-actions">
+                    <a
+                      class="flag-btn <?php echo $is_new ? "active" : ""; ?>"
+                      href="products.php?flag_id=<?php echo (int)$product["id"]; ?>&flag=new&value=<?php echo $is_new ? 0 : 1; ?>"
+                      title="Toggle New"
+                      aria-label="Toggle New"
+                    >
+                      <i class="fas fa-star"></i>
+                    </a>
+                    <a
+                      class="flag-btn <?php echo $is_popular ? "active" : ""; ?>"
+                      href="products.php?flag_id=<?php echo (int)$product["id"]; ?>&flag=popular&value=<?php echo $is_popular ? 0 : 1; ?>"
+                      title="Toggle Popular"
+                      aria-label="Toggle Popular"
+                    >
+                      <i class="fas fa-fire"></i>
+                    </a>
+                  </span>
+                <?php endif; ?>
+              </span>
             </td>
             <td><?php echo htmlspecialchars($product["brand_name"]); ?></td>
             <td><?php echo htmlspecialchars($product["category_name"]); ?></td>

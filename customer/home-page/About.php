@@ -3,6 +3,40 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
   session_start();
 }
 
+$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+if ($conn->connect_error) {
+  die('Connection failed: ' . $conn->connect_error);
+}
+
+function h($value): string
+{
+  return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+$customerReviews = [];
+$reviewStmt = $conn->prepare(
+  'SELECT
+      r.rating,
+      r.comment,
+      r.created_at,
+      p.product_name,
+      c.first_name,
+      c.last_name
+   FROM review r
+   INNER JOIN customer c ON c.id = r.customer_id
+   INNER JOIN products p ON p.id = r.product_id
+   WHERE r.rating >= 4
+   ORDER BY r.created_at DESC, r.id DESC
+   LIMIT 8'
+);
+
+if ($reviewStmt) {
+  $reviewStmt->execute();
+  $reviewResult = $reviewStmt->get_result();
+  $customerReviews = $reviewResult ? $reviewResult->fetch_all(MYSQLI_ASSOC) : [];
+  $reviewStmt->close();
+}
+
 $customer_active_page = 'about';
 $show_customer_auth_links = false;
 ?>
@@ -143,40 +177,61 @@ $show_customer_auth_links = false;
 
     .reviews-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      justify-content: start;
     }
 
     .review {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 1rem;
+      border-radius: 14px;
+      padding: 0.8rem;
       box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
+      min-height: 190px;
     }
 
     .review h3 {
-      font-size: 1rem;
+      font-size: 0.95rem;
       margin-bottom: 0.15rem;
     }
 
     .review .date {
       color: var(--muted);
-      font-size: 0.84rem;
-      margin-bottom: 0.5rem;
+      font-size: 0.76rem;
+      margin-bottom: 0.35rem;
     }
 
     .review p {
       color: #3f342d;
-      margin-bottom: 0.65rem;
-      font-size: 0.94rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .review .product {
+      color: var(--brand);
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
     }
 
     .stars {
       color: #d68a00;
       letter-spacing: 0.1em;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 700;
+    }
+
+    .empty-review-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 1.1rem;
+      box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
     }
 
     .footer {
@@ -235,6 +290,9 @@ $show_customer_auth_links = false;
         flex-wrap: wrap;
       }
 
+      .reviews-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 720px) {
@@ -249,6 +307,10 @@ $show_customer_auth_links = false;
       .navbar {
         width: 100%;
         justify-content: flex-start;
+      }
+
+      .reviews-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -281,46 +343,36 @@ $show_customer_auth_links = false;
   <section>
     <h1 class="heading">Customer <span>Reviews</span></h1>
     <div class="reviews-grid">
-      <article class="review">
-        <h3>John Doe</h3>
-        <div class="date">September 21, 2024</div>
-        <p>This is an amazing product. It exceeded my expectations and I will definitely recommend it to others.</p>
-        <div class="stars">?????</div>
-      </article>
-      <article class="review">
-        <h3>Jane Smith</h3>
-        <div class="date">October 10, 2024</div>
-        <p>Good quality, but I wish it was a bit cheaper. Overall, a solid purchase.</p>
-        <div class="stars">?????</div>
-      </article>
-      <article class="review">
-        <h3>Alex Thompson</h3>
-        <div class="date">November 1, 2024</div>
-        <p>I purchased a formal blazer from Auvish Closet and the fit was perfect. The fabric feels premium and I got many compliments.</p>
-        <div class="stars">?????</div>
-      </article>
-      <article class="review">
-        <h3>Emily Carter</h3>
-        <div class="date">November 17, 2024</div>
-        <p>The casual wear collection is trendy and super comfortable. I will be shopping here again for sure.</p>
-        <div class="stars">?????</div>
-      </article>
-      <article class="review">
-        <h3>Michael Lee</h3>
-        <div class="date">November 28, 2024</div>
-        <p>I got a leather wallet from the accessories section. It is sleek, durable, and stylish.</p>
-        <div class="stars">?????</div>
-      </article>
-      <article class="review">
-        <h3>Sarah Williams</h3>
-        <div class="date">December 4, 2024</div>
-        <p>The women's casual tops are great, but I found the sizing a bit smaller than expected. Fast delivery and excellent quality.</p>
-        <div class="stars">?????</div>
-      </article>
+      <?php if ($customerReviews): ?>
+        <?php foreach ($customerReviews as $review): ?>
+          <?php
+            $reviewerName = trim(($review['first_name'] ?? '') . ' ' . ($review['last_name'] ?? ''));
+            $reviewerName = $reviewerName !== '' ? $reviewerName : 'Customer';
+            $reviewDate = !empty($review['created_at']) ? date('F j, Y', strtotime((string) $review['created_at'])) : 'Recent review';
+            $rating = max(0, min(5, (int) ($review['rating'] ?? 0)));
+          ?>
+          <article class="review">
+            <h3><?php echo h($reviewerName); ?></h3>
+            <div class="date"><?php echo h($reviewDate); ?></div>
+            <div class="product"><?php echo h($review['product_name'] ?? 'Product'); ?></div>
+            <p><?php echo h($review['comment'] !== '' ? $review['comment'] : 'Customer left a rating for this product.'); ?></p>
+            <div class="stars">
+              <?php for ($star = 1; $star <= 5; $star++): ?>
+                <?php echo $star <= $rating ? '&#9733;' : '&#9734;'; ?>
+              <?php endfor; ?>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-review-state">No customer reviews have been posted yet.</div>
+      <?php endif; ?>
     </div>
   </section>
 
   <?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>
 </html>
+<?php
+$conn->close();
+?>
 

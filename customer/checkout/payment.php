@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../auth/mailhog_mailer.php';
+require_once __DIR__ . '/order_notifications.php';
 
 if (empty($_SESSION['logged_in']) || empty($_SESSION['customer_id'])) {
     header('Location: ../auth/login.php?redirect=' . rawurlencode($_SERVER['REQUEST_URI'] ?? '/customer/checkout/payment.php'));
@@ -209,6 +210,7 @@ function fetchOrderByCode(mysqli $conn, string $orderCode): ?array
         'SELECT o.order_id, o.order_code, o.order_status, o.total_amount, p.payment_status, p.gateway_ref, p.paid_at
          FROM orders o
          LEFT JOIN payment p ON p.order_id = o.order_id
+            AND p.return_request_id IS NULL
          WHERE o.order_code = ?
          LIMIT 1'
     );
@@ -242,6 +244,7 @@ function fetchOrderNotificationData(mysqli $conn, string $orderCode): ?array
          FROM orders o
          INNER JOIN customer c ON c.id = o.customer_id
          LEFT JOIN payment p ON p.order_id = o.order_id
+            AND p.return_request_id IS NULL
          WHERE o.order_code = ?
          LIMIT 1'
     );
@@ -362,7 +365,7 @@ function updateOrderPaymentStatus(
         'UPDATE payment p
          INNER JOIN orders o ON o.order_id = p.order_id
          SET p.gateway_ref = ?, p.method = ?, p.payment_status = ?, p.paid_amount = ?, p.paid_at = ?, o.order_status = ?
-         WHERE o.order_code = ?'
+         WHERE o.order_code = ? AND p.return_request_id IS NULL'
     );
     $stmt->bind_param('sssdsss', $gatewayRef, $method, $paymentStatus, $paidAmount, $paidAt, $orderStatus, $orderCode);
     $stmt->execute();
@@ -421,7 +424,7 @@ if ($flow === 'return') {
                 (float) ($returnedOrder['total_amount'] ?? 0),
                 $paidAt
             );
-            if (!sendOrderPaymentNotification($conn, $orderCode)) {
+            if (!send_order_payment_notification($conn, $orderCode)) {
                 error_log('Payment notification email failed for order ' . $orderCode);
             }
             $returnedOrder = fetchOrderByCode($conn, $orderCode);
@@ -444,7 +447,7 @@ if ($flow === 'cancel') {
             'UPDATE payment p
              INNER JOIN orders o ON o.order_id = p.order_id
              SET p.payment_status = ?, o.order_status = ?
-             WHERE o.order_code = ? AND p.payment_status = ?'
+             WHERE o.order_code = ? AND p.payment_status = ? AND p.return_request_id IS NULL'
         );
         $failed = 'FAILED';
         $cancelled = 'CANCELLED';
@@ -615,11 +618,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                 $gatewayRef = null;
                 $paidAt = null;
                 $stmt = $conn->prepare(
-                    'INSERT INTO payment (order_id, txn_code, method, gateway_ref, payment_status, paid_amount, paid_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO payment (order_id, return_request_id, txn_code, method, gateway_ref, payment_status, paid_amount, paid_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
                 );
+                $returnRequestId = null;
                 $paidAmount = (float) $totals['total'];
-                $stmt->bind_param('issssds', $orderId, $txnCode, $method, $gatewayRef, $paymentStatus, $paidAmount, $paidAt);
+                $stmt->bind_param('iissssds', $orderId, $returnRequestId, $txnCode, $method, $gatewayRef, $paymentStatus, $paidAmount, $paidAt);
                 $stmt->execute();
                 $paymentId = (int) $conn->insert_id;
                 $stmt->close();
@@ -633,6 +637,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                 $conn->commit();
 
                 $_SESSION['pending_order_code'] = $orderCode;
+                if (!send_order_placed_notification($conn, $orderCode)) {
+                    error_log('Order placed notification email failed for order ' . $orderCode);
+                }
 
                 $fullName = trim((string) ($_SESSION['customer_first_name'] ?? '') . ' ' . (string) ($_SESSION['customer_last_name'] ?? ''));
                 $itemsLabel = 'Auvish Closet order';

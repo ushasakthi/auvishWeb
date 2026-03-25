@@ -46,6 +46,8 @@ if ($customer_full_name === '') {
     font-weight: 600;
     font-size: 0.92rem;
     transition: 0.25s;
+    color: inherit;
+    text-decoration: none;
   }
 
   .navbar a:hover,
@@ -77,6 +79,8 @@ if ($customer_full_name === '') {
     border: 1px solid var(--line);
     transition: 0.25s;
     background: #fff;
+    color: inherit;
+    text-decoration: none;
   }
 
   .auth-links a:hover {
@@ -100,6 +104,15 @@ if ($customer_full_name === '') {
     color: #3f342d;
     cursor: pointer;
     font-family: inherit;
+    text-decoration: none;
+  }
+
+  .customer-menu-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    color: currentColor;
+    flex-shrink: 0;
   }
 
   .customer-menu-list {
@@ -176,7 +189,9 @@ if ($customer_full_name === '') {
   <?php if ($is_customer_logged_in): ?>
     <div class="customer-menu" id="customerMenu">
       <button type="button" class="customer-menu-btn" id="customerMenuBtn">
-        <i class="fas fa-user-circle" aria-hidden="true"></i>
+        <svg class="customer-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.63A1.12 1.12 0 0 0 5.63 21h12.74a1.12 1.12 0 0 0 1.13-1.12c0-3.11-3.36-5.63-7.5-5.63Z"/>
+        </svg>
         <?php echo htmlspecialchars($customer_full_name); ?>
       </button>
       <ul class="customer-menu-list" id="customerMenuList">

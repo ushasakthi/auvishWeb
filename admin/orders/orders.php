@@ -23,6 +23,7 @@ $orders_result = $conn->query(
      FROM orders o
      INNER JOIN customer c ON c.id = o.customer_id
      LEFT JOIN payment p ON p.order_id = o.order_id
+        AND p.return_request_id IS NULL
      ORDER BY o.order_id DESC"
 );
 

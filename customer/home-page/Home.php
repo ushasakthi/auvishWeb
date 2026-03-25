@@ -5,6 +5,58 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 $customer_active_page = 'home';
 $show_customer_auth_links = true;
+
+$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+if ($conn->connect_error) {
+  die('Connection failed: ' . $conn->connect_error);
+}
+
+function fetch_home_products(mysqli $conn, string $condition, string $orderBy, int $limit = 9): array
+{
+  $products = [];
+  $sql = "SELECT id, product_name, base_price, discount, image_url, is_new, is_popular
+          FROM products
+          WHERE is_active = 1 AND {$condition}
+          ORDER BY {$orderBy}
+          LIMIT ?";
+
+  $stmt = $conn->prepare($sql);
+  if (!$stmt) {
+    return $products;
+  }
+
+  $stmt->bind_param('i', $limit);
+  $stmt->execute();
+  $result = $stmt->get_result();
+
+  if ($result) {
+    while ($row = $result->fetch_assoc()) {
+      $products[] = $row;
+    }
+  }
+
+  $stmt->close();
+
+  return $products;
+}
+
+function home_product_image(?string $imageUrl): string
+{
+  if (!empty($imageUrl)) {
+    return '../../admin/uploads/' . $imageUrl;
+  }
+
+  return '../../Image/image1.jpg';
+}
+
+function home_product_price(float $amount): string
+{
+  return 'LKR ' . number_format(max(0, $amount), 2);
+}
+
+$promotion_products = fetch_home_products($conn, 'discount > 0', 'discount DESC, id DESC', 6);
+$popular_products = fetch_home_products($conn, 'is_popular = 1', 'id DESC', 9);
+$new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -240,7 +292,7 @@ $show_customer_auth_links = true;
 
     .box-container, .product-grid, .arrivals-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
     }
 
@@ -305,6 +357,40 @@ $show_customer_auth_links = true;
       padding: 0.5rem 0.65rem;
     }
 
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .card-actions form {
+      margin: 0;
+    }
+
+    .mini-cart-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mini-cart-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .mini-cart-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
     .content, .product-card h3, .arrival-card h3, .product-card p, .arrival-card p {
       padding-left: 0.85rem;
       padding-right: 0.85rem;
@@ -338,6 +424,16 @@ $show_customer_auth_links = true;
       font-weight: 700;
       color: var(--brand);
       margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      padding: 1rem;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
     }
 
     .pagination-buttons {
@@ -425,6 +521,10 @@ $show_customer_auth_links = true;
       .hero-media {
         min-height: 300px;
       }
+
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 720px) {
@@ -452,6 +552,16 @@ $show_customer_auth_links = true;
 
       .hero-copy {
         padding: 1.5rem;
+      }
+
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -482,130 +592,102 @@ $show_customer_auth_links = true;
   <section class="products" id="products">
     <h1 class="heading">Latest <span>Promotions</span></h1>
     <div class="box-container">
-      <div class="box">
-        <span class="discount">-10%</span>
-        <div class="image">
-          <img src="../../Image/image16.jpg" alt="Derby Casual Top">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
+      <?php if ($promotion_products): ?>
+        <?php foreach ($promotion_products as $product): ?>
+          <?php
+            $basePrice = (float) $product['base_price'];
+            $discount = (float) $product['discount'];
+            $finalPrice = max(0, $basePrice - $discount);
+            $discountPercent = $basePrice > 0 ? round(($discount / $basePrice) * 100) : 0;
+          ?>
+          <div class="box">
+            <span class="discount">-<?php echo (int) $discountPercent; ?>%</span>
+            <div class="image">
+              <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+            </div>
+            <div class="content">
+              <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+              <div class="price">
+                <?php echo htmlspecialchars(home_product_price($finalPrice)); ?>
+                <span><?php echo htmlspecialchars(home_product_price($basePrice)); ?></span>
+              </div>
+              <div class="card-actions">
+                <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
+                </form>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="content">
-          <h3>Derby Casual Top</h3>
-          <div class="price">$36.89 <span>$40.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-5%</span>
-        <div class="image">
-          <img src="../../Image/image18.jpeg" alt="Mango Men Casual Wear">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Mango Men Casual Wear</h3>
-          <div class="price">$20.89 <span>$21.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-7%</span>
-        <div class="image">
-          <img src="../../Image/image17.jpg" alt="Cairo Formal Wear">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Cairo Formal Wear</h3>
-          <div class="price">$30.69 <span>$33.00</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-10%</span>
-        <div class="image">
-          <img src="../../Image/image19.jpeg" alt="Mens Formal Suit">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Mens Formal Suit</h3>
-          <div class="price">$23.39 <span>$25.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-5%</span>
-        <div class="image">
-          <img src="../../Image/image22.jpg" alt="Fashion Accessories">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Fashion Accessories</h3>
-          <div class="price">$9.89 <span>$10.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-9%</span>
-        <div class="image">
-          <img src="../../Image/image21.jpg" alt="Leather Purse">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Leather Purse</h3>
-          <div class="price">$14.55 <span>$15.99</span></div>
-        </div>
-      </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No promotion products are available right now.</div>
+      <?php endif; ?>
     </div>
   </section>
 
   <section class="trending-products">
-    <h1 class="heading">Latest <span>Products</span></h1>
+    <h1 class="heading">Popular <span>Products</span></h1>
     <div class="product-grid">
-      <div class="product-card"><img src="../../Image/image25.jpg" alt="Womens Cairo Wear"><h3>Womens Cairo Wear</h3><p>$25.99</p></div>
-      <div class="product-card"><img src="../../Image/image29.jpeg" alt="KutKid T-Shirt"><h3>KutKid T-Shirt</h3><p>$17.50</p></div>
-      <div class="product-card"><img src="../../Image/image30.jpeg" alt="Mens Button Down Casual Shirt"><h3>Mens Button Down Casual Shirt</h3><p>$23.00</p></div>
-      <div class="product-card"><img src="../../Image/image27.jpg" alt="Womens Casual Leggings"><h3>Womens Casual Leggings</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="../../Image/image32.jpeg" alt="Couple Sunglass"><h3>Couple Sunglass</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="../../Image/image26.jpg" alt="Mens Formal Shirt"><h3>Mens Formal Shirt</h3><p>$28.99</p></div>
-      <div class="product-card"><img src="../../Image/image5.jpeg" alt="Women Formal Suit"><h3>Women Formal Suit</h3><p>$27.99</p></div>
-      <div class="product-card"><img src="../../Image/image31.jpg" alt="Trendy HandBag"><h3>Trendy HandBag</h3><p>$18.99</p></div>
-      <div class="product-card"><img src="../../Image/image33.jpeg" alt="Boys Nehru Suit"><h3>Boys Nehru Suit</h3><p>$21.99</p></div>
+      <?php if ($popular_products): ?>
+        <?php foreach ($popular_products as $product): ?>
+          <?php $finalPrice = max(0, (float) $product['base_price'] - (float) $product['discount']); ?>
+          <div class="product-card">
+            <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+            <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+            <p><?php echo htmlspecialchars(home_product_price($finalPrice)); ?></p>
+            <div class="content">
+              <div class="card-actions">
+                <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No popular products have been selected yet.</div>
+      <?php endif; ?>
     </div>
 
-    <div class="pagination-buttons">
-      <button id="prevBtn" onclick="changeProduct(-1)">Previous</button>
-      <button id="nextBtn" onclick="changeProduct(1)">Next</button>
-    </div>
+    <?php if (count($popular_products) > 3): ?>
+      <div class="pagination-buttons">
+        <button id="prevBtn" onclick="changeProduct(-1)">Previous</button>
+        <button id="nextBtn" onclick="changeProduct(1)">Next</button>
+      </div>
+    <?php endif; ?>
   </section>
 
   <section class="latest-arrivals">
     <h1 class="heading">New <span>Arrivals</span></h1>
     <div class="arrivals-grid">
-      <div class="arrival-card"><img src="../../Image/image35.jpg" alt="Womens Buff Skirt with Coat"><h3>Womens Buff Skirt with Coat</h3><p>$31.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image7.jpeg" alt="Boys Gabana Formal Suit"><h3>Boys Gabana Formal Suit</h3><p>$19.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image40.jpeg" alt="Silk Scarves"><h3>Silk Scarves</h3><p>$8.50</p></div>
-      <div class="arrival-card"><img src="../../Image/image38.jpeg" alt="Mens Formal High Neck Suit"><h3>Mens Formal High Neck Suit</h3><p>$32.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image39.jpeg" alt="Womens Trendy Suit"><h3>Womens Trendy Suit</h3><p>$25.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image41.jpg" alt="Leather HandBag"><h3>Leather HandBag</h3><p>$12.00</p></div>
-      <div class="arrival-card"><img src="../../Image/image36.jpeg" alt="Girls Raffle Trim Casual Wear"><h3>Girls Raffle Trim Casual Wear</h3><p>$18.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image43.jpg" alt="Trendy Womens Watch"><h3>Trendy Womens Watch</h3><p>$11.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image42.jpeg" alt="Mens Casual Strips T-Shirt"><h3>Mens Casual Strips T-Shirt</h3><p>$16.99</p></div>
+      <?php if ($new_arrival_products): ?>
+        <?php foreach ($new_arrival_products as $product): ?>
+          <?php $finalPrice = max(0, (float) $product['base_price'] - (float) $product['discount']); ?>
+          <div class="arrival-card">
+            <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+            <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+            <p><?php echo htmlspecialchars(home_product_price($finalPrice)); ?></p>
+            <div class="content">
+              <div class="card-actions">
+                <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No new arrivals are marked yet.</div>
+      <?php endif; ?>
     </div>
   </section>
 
@@ -640,6 +722,10 @@ $show_customer_auth_links = true;
     const productsPerPage = 3;
 
     function showProducts() {
+      if (totalProducts === 0) {
+        return;
+      }
+
       products.forEach((product, index) => {
         if (index >= currentProductIndex && index < currentProductIndex + productsPerPage) {
           product.style.display = 'block';
@@ -650,6 +736,11 @@ $show_customer_auth_links = true;
     }
 
     function changeProduct(direction) {
+      if (totalProducts <= productsPerPage) {
+        showProducts();
+        return;
+      }
+
       currentProductIndex += direction * productsPerPage;
 
       if (currentProductIndex < 0) {

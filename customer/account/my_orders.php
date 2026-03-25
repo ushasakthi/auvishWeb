@@ -49,6 +49,7 @@ $stmt = $conn->prepare(
         COUNT(oi.order_item_id) AS item_count
      FROM orders o
      LEFT JOIN payment p ON p.order_id = o.order_id
+        AND p.return_request_id IS NULL
      LEFT JOIN order_item oi ON oi.order_id = o.order_id
      WHERE o.customer_id = ?
      GROUP BY
