@@ -48,6 +48,14 @@ $managed_permissions = array(
     "View Return Request Summary",
     "View Return Request",
     "Update Return Request Status",
+    "View Support Inquiry Summary",
+    "View Support Inquiry",
+    "Update Support Inquiry",
+    "Assign Support Inquiry",
+    "View Customer Summary",
+    "View Customer",
+    "Disable Customer",
+    "Active Customer",
 );
 
 $updated_message = "";

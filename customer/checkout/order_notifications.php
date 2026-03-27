@@ -146,6 +146,41 @@ function fetch_return_request_notification_bundle(mysqli $conn, int $returnReque
     return $row ?: null;
 }
 
+function fetch_support_inquiry_notification_bundle(mysqli $conn, int $inquiryId): ?array
+{
+    $stmt = $conn->prepare(
+        'SELECT
+            si.id,
+            si.subject,
+            si.category,
+            si.status,
+            si.priority,
+            si.message_text,
+            si.admin_reply_text,
+            si.created_at,
+            si.replied_at,
+            si.closed_at,
+            c.first_name,
+            c.last_name,
+            c.email
+         FROM support_inquiry si
+         INNER JOIN customer c ON c.id = si.customer_id
+         WHERE si.id = ?
+         LIMIT 1'
+    );
+    if (!$stmt) {
+        return null;
+    }
+
+    $stmt->bind_param('i', $inquiryId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+
+    return $row ?: null;
+}
+
 function send_order_placed_notification(mysqli $conn, string $orderCode): bool
 {
     $order = fetch_order_notification_bundle($conn, $orderCode);
@@ -406,5 +441,88 @@ function send_return_refunded_notification(mysqli $conn, int $returnRequestId): 
     $lines[] = 'Auvish Closet';
 
     $subject = 'Refund Completed - ' . (string) $request['order_code'];
+    return mailhog_send_email($email, $subject, implode("\r\n", $lines));
+}
+
+function send_support_inquiry_created_notification(mysqli $conn, int $inquiryId): bool
+{
+    $inquiry = fetch_support_inquiry_notification_bundle($conn, $inquiryId);
+    if (!$inquiry) {
+        return false;
+    }
+
+    $email = trim((string) ($inquiry['email'] ?? ''));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+
+    $lines = [
+        'Hello ' . order_notification_full_name($inquiry) . ',',
+        '',
+        'Your support inquiry has been received.',
+        'Inquiry ID: ' . (string) $inquiry['id'],
+        'Subject: ' . (string) ($inquiry['subject'] ?? ''),
+        'Category: ' . str_replace('_', ' ', (string) ($inquiry['category'] ?? 'INQUIRY')),
+        'Status: ' . (string) ($inquiry['status'] ?? 'OPEN'),
+        'Submitted At: ' . (string) ($inquiry['created_at'] ?? ''),
+        '',
+        'Message:',
+        (string) ($inquiry['message_text'] ?? ''),
+        '',
+        'We will notify you when there is an update.',
+        '',
+        'Regards,',
+        'Auvish Closet',
+    ];
+
+    $subject = 'Support Inquiry Received - #' . (string) $inquiry['id'];
+    return mailhog_send_email($email, $subject, implode("\r\n", $lines));
+}
+
+function send_support_inquiry_updated_notification(mysqli $conn, int $inquiryId, bool $statusChanged, bool $replyChanged): bool
+{
+    if (!$statusChanged && !$replyChanged) {
+        return true;
+    }
+
+    $inquiry = fetch_support_inquiry_notification_bundle($conn, $inquiryId);
+    if (!$inquiry) {
+        return false;
+    }
+
+    $email = trim((string) ($inquiry['email'] ?? ''));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+
+    $lines = [
+        'Hello ' . order_notification_full_name($inquiry) . ',',
+        '',
+        'There is an update to your support inquiry.',
+        'Inquiry ID: ' . (string) $inquiry['id'],
+        'Subject: ' . (string) ($inquiry['subject'] ?? ''),
+        'Current Status: ' . str_replace('_', ' ', (string) ($inquiry['status'] ?? 'OPEN')),
+    ];
+
+    if ($statusChanged) {
+        $lines[] = 'Status Updated At: ' . (($inquiry['closed_at'] ?? '') !== '' ? (string) $inquiry['closed_at'] : date('Y-m-d H:i:s'));
+    }
+
+    if ($replyChanged && trim((string) ($inquiry['admin_reply_text'] ?? '')) !== '') {
+        $lines[] = '';
+        $lines[] = 'Support Reply:';
+        $lines[] = (string) $inquiry['admin_reply_text'];
+        if (!empty($inquiry['replied_at'])) {
+            $lines[] = 'Replied At: ' . (string) $inquiry['replied_at'];
+        }
+    }
+
+    $lines[] = '';
+    $lines[] = 'You can view your inquiry anytime from your My Requests page.';
+    $lines[] = '';
+    $lines[] = 'Regards,';
+    $lines[] = 'Auvish Closet';
+
+    $subject = 'Support Inquiry Update - #' . (string) $inquiry['id'];
     return mailhog_send_email($email, $subject, implode("\r\n", $lines));
 }

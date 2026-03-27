@@ -18,6 +18,21 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    var adminUserMenu = document.getElementById('adminUserMenu');
+    var adminUserMenuBtn = document.getElementById('adminUserMenuBtn');
+    if (adminUserMenu && adminUserMenuBtn) {
+        adminUserMenuBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            adminUserMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!adminUserMenu.contains(event.target)) {
+                adminUserMenu.classList.remove('open');
+            }
+        });
+    }
 });
 </script>
 </body>

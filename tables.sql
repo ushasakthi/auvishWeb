@@ -70,7 +70,11 @@ WHERE p.perm_name IN (
   'Add Brand',
   'Edit Brand',
   'Disable Brand',
-  'Active Brand'
+  'Active Brand',
+  'View Customer Summary',
+  'View Customer',
+  'Disable Customer',
+  'Active Customer'
 )
 AND NOT EXISTS (
   SELECT 1
@@ -135,6 +139,12 @@ CREATE TABLE customer (
 ALTER TABLE customer
   ADD COLUMN reset_token_hash VARCHAR(255) DEFAULT NULL,
   ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL;
+
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(38,'View Customer Summary','Customers'),
+(39,'View Customer','Customers'),
+(40,'Disable Customer','Customers'),
+(41,'Active Customer','Customers');
 
 CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -265,6 +275,12 @@ INSERT INTO permission (id,perm_name,perm_category) VALUES
 (32,'View Return Request','Returns'),
 (33,'Update Return Request Status','Returns');
 
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(34,'View Support Inquiry Summary','Inquiry'),
+(35,'View Support Inquiry','Inquiry'),
+(36,'Update Support Inquiry','Inquiry'),
+(37,'Assign Support Inquiry','Inquiry');
+
 
 CREATE TABLE support_inquiry (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -275,7 +291,9 @@ CREATE TABLE support_inquiry (
     status ENUM('OPEN','IN_PROGRESS','RESOLVED','CLOSED') NOT NULL DEFAULT 'OPEN',
     priority ENUM('LOW','MEDIUM','HIGH') NOT NULL DEFAULT 'MEDIUM',
     message_text TEXT,
+    admin_reply_text TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    replied_at DATETIME,
     closed_at DATETIME,
 
     FOREIGN KEY (customer_id) REFERENCES customer(id),

@@ -16,6 +16,8 @@ $can_category_menu = admin_has_any_permission_in_category("Category");
 $can_product_menu = admin_has_any_permission_in_category("Products");
 $can_order_menu = admin_has_any_permission_in_category("Orders");
 $can_return_menu = admin_has_any_permission_in_category("Returns");
+$can_inquiry_menu = admin_has_any_permission_in_category("Inquiry");
+$can_customer_menu = admin_has_any_permission_in_category("Customers");
 
 $current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
 $is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
@@ -27,7 +29,12 @@ $is_product_menu = strpos($current_path, "/admin/products/") !== false;
 $is_order_menu = strpos($current_path, "/admin/orders/") !== false;
 $is_return_menu = strpos($current_path, "/admin/returns/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
+$is_customer_menu = strpos($current_path, "/admin/customers/") !== false;
 $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
+$admin_full_name = trim((string)($_SESSION["admin_name"] ?? ""));
+if ($admin_full_name === "") {
+    $admin_full_name = (string)($_SESSION["admin_email"] ?? "Admin");
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -137,6 +144,93 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
             min-width: 0;
         }
 
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto;
+        }
+
+        .admin-user-menu {
+            position: relative;
+        }
+
+        .admin-user-btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 700;
+            color: #3f342d;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 8px 20px rgba(25, 20, 16, 0.05);
+        }
+
+        .admin-user-btn:focus {
+            outline: none;
+        }
+
+        .admin-user-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            color: currentColor;
+            flex-shrink: 0;
+        }
+
+        .admin-user-list {
+            position: absolute;
+            left: 0;
+            top: calc(100% + 0.45rem);
+            list-style: none;
+            min-width: 180px;
+            margin: 0;
+            padding: 0.4rem 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(30, 26, 23, 0.12);
+            display: none;
+            z-index: 1000;
+        }
+
+        .admin-user-list li a {
+            display: block;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.9rem;
+            color: #3f342d;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .admin-user-list li a:hover {
+            background: #faf4ee;
+            color: var(--brand);
+        }
+
+        .admin-user-menu.open .admin-user-list {
+            display: block;
+        }
+
         #sidebarToggle {
             width: 40px;
             padding: 5px;
@@ -159,6 +253,15 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
         @media (max-width: 768px) {
             .main-content {
                 padding: 1rem 1rem 2rem !important;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: flex-end;
             }
         }
     </style>
@@ -209,7 +312,18 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
                 <?php endif; ?>
             </li>
             <li class="nav-item">
-                <a class="nav-link <?php echo $is_inquiry_menu ? "active" : ""; ?>" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+                <?php if ($can_inquiry_menu): ?>
+                    <a class="nav-link <?php echo $is_inquiry_menu ? "active" : ""; ?>" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-envelope"></i>Support/Inquiry</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_customer_menu): ?>
+                    <a class="nav-link <?php echo $is_customer_menu ? "active" : ""; ?>" href="../customers/customers.php"><i class="fas fa-user-friends"></i>Customers</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-user-friends"></i>Customers</span>
+                <?php endif; ?>
             </li>
              <li class="nav-item">
                 <?php if ($can_user_roles_menu): ?>
@@ -225,14 +339,27 @@ $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
                     <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
                 <?php endif; ?>
             </li>
-            <li class="nav-item">
-                <a class="nav-link <?php echo $is_my_profile_menu ? "active" : ""; ?>" href="../profile/my_profile.php"><i class="fas fa-user"></i>My Profile</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="../auth/logout.php"><i class="fas fa-sign-out-alt"></i>Logout</a>
-            </li>
         </ul>
     </div>
 
     <div class="main-content flex-grow-1">
-        <button class="btn mb-3" id="sidebarToggle" type="button"><i class="fas fa-bars"></i></button>
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="btn" id="sidebarToggle" type="button"><i class="fas fa-bars"></i></button>
+            </div>
+            <div class="topbar-right">
+                <div class="admin-user-menu" id="adminUserMenu">
+                    <button type="button" class="admin-user-btn" id="adminUserMenuBtn">
+                        <svg class="admin-user-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.63A1.12 1.12 0 0 0 5.63 21h12.74a1.12 1.12 0 0 0 1.13-1.12c0-3.11-3.36-5.63-7.5-5.63Z"/>
+                        </svg>
+                        <?php echo htmlspecialchars($admin_full_name); ?>
+                        <i class="fas fa-chevron-down" style="font-size:0.75rem;"></i>
+                    </button>
+                    <ul class="admin-user-list" id="adminUserMenuList">
+                        <li><a href="../profile/my_profile.php">My Profile</a></li>
+                        <li><a href="../auth/logout.php">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
