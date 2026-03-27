@@ -65,167 +65,275 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Prata&display=swap" rel="stylesheet">
     <style>
-      :root {
+        :root {
             --bg: #f8f4ef;
-            --ink: #1e1a17;
-            --brand: #9f3d2a;
-            --brand-soft: #f3ddd4;
+            --bg-soft: #fff8f0;
             --card: #ffffff;
+            --brand: #9f3d2a;
+            --brand-deep: #7f2f1e;
+            --brand-soft: #f3ddd4;
+            --ink: #1e1a17;
             --muted: #6b625b;
             --line: #e8ddd4;
-            --shadow: 0 18px 40px rgba(30, 26, 23, 0.08);
-      }
+            --button: #9f3d2a;
+            --shadow: 0 24px 50px rgba(30, 26, 23, 0.12);
+        }
 
-      * {
+        * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-      }
+        }
 
-      body {
+        body {
             min-height: 100vh;
+            font-family: "Manrope", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(159, 61, 42, 0.16), transparent 28%),
+                linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 100%);
+            color: var(--ink);
+            padding: 1.4rem;
             display: grid;
             place-items: center;
-            font-family: "Manrope", sans-serif;
-            background: radial-gradient(circle at 10% 0%, #fff8f0, var(--bg) 45%);
-            color: var(--ink);
-            padding: 1.2rem;
-      }
+        }
 
-      .login-container {
+        .login-container {
             background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 18px;
+            border: 1px solid rgba(30, 26, 23, 0.08);
+            border-radius: 34px;
             box-shadow: var(--shadow);
-            padding: 1.2rem;
             width: 100%;
-            max-width: 430px;
-      }
-
-      .brand {
-            font-family: "Prata", serif;
-            color: var(--brand);
-            font-size: 1.5rem;
-            letter-spacing: 0.03em;
-            text-align: center;
-            margin-bottom: 0.25rem;
-      }
-
-      .admin-badge {
-            display: inline-block;
-            background: var(--brand-soft);
-            color: var(--brand);
-            border-radius: 999px;
-            padding: 0.2rem 0.6rem;
-            font-size: 0.76rem;
-            font-weight: 800;
-            margin: 0 auto 0.75rem;
-            text-align: center;
-      }
-
-      h1 {
-            font-family: "Prata", serif;
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            text-align: center;
-      }
-
-      form {
+            max-width: 1060px;
+            overflow: hidden;
             display: grid;
-            gap: 0.75rem;
-      }
+            grid-template-columns: 0.95fr 1fr;
+        }
 
-      label {
-            font-weight: 700;
+        .visual-panel {
+            position: relative;
+            min-height: 540px;
+            padding: 1.6rem;
+            color: #ffffff;
+            background:
+                linear-gradient(180deg, rgba(159, 61, 42, 0.08), rgba(36, 23, 20, 0.8)),
+                url('../../Image/login-image') center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .visual-copy {
+            max-width: 580px;
+        }
+
+        .visual-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(159, 61, 42, 0.95);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .form-panel {
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .form-shell {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.7rem;
+        }
+
+        .welcome {
+            color: var(--muted);
+            font-size: 0.97rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .title {
+            font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+            line-height: 1.05;
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        form {
+            display: grid;
+            gap: 1.2rem;
+        }
+
+        label {
+            font-weight: 800;
             color: #3f342d;
-            font-size: 0.92rem;
-            margin-bottom: 0.15rem;
+            font-size: 0.96rem;
+            margin-bottom: 0.55rem;
             display: block;
-      }
+        }
 
-      input[type="email"],
-      input[type="password"] {
+        input[type="email"],
+        input[type="password"] {
             width: 100%;
             border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 0.62rem 0.75rem;
-            font-size: 0.93rem;
-            background: #fff;
+            border-radius: 22px;
+            padding: 1rem 1.2rem;
+            font-size: 0.98rem;
+            background: #ffffff;
+            color: var(--ink);
             outline: none;
             font-family: inherit;
-      }
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
 
-      button {
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: rgba(159, 61, 42, 0.55);
+            box-shadow: 0 0 0 4px rgba(159, 61, 42, 0.14);
+        }
+
+        .form-meta {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -0.15rem;
+        }
+
+        .form-meta a,
+        .auth-links a {
+            color: var(--brand);
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        button {
             border: 0;
-            border-radius: 10px;
-            background: var(--brand);
-            color: #fff;
-            padding: 0.6rem 1rem;
-            font-weight: 700;
+            border-radius: 20px;
+            background: var(--button);
+            color: #ffffff;
+            padding: 1.05rem 1.2rem;
+            font-weight: 800;
+            font-size: 1rem;
             cursor: pointer;
-            margin-top: 0.3rem;
-            transition: transform 0.18s, opacity 0.18s;
-      }
+            margin-top: 0.15rem;
+            transition: transform 0.18s, box-shadow 0.18s;
+            box-shadow: 0 18px 32px rgba(159, 61, 42, 0.22);
+        }
 
-      button:hover {
+        button:hover {
             transform: translateY(-1px);
-            opacity: 0.92;
-      }
+            background: var(--brand-deep);
+            box-shadow: 0 22px 38px rgba(127, 47, 30, 0.24);
+        }
 
-      p.message {
-            margin-top: 0.7rem;
+        p.message {
+            margin-top: 1rem;
             min-height: 1.2rem;
-            text-align: center;
             font-weight: 700;
             font-size: 0.92rem;
-      }
+        }
 
-      .message.error {
-            color: #b00020;
-            background: #fde8ec;
-            border: 1px solid #f5c2cc;
-            border-radius: 8px;
-            padding: 0.5rem 0.65rem;
-      }
+        .message.error {
+            color: #8a2334;
+            background: #fff4f5;
+            border: 1px solid #f2c8cf;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+        }
 
-      .auth-links {
-            margin-top: 0.8rem;
-            text-align: center;
+        .auth-links {
+            margin-top: 1rem;
             color: var(--muted);
-            font-size: 0.9rem;
-      }
+            font-size: 0.95rem;
+        }
 
-      .auth-links a {
-            color: var(--brand);
-            font-weight: 700;
-            text-decoration: none;
-      }
+        @media (max-width: 980px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 640px;
+            }
+
+            .visual-panel {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 0.8rem;
+            }
+
+            .form-panel,
+            .visual-panel {
+                padding: 1.4rem;
+            }
+
+            .top-row,
+            .form-meta,
+            .auth-links {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="login-container">
-        <div class="brand">Auvish Closet</div>
-        <div style="text-align:center;"><span class="admin-badge">ADMIN PANEL</span></div>
-        <h1>Admin Login</h1>
-        <form method="POST">
-            <div>
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
+        <section class="visual-panel" aria-hidden="true">
+            <div class="visual-copy">
+                <div class="visual-tag">Admin panel</div>
             </div>
+        </section>
 
-            <div>
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+        <section class="form-panel">
+            <div class="form-shell">
+                <div class="top-row">
+                    <div>
+                        <p class="welcome">Welcome back</p>
+                        <h2 class="title">Sign In</h2>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <div>
+                        <label for="email">Admin email</label>
+                        <input type="email" id="email" name="email" placeholder="admin@gmail.com" value="<?php echo htmlspecialchars($email ?? ''); ?>" required>
+                    </div>
+
+                    <div>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <div class="form-meta">
+                        <a href="forgot_password.php">Forgot password?</a>
+                    </div>
+
+                    <button type="submit">Sign in to Dashboard</button>
+                </form>
+
+                <?php if ($message !== ""): ?>
+                    <p class="message <?php echo htmlspecialchars($message_class); ?>" id="message"><?php echo htmlspecialchars($message); ?></p>
+                <?php endif; ?>
+
+                <p class="auth-links"><a href="../../customer/home-page/Home.php">Back to store</a></p>
             </div>
-
-            <button type="submit">Login</button>
-        </form>
-
-        <?php if ($message !== ""): ?>
-            <p class="message <?php echo htmlspecialchars($message_class); ?>" id="message"><?php echo htmlspecialchars($message); ?></p>
-        <?php endif; ?>
-        <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
-        <p class="auth-links"><a href="../../customer/home-page/Home.php">Back to store</a></p>
+        </section>
     </div>
 
     <script>

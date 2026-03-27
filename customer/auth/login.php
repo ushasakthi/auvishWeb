@@ -57,13 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <style>
         :root {
             --bg: #f8f4ef;
+            --bg-soft: #fff8f0;
             --ink: #1e1a17;
             --brand: #9f3d2a;
+            --brand-deep: #7f2f1e;
             --brand-soft: #f3ddd4;
             --card: #ffffff;
             --muted: #6b625b;
             --line: #e8ddd4;
-            --shadow: 0 18px 40px rgba(30, 26, 23, 0.08);
+            --button: #9f3d2a;
+            --shadow: 0 24px 50px rgba(30, 26, 23, 0.12);
         }
 
         * {
@@ -77,130 +80,259 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: grid;
             place-items: center;
             font-family: "Manrope", sans-serif;
-            background: radial-gradient(circle at 10% 0%, #fff8f0, var(--bg) 45%);
+            background:
+                radial-gradient(circle at top right, rgba(159, 61, 42, 0.16), transparent 28%),
+                linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 100%);
             color: var(--ink);
-            padding: 1.2rem;
+            padding: 1.4rem;
         }
 
         .login-container {
             width: 100%;
-            max-width: 430px;
+            max-width: 920px;
             background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 18px;
+            border: 1px solid rgba(30, 26, 23, 0.08);
+            border-radius: 34px;
             box-shadow: var(--shadow);
-            padding: 1.2rem;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 0.82fr 1fr;
         }
 
-        .brand {
-            font-family: "Prata", serif;
+        .visual-panel {
+            min-height: 460px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: flex-end;
+            color: #fff;
+            background:
+                linear-gradient(180deg, rgba(159, 61, 42, 0.05), rgba(20, 15, 14, 0.8)),
+                url('../../Image/customer-login-image.jpg') center/cover no-repeat;
+        }
+
+        .visual-tag {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 0.38rem 0.95rem;
+            background: rgba(159, 61, 42, 0.92);
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .form-panel {
+            padding: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .form-shell {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .eyebrow {
             color: var(--brand);
-            font-size: 1.5rem;
-            letter-spacing: 0.03em;
-            margin-bottom: 0.35rem;
-            text-align: center;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-bottom: 0.45rem;
         }
 
-        h1 {
-            font-family: "Prata", serif;
-            font-size: 1.45rem;
-            margin-bottom: 1rem;
-            text-align: center;
+        .title {
+            font-size: clamp(1.3rem, 2vw, 1.65rem);
+            line-height: 1.08;
+            margin-bottom: 0.7rem;
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        .intro {
+            color: var(--muted);
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
         }
 
         form {
             display: grid;
-            gap: 0.75rem;
+            gap: 1.05rem;
         }
 
         label {
-            font-weight: 700;
+            font-weight: 800;
             color: #3f342d;
-            font-size: 0.92rem;
-            margin-bottom: 0.15rem;
+            font-size: 0.96rem;
+            margin-bottom: 0.55rem;
             display: block;
         }
 
         input {
             width: 100%;
             border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 0.62rem 0.75rem;
-            font-size: 0.93rem;
+            border-radius: 22px;
+            padding: 0.9rem 1.05rem;
+            font-size: 0.95rem;
             background: #fff;
             outline: none;
             font-family: inherit;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        input:focus {
+            border-color: rgba(159, 61, 42, 0.55);
+            box-shadow: 0 0 0 4px rgba(159, 61, 42, 0.14);
+        }
+
+        .form-meta {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -0.1rem;
         }
 
         button {
             border: 0;
-            border-radius: 10px;
-            background: var(--brand);
+            border-radius: 20px;
+            background: var(--button);
             color: #fff;
-            padding: 0.6rem 1rem;
-            font-weight: 700;
+            padding: 0.95rem 1.1rem;
+            font-weight: 800;
+            font-size: 0.95rem;
             cursor: pointer;
-            margin-top: 0.3rem;
-            transition: transform 0.18s, opacity 0.18s;
+            transition: transform 0.18s, box-shadow 0.18s;
+            box-shadow: 0 18px 32px rgba(159, 61, 42, 0.22);
         }
 
         button:hover {
             transform: translateY(-1px);
-            opacity: 0.92;
+            background: var(--brand-deep);
+            box-shadow: 0 22px 38px rgba(127, 47, 30, 0.24);
+        }
+
+        .secondary-link {
+            width: 100%;
+            min-height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--brand);
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-decoration: none;
         }
 
         .message {
-            margin-top: 0.7rem;
+            margin-top: 0.9rem;
             min-height: 1.2rem;
-            text-align: center;
             font-weight: 700;
             font-size: 0.92rem;
         }
 
+        .message span {
+            display: block;
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+        }
+
+        .message span[style*='red'] {
+            color: #8a2334 !important;
+            background: #fff4f5;
+            border: 1px solid #f2c8cf;
+        }
+
+        .message span[style*='green'] {
+            color: #1f7a46 !important;
+            background: #edf9f2;
+            border: 1px solid #ccead6;
+        }
+
         .auth-links {
-            margin-top: 0.8rem;
-            text-align: center;
             color: var(--muted);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
 
         .auth-links a {
             color: var(--brand);
-            font-weight: 700;
+            font-weight: 800;
             text-decoration: none;
+        }
+
+        @media (max-width: 980px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 580px;
+            }
+
+            .visual-panel {
+                min-height: 220px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body.auth-page {
+                padding: 0.8rem;
+            }
+
+            .visual-panel,
+            .form-panel {
+                padding: 1.4rem;
+            }
+
+            .form-meta {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
     </style>
 </head>
 <body class="auth-page">
     <div class="login-container">
-        <div class="brand">Auvish Closet</div>
-        <h1>Login to Your Account</h1>
-        <form method="POST">
-            <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect_target); ?>">
-            <div>
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
+        <section class="visual-panel" aria-hidden="true">
+            <div class="visual-copy">
+                <div class="visual-tag">Customer portal</div>
             </div>
+        </section>
 
-            <div>
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+        <section class="form-panel">
+            <div class="form-shell">
+                <p class="eyebrow">New season arrivals</p>
+                <h1 class="title">Sign in to shop</h1>
+                <p class="intro">Access your wishlist, track orders, and continue your style picks.</p>
+
+                <form method="POST">
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect_target); ?>">
+                    <div>
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="hello@email.com" value="<?php echo htmlspecialchars($email ?? ''); ?>" required>
+                    </div>
+
+                    <div>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <div class="form-meta">
+                        <a class="auth-links" href="forgot_password.php">Forgot password?</a>
+                    </div>
+
+                    <button type="submit">Login</button>
+                    <a class="secondary-link" href="Registration.php">Create account</a>
+                </form>
+
+                <p class="message" id="message">
+                    <?php 
+                    if (isset($_SESSION['message'])) {
+                        echo $_SESSION['message']; 
+                        unset($_SESSION['message']); 
+                    }
+                    ?>
+                </p>
             </div>
-
-            <button type="submit">Login</button>
-        </form>
-
-       
-        <p class="message" id="message">
-            <?php 
-            if (isset($_SESSION['message'])) {
-                echo $_SESSION['message']; 
-                unset($_SESSION['message']); 
-            }
-            ?>
-        </p>
-        <p class="auth-links"><a href="forgot_password.php">Forgot password?</a></p>
-        <p class="auth-links">New here? <a href="Registration.php">Create an account</a></p>
+        </section>
     </div>
 
     <script>

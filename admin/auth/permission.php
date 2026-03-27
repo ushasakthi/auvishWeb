@@ -118,6 +118,18 @@ function admin_has_any_permission_in_category($category)
             "View Return Request",
             "Update Return Request Status",
         ),
+        "Inquiry" => array(
+            "View Support Inquiry Summary",
+            "View Support Inquiry",
+            "Update Support Inquiry",
+            "Assign Support Inquiry",
+        ),
+        "Customers" => array(
+            "View Customer Summary",
+            "View Customer",
+            "Disable Customer",
+            "Active Customer",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../auth/activity_log.php";
 include("../layout/header.php");
 
 $success_message = "";
@@ -26,6 +27,12 @@ if (isset($_POST['add_brand'])) {
         $stmt->bind_param("sss", $brand_name, $description, $logo);
 
         if ($stmt->execute()) {
+            $new_brand_id = (int)$conn->insert_id;
+            admin_log_activity(
+                $conn,
+                "CREATE",
+                "Created legacy brand #{$new_brand_id} (brand_name: {$brand_name})"
+            );
             $success_message = "Brand added successfully!";
         } else {
             $error_message = "Error adding brand.";
@@ -64,6 +71,11 @@ if (isset($_POST['edit_brand'])) {
     }
 
     if ($stmt->execute()) {
+        admin_log_activity(
+            $conn,
+            "UPDATE",
+            "Updated legacy brand #{$id} (brand_name: {$brand_name})"
+        );
         $success_message = "Brand updated successfully!";
     } else {
         $error_message = "Error updating brand.";
