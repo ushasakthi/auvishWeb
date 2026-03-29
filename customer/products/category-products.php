@@ -10,6 +10,7 @@ $is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['cus
 $category_id = isset($_GET['category_id']) ? (int) $_GET['category_id'] : 0;
 $selected_size = strtoupper(trim((string) ($_GET['size'] ?? '')));
 $selected_color = trim((string) ($_GET['color'] ?? ''));
+$selected_gender = strtoupper(trim((string) ($_GET['gender'] ?? '')));
 $min_price_input = trim((string) ($_GET['min_price'] ?? ''));
 $max_price_input = trim((string) ($_GET['max_price'] ?? ''));
 $min_price = is_numeric($min_price_input) ? (float) $min_price_input : null;
@@ -43,9 +44,21 @@ $color_options = array();
 $products = array();
 
 if ($category) {
+    $gender_options = array(
+        'MEN' => 'Men',
+        'WOMEN' => 'Women',
+        'UNISEX' => 'Unisex',
+    );
+
     $filter_sql = '';
     $filter_types = 'i';
     $filter_values = array($category_id);
+
+    if ($selected_gender !== '' && array_key_exists($selected_gender, $gender_options)) {
+        $filter_sql .= " AND p.gender = ?";
+        $filter_types .= 's';
+        $filter_values[] = $selected_gender;
+    }
 
     if ($selected_size !== '') {
         $filter_sql .= " AND EXISTS (
@@ -117,6 +130,7 @@ if ($category) {
         "SELECT
             p.id,
             p.product_name,
+            p.gender,
             p.description,
             p.base_price,
             p.discount,
@@ -134,7 +148,7 @@ if ($category) {
          WHERE p.category_id = ?
            AND p.is_active = 1" .
         $filter_sql .
-        " GROUP BY p.id, p.product_name, p.description, p.base_price, p.discount, p.image_url
+        " GROUP BY p.id, p.product_name, p.gender, p.description, p.base_price, p.discount, p.image_url
           ORDER BY p.id DESC";
 
     $products_stmt = $conn->prepare($products_sql);
@@ -510,6 +524,18 @@ $conn->close();
           <input type="hidden" name="category_id" value="<?php echo (int) $category['id']; ?>">
 
           <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="">All Genders</option>
+              <?php foreach (array('MEN' => 'Men', 'WOMEN' => 'Women', 'UNISEX' => 'Unisex') as $gender_value => $gender_label): ?>
+                <option value="<?php echo htmlspecialchars($gender_value); ?>" <?php echo $selected_gender === $gender_value ? 'selected' : ''; ?>>
+                  <?php echo htmlspecialchars($gender_label); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <div class="field">
             <label for="size">Size</label>
             <select id="size" name="size">
               <option value="">All Sizes</option>
@@ -569,6 +595,7 @@ $conn->close();
 
               <div class="product-body">
                 <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+                <p><strong>Gender:</strong> <?php echo htmlspecialchars(ucfirst(strtolower((string)($product['gender'] ?? 'UNISEX')))); ?></p>
                 <p><?php echo htmlspecialchars($product['description'] ?? ''); ?></p>
 
                 <div class="price-line">
@@ -579,6 +606,7 @@ $conn->close();
                 </div>
 
                 <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
                   <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
                   <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $final_price); ?>">
 

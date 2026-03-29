@@ -3,6 +3,15 @@ require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Add Product");
 
+function admin_product_gender_options()
+{
+    return array(
+        "MEN" => "Men",
+        "WOMEN" => "Women",
+        "UNISEX" => "Unisex",
+    );
+}
+
 function admin_collect_product_variants_from_post()
 {
     $sizes = $_POST["variant_size"] ?? array();
@@ -61,6 +70,7 @@ $error_message = "";
 $brand_id = 0;
 $category_id = 0;
 $product_name = "";
+$gender = "UNISEX";
 $description = "";
 $base_price = "";
 $discount = "0.00";
@@ -72,6 +82,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $brand_id = (int)($_POST["brand_id"] ?? 0);
     $category_id = (int)($_POST["category_id"] ?? 0);
     $product_name = trim($_POST["product_name"] ?? "");
+    $gender = trim((string)($_POST["gender"] ?? "UNISEX"));
     $description = trim($_POST["description"] ?? "");
     $base_price = trim($_POST["base_price"] ?? "");
     $discount = trim($_POST["discount"] ?? "0");
@@ -87,8 +98,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error_message = $variants_result;
     }
 
-    if ($error_message === "" && ($brand_id <= 0 || $category_id <= 0 || $product_name === "" || $base_price === "")) {
-        $error_message = "Brand, category, product name and base price are required.";
+    if ($error_message === "" && !array_key_exists($gender, admin_product_gender_options())) {
+        $error_message = "Please select a valid gender.";
+    } elseif ($error_message === "" && ($brand_id <= 0 || $category_id <= 0 || $product_name === "" || $base_price === "")) {
+        $error_message = "Brand, category, product name, gender and base price are required.";
     } elseif ($error_message === "" && (!is_numeric($base_price) || (float)$base_price < 0)) {
         $error_message = "Base price must be a valid non-negative number.";
     } elseif ($error_message === "" && $discount !== "" && (!is_numeric($discount) || (float)$discount < 0)) {
@@ -124,19 +137,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $temporary_product_code = "TMP_" . bin2hex(random_bytes(6));
             $conn->begin_transaction();
             $stmt = $conn->prepare(
-                "INSERT INTO products (category_id, brand_id, product_code, product_name, description, base_price, discount, is_active, image_url)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)"
+                "INSERT INTO products (category_id, brand_id, product_code, product_name, gender, description, base_price, discount, is_active, image_url)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)"
             );
 
             if ($stmt) {
                 $base_price_value = (float)$base_price;
                 $discount_value = (float)$discount;
                 $stmt->bind_param(
-                    "iisssdds",
+                    "iissssdds",
                     $category_id,
                     $brand_id,
                     $temporary_product_code,
                     $product_name,
+                    $gender,
                     $description,
                     $base_price_value,
                     $discount_value,
@@ -199,7 +213,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         admin_log_activity(
                             $conn,
                             "CREATE",
-                            "Created product #{$new_product_id} (code: {$generated_product_code}, name: {$product_name}, price: {$base_price_value}, discount: {$discount_value}, status: Enabled)"
+                            "Created product #{$new_product_id} (code: {$generated_product_code}, name: {$product_name}, gender: {$gender}, price: {$base_price_value}, discount: {$discount_value}, status: Enabled)"
                         );
                         header("Location: products.php?success=added");
                         exit;
@@ -475,6 +489,17 @@ include("../layout/header.php");
             </option>
           <?php endwhile; ?>
         <?php endif; ?>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" required>
+        <?php foreach (admin_product_gender_options() as $gender_value => $gender_label): ?>
+          <option value="<?php echo htmlspecialchars($gender_value); ?>" <?php echo $gender === $gender_value ? "selected" : ""; ?>>
+            <?php echo htmlspecialchars($gender_label); ?>
+          </option>
+        <?php endforeach; ?>
       </select>
     </div>
 

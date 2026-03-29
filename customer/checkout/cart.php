@@ -149,11 +149,12 @@ if (isset($_POST['add_to_cart'])) {
     $color = trim((string) ($_POST['color'] ?? ''));
     $posted_product_id = trim((string) ($_POST['product_id'] ?? ''));
     $productId = 0;
+    $productGender = 'UNISEX';
     $basePrice = $posted_price;
     $discount = 0.0;
 
     if ($posted_product_id !== '' && ctype_digit($posted_product_id)) {
-        $stmt = $conn->prepare("SELECT id, product_name, base_price, discount FROM products WHERE id = ? LIMIT 1");
+        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price, discount FROM products WHERE id = ? LIMIT 1");
         $productId = (int) $posted_product_id;
         $stmt->bind_param("i", $productId);
         $stmt->execute();
@@ -163,11 +164,12 @@ if (isset($_POST['add_to_cart'])) {
 
         if ($productRow) {
             $product_name = (string) $productRow['product_name'];
+            $productGender = (string) ($productRow['gender'] ?? 'UNISEX');
             $basePrice = (float) $productRow['base_price'];
             $discount = (float) $productRow['discount'];
         }
     } elseif ($product_name !== '') {
-        $stmt = $conn->prepare("SELECT id, product_name, base_price, discount FROM products WHERE product_name = ? LIMIT 1");
+        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price, discount FROM products WHERE product_name = ? LIMIT 1");
         $stmt->bind_param("s", $product_name);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -177,6 +179,7 @@ if (isset($_POST['add_to_cart'])) {
         if ($productRow) {
             $productId = (int) $productRow['id'];
             $product_name = (string) $productRow['product_name'];
+            $productGender = (string) ($productRow['gender'] ?? 'UNISEX');
             $basePrice = (float) $productRow['base_price'];
             $discount = (float) $productRow['discount'];
         }
@@ -221,6 +224,7 @@ if (isset($_POST['add_to_cart'])) {
             'id' => uniqid(),
             'product_id' => $productId > 0 ? $productId : null,
             'name' => $product_name,
+            'gender' => isset($productGender) ? $productGender : 'UNISEX',
             'price' => $price,
             'base_price' => $basePrice,
             'discount' => $discount,
@@ -614,6 +618,7 @@ $show_customer_auth_links = false;
           <thead>
             <tr>
               <th>Product</th>
+              <th>Gender</th>
               <th>Price</th>
               <th>Size</th>
               <th>Color</th>
@@ -638,10 +643,10 @@ $show_customer_auth_links = false;
                     $itemColor = trim((string) ($item['color'] ?? ''));
                     $itemStock = findVariantStock($conn, $itemProductId, $itemSize, $itemColor);
                     $maxQuantityAttribute = $itemStock !== null ? " max='" . h((string) $itemStock) . "'" : "";
-                    $stockHint = $itemStock !== null ? "<div class='coupon-hint'>Available: " . h((string) $itemStock) . "</div>" : "";
                     echo "
                     <tr>
                       <td>" . h($item['name'] ?? '') . "</td>
+                      <td>" . h(ucfirst(strtolower((string) ($item['gender'] ?? 'UNISEX')))) . "</td>
                       <td>LKR " . number_format($actualPrice, 2) . "</td>
                       <td>" . h($itemSize) . "</td>
                       <td>" . h($itemColor) . "</td>
@@ -650,7 +655,6 @@ $show_customer_auth_links = false;
                           <input type='hidden' name='product_id' value='" . h($item['id'] ?? '') . "'>
                           <input type='number' name='quantity' value='" . h((string) $itemQuantity) . "' min='1'{$maxQuantityAttribute} class='qty-input'>
                           <button type='submit' name='update_quantity' class='btn'>Update</button>
-                          {$stockHint}
                         </form>
                       </td>
                       <td>LKR " . number_format($itemSubtotal, 2) . "</td>
@@ -658,7 +662,7 @@ $show_customer_auth_links = false;
                     </tr>";
                 }
             } else {
-                echo "<tr><td colspan='7'>Your cart is empty.</td></tr>";
+                echo "<tr><td colspan='8'>Your cart is empty.</td></tr>";
             }
 
             $_SESSION['checkout_subtotal'] = (float) $totals['subtotal'];

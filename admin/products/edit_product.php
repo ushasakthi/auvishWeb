@@ -3,6 +3,15 @@ require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
 admin_require_permission("Edit Product");
 
+function admin_product_gender_options_edit()
+{
+    return array(
+        "MEN" => "Men",
+        "WOMEN" => "Women",
+        "UNISEX" => "Unisex",
+    );
+}
+
 function admin_collect_product_variants_from_post_edit()
 {
     $sizes = $_POST["variant_size"] ?? array();
@@ -70,6 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $brand_id = (int)($_POST["brand_id"] ?? 0);
     $category_id = (int)($_POST["category_id"] ?? 0);
     $product_name = trim($_POST["product_name"] ?? "");
+    $gender = trim((string)($_POST["gender"] ?? "UNISEX"));
     $description = trim($_POST["description"] ?? "");
     $base_price = trim($_POST["base_price"] ?? "");
     $discount = trim($_POST["discount"] ?? "0");
@@ -81,8 +91,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error_message = $variants_result;
     }
 
-    if ($error_message === "" && ($brand_id <= 0 || $category_id <= 0 || $product_name === "" || $base_price === "")) {
-        $error_message = "Brand, category, product name and base price are required.";
+    if ($error_message === "" && !array_key_exists($gender, admin_product_gender_options_edit())) {
+        $error_message = "Please select a valid gender.";
+    } elseif ($error_message === "" && ($brand_id <= 0 || $category_id <= 0 || $product_name === "" || $base_price === "")) {
+        $error_message = "Brand, category, product name, gender and base price are required.";
     } elseif ($error_message === "" && (!is_numeric($base_price) || (float)$base_price < 0)) {
         $error_message = "Base price must be a valid non-negative number.";
     } elseif ($error_message === "" && $discount !== "" && (!is_numeric($discount) || (float)$discount < 0)) {
@@ -91,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error_message = "Discount cannot be greater than the base price.";
     } else {
         $before_stmt = $conn->prepare(
-            "SELECT product_code, product_name, base_price, discount
+            "SELECT product_code, product_name, gender, base_price, discount
              FROM products
              WHERE id = ?"
         );
@@ -131,7 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $conn->begin_transaction();
             $update_stmt = $conn->prepare(
                 "UPDATE products
-                 SET category_id = ?, brand_id = ?, product_name = ?, description = ?, base_price = ?, discount = ?, image_url = ?
+                 SET category_id = ?, brand_id = ?, product_name = ?, gender = ?, description = ?, base_price = ?, discount = ?, image_url = ?
                  WHERE id = ?"
             );
 
@@ -139,10 +151,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $base_price_value = (float)$base_price;
                 $discount_value = (float)$discount;
                 $update_stmt->bind_param(
-                    "iissddsi",
+                    "iisssddsi",
                     $category_id,
                     $brand_id,
                     $product_name,
+                    $gender,
                     $description,
                     $base_price_value,
                     $discount_value,
@@ -207,6 +220,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $description_log = "Updated product #{$id}"
                         . ", code: " . trim($before_product["product_code"] ?? "-")
                         . ", name: " . trim($before_product["product_name"] ?? "-") . " -> {$product_name}"
+                        . ", gender: " . trim($before_product["gender"] ?? "-") . " -> {$gender}"
                         . ", price: " . (float)($before_product["base_price"] ?? 0) . " -> {$base_price_value}"
                         . ", discount: " . (float)($before_product["discount"] ?? 0) . " -> {$discount_value}";
                     admin_log_activity($conn, "UPDATE", $description_log);
@@ -225,7 +239,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $stmt = $conn->prepare(
-    "SELECT id, category_id, brand_id, product_code, product_name, description, base_price, discount, is_active, image_url
+    "SELECT id, category_id, brand_id, product_code, product_name, gender, description, base_price, discount, is_active, image_url
      FROM products
      WHERE id = ?"
 );
@@ -238,6 +252,17 @@ $stmt->close();
 if (!$product) {
     header("Location: products.php");
     exit;
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $product["brand_id"] = $brand_id;
+    $product["category_id"] = $category_id;
+    $product["product_name"] = $product_name;
+    $product["gender"] = $gender;
+    $product["description"] = $description;
+    $product["base_price"] = $base_price;
+    $product["discount"] = $discount;
+    $product["image_url"] = $current_image;
 }
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -528,6 +553,17 @@ include("../layout/header.php");
             </option>
           <?php endwhile; ?>
         <?php endif; ?>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" required>
+        <?php foreach (admin_product_gender_options_edit() as $gender_value => $gender_label): ?>
+          <option value="<?php echo htmlspecialchars($gender_value); ?>" <?php echo ($product["gender"] ?? "UNISEX") === $gender_value ? "selected" : ""; ?>>
+            <?php echo htmlspecialchars($gender_label); ?>
+          </option>
+        <?php endforeach; ?>
       </select>
     </div>
 

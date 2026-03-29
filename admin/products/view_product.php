@@ -228,6 +228,10 @@ include("../layout/header.php");
           <strong>Category</strong>
           <?php echo htmlspecialchars($product["category_name"]); ?>
         </div>
+        <div class="detail-item">
+          <strong>Gender</strong>
+          <?php echo htmlspecialchars(ucfirst(strtolower((string)($product["gender"] ?? "UNISEX")))); ?>
+        </div>
         <div class="detail-item detail-item-wide">
           <strong>Description</strong>
           <?php echo nl2br(htmlspecialchars($product["description"] ?? "")); ?>

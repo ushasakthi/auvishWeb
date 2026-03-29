@@ -80,6 +80,7 @@ CREATE TABLE products (
     brand_id INT NOT NULL,
     product_code VARCHAR(50) UNIQUE NOT NULL,
     product_name VARCHAR(255) NOT NULL,
+    gender ENUM('MEN','WOMEN','UNISEX', 'KIDS') NOT NULL DEFAULT 'UNISEX',
     description TEXT,
     base_price DECIMAL(10,2) NOT NULL,
     discount DECIMAL(10,2) DEFAULT 0,

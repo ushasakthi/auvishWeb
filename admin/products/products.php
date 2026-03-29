@@ -128,7 +128,7 @@ if (isset($_GET["flag_id"], $_GET["flag"], $_GET["value"])) {
 }
 
 $products_result = $conn->query(
-    "SELECT p.id, p.product_code, p.product_name, p.base_price, p.discount, p.image_url, p.is_active, p.is_new, p.is_popular,
+    "SELECT p.id, p.product_code, p.product_name, p.gender, p.base_price, p.discount, p.image_url, p.is_active, p.is_new, p.is_popular,
             b.name AS brand_name, c.name AS category_name
      FROM products p
      INNER JOIN brand b ON b.id = p.brand_id
@@ -354,6 +354,7 @@ include("../layout/header.php");
           <th>Product</th>
           <th>Brand</th>
           <th>Category</th>
+          <th>Gender</th>
           <th>Price</th>
           <th>Status</th>
           <th>Action</th>
@@ -409,6 +410,7 @@ include("../layout/header.php");
             </td>
             <td><?php echo htmlspecialchars($product["brand_name"]); ?></td>
             <td><?php echo htmlspecialchars($product["category_name"]); ?></td>
+            <td><?php echo htmlspecialchars(ucfirst(strtolower((string)($product["gender"] ?? "UNISEX")))); ?></td>
             <td class="price-stack">
               <strong><?php echo number_format($final_price, 2); ?></strong>
               <small>Base: <?php echo number_format((float)$product["base_price"], 2); ?> | Discount: <?php echo number_format((float)$product["discount"], 2); ?></small>
@@ -434,7 +436,7 @@ include("../layout/header.php");
         <?php endwhile; ?>
       <?php else: ?>
         <tr>
-          <td class="empty-state" colspan="8">No products found.</td>
+          <td class="empty-state" colspan="9">No products found.</td>
         </tr>
       <?php endif; ?>
       </tbody>
