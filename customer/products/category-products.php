@@ -23,6 +23,12 @@ if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }
 
+require_once __DIR__ . '/../account/wishlist_helpers.php';
+
+$customer_id = (int) ($_SESSION['customer_id'] ?? 0);
+$wishlist_flash = consume_wishlist_flash();
+$wishlist_ids = $is_customer_logged_in ? fetch_customer_wishlist_ids($conn, $customer_id) : array();
+
 $category = null;
 $category_stmt = $conn->prepare(
     "SELECT id, name
@@ -256,6 +262,26 @@ $conn->close();
       font-size: 0.88rem;
     }
 
+    .flash {
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .wishlist-success {
+      background: #eaf6ef;
+      color: #24613d;
+      border-color: rgba(36, 97, 61, 0.18);
+    }
+
+    .wishlist-error {
+      background: #fdf0ee;
+      color: #9d3b2c;
+      border-color: rgba(157, 59, 44, 0.18);
+    }
+
     .filter-box {
       background: #fff;
       border: 1px solid var(--line);
@@ -349,6 +375,55 @@ $conn->close();
     .tooltip-wrap {
       position: relative;
       margin-top: 0.8rem;
+    }
+
+    .action-stack {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .product-actions-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.7rem;
+      align-items: end;
+    }
+
+    .product-actions-row form,
+    .product-actions-row a {
+      margin: 0;
+      width: 100%;
+    }
+
+    .wishlist-btn,
+    .wishlist-link {
+      width: 100%;
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(159, 61, 42, 0.18);
+      background: #fff7f3;
+      color: #7c2d1f;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s ease;
+    }
+
+    .wishlist-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .product-actions-row .btn,
+    .product-actions-row .wishlist-btn,
+    .product-actions-row .wishlist-link {
+      min-height: 46px;
     }
 
     .tooltip-wrap .tooltip-text {
@@ -491,6 +566,10 @@ $conn->close();
         grid-template-columns: 1fr;
       }
 
+      .product-actions-row {
+        grid-template-columns: 1fr;
+      }
+
       .actions .btn,
       .actions .btn-secondary {
         width: 100%;
@@ -502,6 +581,12 @@ $conn->close();
   <?php require_once __DIR__ . '/../layout/header.php'; ?>
 
   <main>
+    <?php if ($wishlist_flash['message'] !== ''): ?>
+      <div class="flash <?php echo htmlspecialchars($wishlist_flash['class']); ?>">
+        <?php echo htmlspecialchars($wishlist_flash['message']); ?>
+      </div>
+    <?php endif; ?>
+
     <?php if (!$category): ?>
       <div class="empty-state">
         <p>Category not found or currently inactive.</p>
@@ -585,6 +670,8 @@ $conn->close();
               $sizes = count($product['sizes']) > 0 ? $product['sizes'] : array();
               $colors = count($product['colors']) > 0 ? $product['colors'] : array();
               $has_variants = count($sizes) > 0 && count($colors) > 0;
+              $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
+              $cartFormId = 'cart_form_' . (int) $product['id'];
             ?>
             <article class="product-card">
               <?php if ($image_path !== ''): ?>
@@ -605,15 +692,11 @@ $conn->close();
                   <?php endif; ?>
                 </div>
 
-                <form method="post" action="../checkout/cart.php">
-                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
-                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
-                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $final_price); ?>">
-
+                <div class="action-stack">
                   <div class="variant-grid">
                     <div class="field">
                       <label for="size_<?php echo (int) $product['id']; ?>">Size</label>
-                      <select id="size_<?php echo (int) $product['id']; ?>" name="size" <?php echo $has_variants ? '' : 'disabled'; ?>>
+                      <select id="size_<?php echo (int) $product['id']; ?>" name="size" form="<?php echo htmlspecialchars($cartFormId); ?>" <?php echo $has_variants ? '' : 'disabled'; ?>>
                         <?php if ($has_variants): ?>
                           <?php foreach ($sizes as $size_option): ?>
                             <option value="<?php echo htmlspecialchars($size_option); ?>"><?php echo htmlspecialchars($size_option); ?></option>
@@ -626,7 +709,7 @@ $conn->close();
 
                     <div class="field">
                       <label for="color_<?php echo (int) $product['id']; ?>">Color</label>
-                      <select id="color_<?php echo (int) $product['id']; ?>" name="color" <?php echo $has_variants ? '' : 'disabled'; ?>>
+                      <select id="color_<?php echo (int) $product['id']; ?>" name="color" form="<?php echo htmlspecialchars($cartFormId); ?>" <?php echo $has_variants ? '' : 'disabled'; ?>>
                         <?php if ($has_variants): ?>
                           <?php foreach ($colors as $color_option): ?>
                             <option value="<?php echo htmlspecialchars($color_option); ?>"><?php echo htmlspecialchars($color_option); ?></option>
@@ -638,19 +721,45 @@ $conn->close();
                     </div>
                   </div>
 
-                  <div class="tooltip-wrap">
-                    <?php if ($has_variants && $is_customer_logged_in): ?>
-                      <button type="submit" name="add_to_cart" class="btn" style="width: 100%;">Add to Cart</button>
-                    <?php elseif ($has_variants): ?>
-                      <a class="btn" style="width: 100%;" href="<?php echo htmlspecialchars($login_url); ?>">Login to Add to Cart</a>
-                    <?php else: ?>
-                      <button type="submit" name="add_to_cart" class="btn" style="width: 100%;" disabled title="No in-stock variants available.">Add to Cart</button>
-                    <?php endif; ?>
-                    <?php if (!$has_variants): ?>
-                      <span class="tooltip-text">No in-stock variants available.</span>
-                    <?php endif; ?>
+                  <div class="product-actions-row">
+                  <form method="post" action="../checkout/cart.php" id="<?php echo htmlspecialchars($cartFormId); ?>">
+                    <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                    <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                    <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $final_price); ?>">
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+
+                    <div class="tooltip-wrap">
+                      <?php if ($has_variants && $is_customer_logged_in): ?>
+                        <button type="submit" name="add_to_cart" class="btn" style="width: 100%;">Add to Cart</button>
+                      <?php elseif ($has_variants): ?>
+                        <a class="btn" style="width: 100%;" href="<?php echo htmlspecialchars($login_url); ?>">Login to Add to Cart</a>
+                      <?php else: ?>
+                        <button type="submit" name="add_to_cart" class="btn" style="width: 100%;" disabled title="No in-stock variants available.">Add to Cart</button>
+                      <?php endif; ?>
+                      <?php if (!$has_variants): ?>
+                        <span class="tooltip-text">No in-stock variants available.</span>
+                      <?php endif; ?>
+                    </div>
+                  </form>
+
+                  <?php if ($is_customer_logged_in): ?>
+                    <form method="post" action="../account/wishlist_action.php">
+                      <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                      <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
+                      <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+                      <button type="submit" class="wishlist-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                        <i class="fas fa-heart"></i>
+                        <?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?>
+                      </button>
+                    </form>
+                  <?php else: ?>
+                    <a href="<?php echo htmlspecialchars($login_url); ?>" class="wishlist-link">
+                      <i class="fas fa-heart"></i>
+                      Login for Wishlist
+                    </a>
+                  <?php endif; ?>
                   </div>
-                </form>
+                </div>
               </div>
             </article>
           <?php endforeach; ?>

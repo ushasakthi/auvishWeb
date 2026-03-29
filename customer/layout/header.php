@@ -196,7 +196,7 @@ if ($customer_full_name === '') {
       </button>
       <ul class="customer-menu-list" id="customerMenuList">
         <li><a href="<?php echo $customer_base; ?>/account/my_orders.php">My Orders</a></li>
-        <li>My Wishlists</li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_wishlist.php">My Wishlists</a></li>
         <li><a href="<?php echo $customer_base; ?>/account/my_requests.php">My Requests</a></li>
         <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Manage Profile</a></li>
         <li><a href="<?php echo $customer_base; ?>/auth/logout.php">Logout</a></li>

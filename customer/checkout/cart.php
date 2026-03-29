@@ -30,6 +30,39 @@ function setCartFlash(string $message, string $class): void
     $_SESSION['cart_flash_class'] = $class;
 }
 
+function getCartRedirectTarget(): string
+{
+    $fallback = 'cart.php';
+    $candidate = trim((string) ($_POST['redirect'] ?? $_SERVER['HTTP_REFERER'] ?? $fallback));
+
+    if ($candidate === '') {
+        return $fallback;
+    }
+
+    $parts = parse_url($candidate);
+    if ($parts === false) {
+        return $fallback;
+    }
+
+    if (!empty($parts['host'])) {
+        return $fallback;
+    }
+
+    $path = (string) ($parts['path'] ?? '');
+    $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+    $fragment = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+
+    if ($path === '') {
+        return $fallback;
+    }
+
+    if ($path[0] === '/') {
+        return $path . $query . $fragment;
+    }
+
+    return $path . $query . $fragment;
+}
+
 function calculateCartTotals(array $cart): array
 {
     $subtotal = 0.0;
@@ -138,8 +171,10 @@ if (isset($_GET['remove'])) {
 }
 
 if (isset($_POST['add_to_cart'])) {
+    $cart_redirect_target = getCartRedirectTarget();
+
     if (!$is_customer_logged_in) {
-        header("Location: ../auth/login.php?redirect=" . rawurlencode($login_redirect_target));
+        header("Location: ../auth/login.php?redirect=" . rawurlencode($cart_redirect_target !== '' ? $cart_redirect_target : $login_redirect_target));
         exit();
     }
 
@@ -192,7 +227,7 @@ if (isset($_POST['add_to_cart'])) {
 
     if ($availableStock !== null && ($reservedQuantity + $requestedQuantity) > $availableStock) {
         setCartFlash("Requested quantity exceeds available stock for this item.", "cart-error");
-        header("Location: cart.php");
+        header("Location: " . $cart_redirect_target);
         exit();
     }
 
@@ -236,7 +271,7 @@ if (isset($_POST['add_to_cart'])) {
 
     setCartFlash("Item added to cart.", "cart-success");
 
-    header("Location: cart.php");
+    header("Location: " . $cart_redirect_target);
     exit();
 }
 

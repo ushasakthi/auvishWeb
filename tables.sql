@@ -199,3 +199,19 @@ CREATE TABLE support_inquiry (
     FOREIGN KEY (customer_id) REFERENCES customer(id),
     FOREIGN KEY (assigned_to_user_id) REFERENCES system_users(id)
 );
+
+CREATE TABLE wishlist (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    product_id INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_wishlist_customer
+        FOREIGN KEY (customer_id) REFERENCES customer(id),
+
+    CONSTRAINT fk_wishlist_product
+        FOREIGN KEY (product_id) REFERENCES products(id),
+
+    CONSTRAINT uk_wishlist_customer_product
+        UNIQUE (customer_id, product_id)
+);
