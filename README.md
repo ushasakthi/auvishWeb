@@ -1,32 +1,115 @@
-Open XAMPP Control Panel and start:
+# Auvish Web
 
-Apache
-MySQL
+`auvishWeb` is a PHP + MySQL web application with two main areas:
 
-Create database:
+- Customer-facing pages under `customer/`
+- Admin panel under `admin/`
 
-Go to http://localhost/phpmyadmin
-Create DB named exactly: auvishWeb
-In phpMyAdmin, open auvishWeb -> SQL tab -> run tables.sql in schema:
+The project is intended to run locally with XAMPP.
 
-Run project:
-Home page:
-Admin login: http://localhost/auvishWeb/admin/auth/adminlogin.php
-If localhost doesn’t open, use Apache port URL like http://localhost/auvishWeb/customer/home-page/Home.php.
+## Project Structure
 
-Run MailHog
-Go to:
-https://github.com/mailhog/MailHog/releases
+Key folders:
 
-Download the Windows MailHog.exe file.
+- `admin/` - admin authentication, dashboard, products, orders, returns, inquiries, users, and roles
+- `customer/` - customer home page, auth, account, products, and checkout
+- `Image/` - static image assets
+- `tables.sql` - database schema
+- `permission.sql` - permission seed data
 
-Open Command Prompt and run:
+## Requirements
+
+Before running the project, make sure you have:
+
+- XAMPP
+- Apache
+- MySQL
+- phpMyAdmin
+- MailHog (optional, for local email testing)
+
+## Local Setup
+
+1. Open XAMPP Control Panel.
+2. Start `Apache` and `MySQL`.
+3. Open phpMyAdmin at `http://localhost/phpmyadmin`.
+4. Create a database named `auvishWeb`.
+5. Select the `auvishWeb` database.
+6. Open the `SQL` tab and run the contents of `tables.sql`.
+7. Run the contents of `permission.sql`.
+
+## Seed Records
+
+After creating the tables, run these records if you want a basic admin role and login:
+
+```sql
+INSERT INTO user_roles (id, role_name)
+VALUES (1, 'New');
+
+INSERT INTO system_users (
+    id,
+    role_id,
+    email,
+    password,
+    first_name,
+    last_name,
+    phone,
+    is_active,
+    created_at,
+    reset_token_hash,
+    reset_token_expires_at
+) VALUES (
+    3,
+    1,
+    'admin@gmail.com',
+    '$2y$10$JLmnrz5.jBkRWGNcUl7wMOkmtH0fiY8QG9CLH5AApDM9JsuOKCaJG',
+    'Demo',
+    'Admin',
+    NULL,
+    1,
+    CURRENT_TIMESTAMP(),
+    NULL,
+    NULL
+);
+```
+
+## Run the Project
+
+Use these local URLs:
+
+- Customer home page: `http://localhost/auvishWeb/customer/home-page/Home.php`
+- Admin login: `http://localhost/auvishWeb/admin/auth/adminlogin.php`
+
+If `localhost` does not open normally, use the Apache port configured in XAMPP.
+
+Example:
+
+- `http://localhost:8080/auvishWeb/customer/home-page/Home.php`
+
+## MailHog Setup
+
+MailHog is useful for testing password resets or other outgoing emails locally.
+
+1. Download MailHog for Windows from `https://github.com/mailhog/MailHog/releases`.
+2. Run:
+
+```bash
 MailHog.exe
+```
 
-Open your browser:
-http://localhost:8025
+3. Open the MailHog inbox at `http://localhost:8025`.
 
-SMTP Host: localhost
-SMTP Port: 1025
-Username: (leave empty)
-Password: (leave empty)
+Use the following mail settings in local development:
+
+- SMTP Host: `localhost`
+- SMTP Port: `1025`
+- Username: leave empty
+- Password: leave empty
+
+## Notes
+
+- The database name must be exactly `auvishWeb`.
+- Make sure this project folder is inside your XAMPP `htdocs` directory.
+- Run the SQL files in this order:
+  1. `tables.sql`
+  2. seed records above
+  3. `permission.sql`
