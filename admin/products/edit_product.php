@@ -9,6 +9,7 @@ function admin_product_gender_options_edit()
         "MEN" => "Men",
         "WOMEN" => "Women",
         "UNISEX" => "Unisex",
+        "KIDS" => "Kids",
     );
 }
 
@@ -82,7 +83,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $gender = trim((string)($_POST["gender"] ?? "UNISEX"));
     $description = trim($_POST["description"] ?? "");
     $base_price = trim($_POST["base_price"] ?? "");
-    $discount = trim($_POST["discount"] ?? "0");
     $current_image = trim($_POST["current_image"] ?? "");
     list($variants_ok, $variants_result) = admin_collect_product_variants_from_post_edit();
     if ($variants_ok) {
@@ -97,13 +97,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error_message = "Brand, category, product name, gender and base price are required.";
     } elseif ($error_message === "" && (!is_numeric($base_price) || (float)$base_price < 0)) {
         $error_message = "Base price must be a valid non-negative number.";
-    } elseif ($error_message === "" && $discount !== "" && (!is_numeric($discount) || (float)$discount < 0)) {
-        $error_message = "Discount must be a valid non-negative number.";
-    } elseif ($error_message === "" && (float)$discount > (float)$base_price) {
-        $error_message = "Discount cannot be greater than the base price.";
     } else {
         $before_stmt = $conn->prepare(
-            "SELECT product_code, product_name, gender, base_price, discount
+            "SELECT product_code, product_name, gender, base_price
              FROM products
              WHERE id = ?"
         );
@@ -143,22 +139,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $conn->begin_transaction();
             $update_stmt = $conn->prepare(
                 "UPDATE products
-                 SET category_id = ?, brand_id = ?, product_name = ?, gender = ?, description = ?, base_price = ?, discount = ?, image_url = ?
+                 SET category_id = ?, brand_id = ?, product_name = ?, gender = ?, description = ?, base_price = ?, image_url = ?
                  WHERE id = ?"
             );
 
             if ($update_stmt) {
                 $base_price_value = (float)$base_price;
-                $discount_value = (float)$discount;
                 $update_stmt->bind_param(
-                    "iisssddsi",
+                    "iisssdsi",
                     $category_id,
                     $brand_id,
                     $product_name,
                     $gender,
                     $description,
                     $base_price_value,
-                    $discount_value,
                     $image_name,
                     $id
                 );
@@ -221,8 +215,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         . ", code: " . trim($before_product["product_code"] ?? "-")
                         . ", name: " . trim($before_product["product_name"] ?? "-") . " -> {$product_name}"
                         . ", gender: " . trim($before_product["gender"] ?? "-") . " -> {$gender}"
-                        . ", price: " . (float)($before_product["base_price"] ?? 0) . " -> {$base_price_value}"
-                        . ", discount: " . (float)($before_product["discount"] ?? 0) . " -> {$discount_value}";
+                        . ", price: " . (float)($before_product["base_price"] ?? 0) . " -> {$base_price_value}";
                     admin_log_activity($conn, "UPDATE", $description_log);
                     header("Location: products.php?success=updated");
                     exit;
@@ -239,7 +232,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
 $stmt = $conn->prepare(
-    "SELECT id, category_id, brand_id, product_code, product_name, gender, description, base_price, discount, is_active, image_url
+    "SELECT id, category_id, brand_id, product_code, product_name, gender, description, base_price, is_active, image_url
      FROM products
      WHERE id = ?"
 );
@@ -261,7 +254,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $product["gender"] = $gender;
     $product["description"] = $description;
     $product["base_price"] = $base_price;
-    $product["discount"] = $discount;
     $product["image_url"] = $current_image;
 }
 
@@ -575,11 +567,6 @@ include("../layout/header.php");
     <div class="form-group">
       <label for="base_price">Base Price</label>
       <input type="number" id="base_price" name="base_price" step="0.01" min="0" value="<?php echo htmlspecialchars($product["base_price"]); ?>" required>
-    </div>
-
-    <div class="form-group">
-      <label for="discount">Discount</label>
-      <input type="number" id="discount" name="discount" step="0.01" min="0" value="<?php echo htmlspecialchars($product["discount"]); ?>">
     </div>
 
     <div class="form-group">

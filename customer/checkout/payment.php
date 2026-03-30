@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../auth/mailhog_mailer.php';
 require_once __DIR__ . '/order_notifications.php';
+require_once __DIR__ . '/../products/promotion_pricing.php';
 
 if (empty($_SESSION['logged_in']) || empty($_SESSION['customer_id'])) {
     header('Location: ../auth/login.php?redirect=' . rawurlencode($_SERVER['REQUEST_URI'] ?? '/customer/checkout/payment.php'));
@@ -393,6 +394,8 @@ $flow = $_GET['payhere'] ?? '';
 $customerId = (int) $_SESSION['customer_id'];
 $customer = fetchCustomer($conn, $customerId);
 $cart = $_SESSION['cart'] ?? [];
+$cart = customer_refresh_cart_pricing($conn, is_array($cart) ? $cart : []);
+$_SESSION['cart'] = $cart;
 $totals = calculateCartTotals($cart);
 $message = '';
 $messageClass = '';
@@ -520,6 +523,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                 'line_total' => $lineTotal,
                 'size' => trim((string) ($item['size'] ?? '')),
                 'color' => trim((string) ($item['color'] ?? '')),
+                'promotion_id' => isset($item['promotion_id']) && (int) $item['promotion_id'] > 0 ? (int) $item['promotion_id'] : null,
+                'promotion_title' => trim((string) ($item['promotion_title'] ?? '')),
+                'promotion_code' => trim((string) ($item['promotion_code'] ?? '')),
             ];
         }
 
@@ -579,8 +585,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                 $notifyUrl = $callbackUrl . '?payhere=notify';
 
                 $itemStmt = $conn->prepare(
-                    'INSERT INTO order_item (order_id, product_id, quantity, unit_price, discount, line_total, size, color)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO order_item (
+                        order_id,
+                        product_id,
+                        quantity,
+                        unit_price,
+                        discount,
+                        line_total,
+                        size,
+                        color,
+                        promotion_id,
+                        promotion_title,
+                        promotion_code
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
 
                 foreach ($resolvedItems as $resolvedItem) {
@@ -588,6 +605,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                     $unitPrice = (float) $resolvedItem['unit_price'];
                     $discount = (float) $resolvedItem['discount'];
                     $lineTotal = (float) $resolvedItem['line_total'];
+                    $promotionId = isset($resolvedItem['promotion_id']) ? (int) $resolvedItem['promotion_id'] : null;
+                    $promotionTitle = $resolvedItem['promotion_title'] !== '' ? (string) $resolvedItem['promotion_title'] : null;
+                    $promotionCode = $resolvedItem['promotion_code'] !== '' ? (string) $resolvedItem['promotion_code'] : null;
 
                     reserveVariantStock(
                         $conn,
@@ -598,7 +618,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                     );
 
                     $itemStmt->bind_param(
-                        'iiidddss',
+                        'iiidddssiss',
                         $orderId,
                         $resolvedItem['product_id'],
                         $quantity,
@@ -606,7 +626,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_address'])) {
                         $discount,
                         $lineTotal,
                         $resolvedItem['size'],
-                        $resolvedItem['color']
+                        $resolvedItem['color'],
+                        $promotionId,
+                        $promotionTitle,
+                        $promotionCode
                     );
                     $itemStmt->execute();
                 }

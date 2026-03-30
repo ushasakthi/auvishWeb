@@ -108,6 +108,14 @@ function admin_has_any_permission_in_category($category)
             "Disable Product",
             "Active Product",
         ),
+        "Promotions" => array(
+            "View Promotion Summary",
+            "Add Promotion",
+            "View Promotion",
+            "Edit Promotion",
+            "Disable Promotion",
+            "Active Promotion",
+        ),
         "Orders" => array(
             "View Order Summary",
             "View Order",

@@ -241,12 +241,8 @@ include("../layout/header.php");
           <?php echo number_format((float)$product["base_price"], 2); ?>
         </div>
         <div class="detail-item">
-          <strong>Discount</strong>
-          <?php echo number_format((float)$product["discount"], 2); ?>
-        </div>
-        <div class="detail-item">
-          <strong>Final Price</strong>
-          <?php echo number_format((float)$product["base_price"] - (float)$product["discount"], 2); ?>
+          <strong>Selling Price</strong>
+          <?php echo number_format((float)$product["base_price"], 2); ?>
         </div>
         <div class="detail-item">
           <strong>Status</strong>

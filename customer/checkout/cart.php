@@ -10,6 +10,9 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
+require_once __DIR__ . '/../products/promotion_pricing.php';
+
+
 $cart_message = "";
 $cart_message_class = "";
 
@@ -157,6 +160,10 @@ function getMatchingCartQuantity(array $cart, ?int $productId, string $size, str
     return $total;
 }
 
+if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
+    $_SESSION['cart'] = customer_refresh_cart_pricing($conn, $_SESSION['cart']);
+}
+
 if (isset($_GET['remove'])) {
     $product_id = $_GET['remove'];
     foreach (($_SESSION['cart'] ?? []) as $key => $item) {
@@ -189,7 +196,7 @@ if (isset($_POST['add_to_cart'])) {
     $discount = 0.0;
 
     if ($posted_product_id !== '' && ctype_digit($posted_product_id)) {
-        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price, discount FROM products WHERE id = ? LIMIT 1");
+        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price FROM products WHERE id = ? LIMIT 1");
         $productId = (int) $posted_product_id;
         $stmt->bind_param("i", $productId);
         $stmt->execute();
@@ -201,10 +208,9 @@ if (isset($_POST['add_to_cart'])) {
             $product_name = (string) $productRow['product_name'];
             $productGender = (string) ($productRow['gender'] ?? 'UNISEX');
             $basePrice = (float) $productRow['base_price'];
-            $discount = (float) $productRow['discount'];
         }
     } elseif ($product_name !== '') {
-        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price, discount FROM products WHERE product_name = ? LIMIT 1");
+        $stmt = $conn->prepare("SELECT id, product_name, gender, base_price FROM products WHERE product_name = ? LIMIT 1");
         $stmt->bind_param("s", $product_name);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -216,7 +222,6 @@ if (isset($_POST['add_to_cart'])) {
             $product_name = (string) $productRow['product_name'];
             $productGender = (string) ($productRow['gender'] ?? 'UNISEX');
             $basePrice = (float) $productRow['base_price'];
-            $discount = (float) $productRow['discount'];
         }
     }
 
@@ -269,6 +274,8 @@ if (isset($_POST['add_to_cart'])) {
         ];
     }
 
+    $_SESSION['cart'] = customer_refresh_cart_pricing($conn, $_SESSION['cart']);
+
     setCartFlash("Item added to cart.", "cart-success");
 
     header("Location: " . $cart_redirect_target);
@@ -313,6 +320,7 @@ if (isset($_POST['update_quantity'])) {
         }
 
         $_SESSION['cart'][$key]['quantity'] = $new_quantity;
+        $_SESSION['cart'] = customer_refresh_cart_pricing($conn, $_SESSION['cart']);
         setCartFlash("Quantity updated.", "cart-success");
 
         break;

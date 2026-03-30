@@ -23,6 +23,7 @@ if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }
 
+
 $wishlistItems = array();
 $stmt = $conn->prepare(
     "SELECT
@@ -31,7 +32,6 @@ $stmt = $conn->prepare(
         p.gender,
         p.description,
         p.base_price,
-        p.discount,
         p.image_url,
         w.created_at,
         COUNT(DISTINCT CASE
@@ -43,7 +43,7 @@ $stmt = $conn->prepare(
      LEFT JOIN product_variant pv ON pv.product_id = p.id
      WHERE w.customer_id = ?
        AND p.is_active = 1
-     GROUP BY p.id, p.product_name, p.gender, p.description, p.base_price, p.discount, p.image_url, w.created_at
+     GROUP BY p.id, p.product_name, p.gender, p.description, p.base_price, p.image_url, w.created_at
      ORDER BY w.created_at DESC"
 );
 
@@ -430,8 +430,7 @@ function wishlist_image_path(?string $imageUrl): string
         <?php foreach ($wishlistItems as $item): ?>
           <?php
             $basePrice = (float) $item['base_price'];
-            $discount = (float) $item['discount'];
-            $finalPrice = max(0, $basePrice - $discount);
+            $finalPrice = $basePrice;
             $hasStock = (int) $item['in_stock_variants'] > 0;
             $sizes = is_array($item['sizes'] ?? null) ? $item['sizes'] : array();
             $colors = is_array($item['colors'] ?? null) ? $item['colors'] : array();
@@ -448,9 +447,6 @@ function wishlist_image_path(?string $imageUrl): string
 
               <div class="price-row">
                 <span class="final-price">LKR <?php echo number_format($finalPrice, 2); ?></span>
-                <?php if ($discount > 0): ?>
-                  <span class="base-price">LKR <?php echo number_format($basePrice, 2); ?></span>
-                <?php endif; ?>
               </div>
 
               <p class="wishlist-meta"><?php echo htmlspecialchars((string) ($item['description'] ?? 'A hand-picked favorite from your wishlist.')); ?></p>

@@ -24,6 +24,7 @@ if ($conn->connect_error) {
 }
 
 require_once __DIR__ . '/../account/wishlist_helpers.php';
+require_once __DIR__ . '/promotion_pricing.php';
 
 $customer_id = (int) ($_SESSION['customer_id'] ?? 0);
 $wishlist_flash = consume_wishlist_flash();
@@ -54,6 +55,7 @@ if ($category) {
         'MEN' => 'Men',
         'WOMEN' => 'Women',
         'UNISEX' => 'Unisex',
+        'KIDS' => 'Kids',
     );
 
     $filter_sql = '';
@@ -93,13 +95,13 @@ if ($category) {
     }
 
     if ($min_price !== null) {
-        $filter_sql .= " AND (p.base_price - p.discount) >= ?";
+        $filter_sql .= " AND p.base_price >= ?";
         $filter_types .= 'd';
         $filter_values[] = $min_price;
     }
 
     if ($max_price !== null) {
-        $filter_sql .= " AND (p.base_price - p.discount) <= ?";
+        $filter_sql .= " AND p.base_price <= ?";
         $filter_types .= 'd';
         $filter_values[] = $max_price;
     }
@@ -139,7 +141,6 @@ if ($category) {
             p.gender,
             p.description,
             p.base_price,
-            p.discount,
             p.image_url,
             GROUP_CONCAT(DISTINCT CASE
                 WHEN pv.quantity > 0 AND pv.availability = 'IN_STOCK' THEN pv.size
@@ -154,7 +155,7 @@ if ($category) {
          WHERE p.category_id = ?
            AND p.is_active = 1" .
         $filter_sql .
-        " GROUP BY p.id, p.product_name, p.gender, p.description, p.base_price, p.discount, p.image_url
+        " GROUP BY p.id, p.product_name, p.gender, p.description, p.base_price, p.image_url
           ORDER BY p.id DESC";
 
     $products_stmt = $conn->prepare($products_sql);
@@ -172,6 +173,8 @@ if ($category) {
         $products_stmt->close();
     }
 }
+
+$products = customer_attach_best_promotions($conn, $products);
 
 $conn->close();
 ?>
@@ -510,11 +513,23 @@ $conn->close();
     .product-body h3 {
       font-family: "Prata", serif;
       font-size: 1.05rem;
+      min-height: 2.9rem;
     }
 
     .product-body p {
       color: var(--muted);
       font-size: 0.92rem;
+    }
+
+    .product-summary {
+      display: grid;
+      gap: 0.6rem;
+      align-content: start;
+      min-height: 14rem;
+    }
+
+    .product-description {
+      min-height: 4.2rem;
     }
 
     .price-line {
@@ -534,6 +549,24 @@ $conn->close();
       color: #8b7c72;
       text-decoration: line-through;
       font-size: 0.88rem;
+    }
+
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      width: fit-content;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-radius: 999px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      min-height: 2rem;
+    }
+
+    .discount-placeholder {
+      min-height: 2rem;
     }
 
     .variant-grid {
@@ -612,7 +645,7 @@ $conn->close();
             <label for="gender">Gender</label>
             <select id="gender" name="gender">
               <option value="">All Genders</option>
-              <?php foreach (array('MEN' => 'Men', 'WOMEN' => 'Women', 'UNISEX' => 'Unisex') as $gender_value => $gender_label): ?>
+              <?php foreach (array('MEN' => 'Men', 'WOMEN' => 'Women', 'UNISEX' => 'Unisex', 'KIDS' => 'Kids') as $gender_value => $gender_label): ?>
                 <option value="<?php echo htmlspecialchars($gender_value); ?>" <?php echo $selected_gender === $gender_value ? 'selected' : ''; ?>>
                   <?php echo htmlspecialchars($gender_label); ?>
                 </option>
@@ -665,13 +698,21 @@ $conn->close();
         <section class="product-grid">
           <?php foreach ($products as $product): ?>
             <?php
-              $final_price = max(0, (float) $product['base_price'] - (float) $product['discount']);
+              $final_price = (float) ($product['final_price'] ?? $product['base_price']);
+              $promotion_discount = (float) ($product['promotion_discount'] ?? 0);
               $image_path = !empty($product['image_url']) ? '../../admin/uploads/' . $product['image_url'] : '';
               $sizes = count($product['sizes']) > 0 ? $product['sizes'] : array();
               $colors = count($product['colors']) > 0 ? $product['colors'] : array();
               $has_variants = count($sizes) > 0 && count($colors) > 0;
               $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
               $cartFormId = 'cart_form_' . (int) $product['id'];
+              $product_promotion = $product['promotion'] ?? null;
+              $product_promotion_label = '';
+              if ($product_promotion) {
+                  $product_promotion_label = $product_promotion['promotion_type'] === 'PERCENTAGE'
+                    ? rtrim(rtrim(number_format((float) $product_promotion['discount_value'], 2, '.', ''), '0'), '.') . '% OFF'
+                    : 'LKR ' . number_format((float) $product_promotion['discount_value'], 2) . ' OFF';
+              }
             ?>
             <article class="product-card">
               <?php if ($image_path !== ''): ?>
@@ -681,15 +722,28 @@ $conn->close();
               <?php endif; ?>
 
               <div class="product-body">
-                <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
-                <p><strong>Gender:</strong> <?php echo htmlspecialchars(ucfirst(strtolower((string)($product['gender'] ?? 'UNISEX')))); ?></p>
-                <p><?php echo htmlspecialchars($product['description'] ?? ''); ?></p>
+                <div class="product-summary">
+                  <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+                  <p><strong>Gender:</strong> <?php echo htmlspecialchars(ucfirst(strtolower((string)($product['gender'] ?? 'UNISEX')))); ?></p>
+                  <p class="product-description"><?php echo htmlspecialchars($product['description'] ?? ''); ?></p>
 
-                <div class="price-line">
-                  <span class="final-price">LKR <?php echo number_format($final_price, 2); ?></span>
-                  <?php if ((float) $product['discount'] > 0): ?>
-                    <span class="base-price">LKR <?php echo number_format((float) $product['base_price'], 2); ?></span>
+                  <?php if ($product_promotion_label !== ''): ?>
+                    <div class="discount-badge">
+                      <i class="fas fa-tag"></i>
+                      <?php echo htmlspecialchars($product_promotion_label); ?>
+                      <?php if (!empty($product_promotion['promo_code'])): ?>
+                        (<?php echo htmlspecialchars((string) $product_promotion['promo_code']); ?>)
+                      <?php endif; ?>
+                    </div>
+                  <?php else: ?>
+                    <div class="discount-placeholder"></div>
                   <?php endif; ?>
+                  <div class="price-line">
+                    <span class="final-price">LKR <?php echo number_format($final_price, 2); ?></span>
+                    <?php if ($promotion_discount > 0): ?>
+                      <span class="base-price">LKR <?php echo number_format((float) $product['base_price'], 2); ?></span>
+                    <?php endif; ?>
+                  </div>
                 </div>
 
                 <div class="action-stack">

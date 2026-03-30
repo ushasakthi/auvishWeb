@@ -14,6 +14,7 @@ $can_system_users_menu = admin_has_any_permission_in_category("System Users");
 $can_brand_menu = admin_has_any_permission_in_category("Brand");
 $can_category_menu = admin_has_any_permission_in_category("Category");
 $can_product_menu = admin_has_any_permission_in_category("Products");
+$can_promotion_menu = admin_has_any_permission_in_category("Promotions");
 $can_order_menu = admin_has_any_permission_in_category("Orders");
 $can_return_menu = admin_has_any_permission_in_category("Returns");
 $can_inquiry_menu = admin_has_any_permission_in_category("Inquiry");
@@ -27,6 +28,7 @@ $is_system_users_menu = strpos($current_path, "/admin/system-users/") !== false;
 $is_brand_menu = strpos($current_path, "/admin/brand/") !== false;
 $is_category_menu = strpos($current_path, "/admin/category/") !== false;
 $is_product_menu = strpos($current_path, "/admin/products/") !== false;
+$is_promotion_menu = strpos($current_path, "/admin/promotions/") !== false;
 $is_order_menu = strpos($current_path, "/admin/orders/") !== false;
 $is_return_menu = strpos($current_path, "/admin/returns/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
@@ -340,6 +342,13 @@ if ($admin_full_name === "") {
                     <a class="nav-link <?php echo $is_product_menu ? "active" : ""; ?>" href="../products/products.php"><i class="fas fa-box-open"></i>Products</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-box-open"></i>Products</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item">
+                <?php if ($can_promotion_menu): ?>
+                    <a class="nav-link <?php echo $is_promotion_menu ? "active" : ""; ?>" href="../promotions/promotions.php"><i class="fas fa-bullhorn"></i>Promotions</a>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-bullhorn"></i>Promotions</span>
                 <?php endif; ?>
             </li>
             <li class="nav-item">

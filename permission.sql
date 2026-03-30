@@ -88,6 +88,17 @@ ON DUPLICATE KEY UPDATE
 perm_name = VALUES(perm_name),
 perm_category = VALUES(perm_category);
 
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(46,'View Promotion Summary','Promotions'),
+(47,'Add Promotion','Promotions'),
+(48,'View Promotion','Promotions'),
+(49,'Edit Promotion','Promotions'),
+(50,'Disable Promotion','Promotions'),
+(51,'Active Promotion','Promotions')
+ON DUPLICATE KEY UPDATE
+perm_name = VALUES(perm_name),
+perm_category = VALUES(perm_category);
+
 
 
 -- Assign ALL permissions to the role currently used by system user 1
@@ -127,7 +138,9 @@ WHERE p.perm_name IN (
   'Update Support Inquiry',
   'View Customer Summary',
   'View Customer',
-  'View Customer Report'
+  'View Customer Report',
+  'View Promotion Summary',
+  'View Promotion'
 )
 AND NOT EXISTS (
   SELECT 1

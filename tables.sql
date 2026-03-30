@@ -85,7 +85,6 @@ CREATE TABLE products (
     gender ENUM('MEN','WOMEN','UNISEX', 'KIDS') NOT NULL DEFAULT 'UNISEX',
     description TEXT,
     base_price DECIMAL(10,2) NOT NULL,
-    discount DECIMAL(10,2) DEFAULT 0,
     is_new BOOLEAN DEFAULT FALSE,
     is_popular BOOLEAN DEFAULT FALSE,
     is_active BOOLEAN DEFAULT TRUE,
@@ -106,6 +105,36 @@ CREATE TABLE product_variant (
     availability ENUM('IN_STOCK','OUT_OF_STOCK','PREORDER'),
 
     FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+
+CREATE TABLE promotion (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    promo_code VARCHAR(50) UNIQUE,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    promotion_type ENUM('PERCENTAGE','FIXED_AMOUNT') NOT NULL,
+    discount_value DECIMAL(10,2) NOT NULL,
+    min_order_amount DECIMAL(10,2) DEFAULT 0.00,
+    start_at DATETIME NOT NULL,
+    end_at DATETIME NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE promotion_product (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    promotion_id INT NOT NULL,
+    product_id INT NOT NULL,
+
+    CONSTRAINT fk_promotion_product_promotion
+        FOREIGN KEY (promotion_id) REFERENCES promotion(id),
+
+    CONSTRAINT fk_promotion_product_product
+        FOREIGN KEY (product_id) REFERENCES products(id),
+
+    CONSTRAINT uk_promotion_product
+        UNIQUE (promotion_id, product_id)
 );
 
 CREATE TABLE orders (
@@ -136,9 +165,13 @@ CREATE TABLE order_item (
     line_total DECIMAL(10,2) NOT NULL,
     size VARCHAR(20),
     color VARCHAR(50),
+    promotion_id INT DEFAULT NULL,
+    promotion_title VARCHAR(150) DEFAULT NULL,
+    promotion_code VARCHAR(50) DEFAULT NULL,
 
     FOREIGN KEY (order_id) REFERENCES orders(order_id),
-    FOREIGN KEY (product_id) REFERENCES products(id)
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (promotion_id) REFERENCES promotion(id)
 );
 
 CREATE TABLE return_request (    
@@ -217,3 +250,4 @@ CREATE TABLE wishlist (
     CONSTRAINT uk_wishlist_customer_product
         UNIQUE (customer_id, product_id)
 );
+

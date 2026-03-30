@@ -207,6 +207,9 @@ $item_stmt = $conn->prepare(
         oi.line_total,
         oi.size,
         oi.color,
+        oi.promotion_id,
+        oi.promotion_title,
+        oi.promotion_code,
         p.product_code,
         p.product_name,
         rr.id AS return_request_id,
@@ -804,10 +807,23 @@ include("../layout/header.php");
         <?php if (count($items) > 0): ?>
           <?php foreach ($items as $item): ?>
             <tr>
-              <td><?php echo h($item["product_name"]); ?></td>
+              <td>
+                <?php echo h($item["product_name"]); ?>
+                <?php if ((int)($item["promotion_id"] ?? 0) > 0 || trim((string)($item["promotion_title"] ?? "")) !== ""): ?>
+                  <div style="margin-top:0.35rem;font-size:0.86rem;color:var(--muted);">
+                    Promotion:
+                    <?php echo h(trim((string)($item["promotion_title"] ?? "")) !== "" ? $item["promotion_title"] : "Applied Promotion"); ?>
+                    <?php if (!empty($item["promotion_code"])): ?>(<?php echo h($item["promotion_code"]); ?>)<?php endif; ?>
+                  </div>
+                <?php endif; ?>
+              </td>
               <td><?php echo h($item["product_code"]); ?></td>
               <td>
-                <?php if (!empty($item["return_request_id"])): ?>
+                <?php if ((int)($item["promotion_id"] ?? 0) > 0 || trim((string)($item["promotion_title"] ?? "")) !== ""): ?>
+                  Promotion item
+                  <br>
+                  <span class="status-pill status-cancelled">Not eligible</span>
+                <?php elseif (!empty($item["return_request_id"])): ?>
                   <?php if (admin_has_permission("View Return Request")): ?>
                     <a class="action-link" href="../returns/view_return_request.php?id=<?php echo (int)$item["return_request_id"]; ?>">
                       <?php echo h(admin_return_request_code((int)$item["return_request_id"])); ?>

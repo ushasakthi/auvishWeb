@@ -9,6 +9,7 @@ function admin_product_gender_options()
         "MEN" => "Men",
         "WOMEN" => "Women",
         "UNISEX" => "Unisex",
+        "KIDS" => "Kids",
     );
 }
 
@@ -73,7 +74,6 @@ $product_name = "";
 $gender = "UNISEX";
 $description = "";
 $base_price = "";
-$discount = "0.00";
 $variants = array(
     array("size" => "M", "color" => "", "quantity" => 0, "availability" => "IN_STOCK"),
 );
@@ -85,7 +85,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $gender = trim((string)($_POST["gender"] ?? "UNISEX"));
     $description = trim($_POST["description"] ?? "");
     $base_price = trim($_POST["base_price"] ?? "");
-    $discount = trim($_POST["discount"] ?? "0");
     list($variants_ok, $variants_result) = admin_collect_product_variants_from_post();
     if ($variants_ok) {
         $variants = $variants_result;
@@ -104,10 +103,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error_message = "Brand, category, product name, gender and base price are required.";
     } elseif ($error_message === "" && (!is_numeric($base_price) || (float)$base_price < 0)) {
         $error_message = "Base price must be a valid non-negative number.";
-    } elseif ($error_message === "" && $discount !== "" && (!is_numeric($discount) || (float)$discount < 0)) {
-        $error_message = "Discount must be a valid non-negative number.";
-    } elseif ($error_message === "" && (float)$discount > (float)$base_price) {
-        $error_message = "Discount cannot be greater than the base price.";
     } else {
         $image_name = "";
 
@@ -137,15 +132,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $temporary_product_code = "TMP_" . bin2hex(random_bytes(6));
             $conn->begin_transaction();
             $stmt = $conn->prepare(
-                "INSERT INTO products (category_id, brand_id, product_code, product_name, gender, description, base_price, discount, is_active, image_url)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)"
+                "INSERT INTO products (category_id, brand_id, product_code, product_name, gender, description, base_price, is_active, image_url)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)"
             );
 
             if ($stmt) {
                 $base_price_value = (float)$base_price;
-                $discount_value = (float)$discount;
                 $stmt->bind_param(
-                    "iissssdds",
+                    "iissssds",
                     $category_id,
                     $brand_id,
                     $temporary_product_code,
@@ -153,7 +147,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $gender,
                     $description,
                     $base_price_value,
-                    $discount_value,
                     $image_name
                 );
 
@@ -213,7 +206,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         admin_log_activity(
                             $conn,
                             "CREATE",
-                            "Created product #{$new_product_id} (code: {$generated_product_code}, name: {$product_name}, gender: {$gender}, price: {$base_price_value}, discount: {$discount_value}, status: Enabled)"
+                            "Created product #{$new_product_id} (code: {$generated_product_code}, name: {$product_name}, gender: {$gender}, price: {$base_price_value}, status: Enabled)"
                         );
                         header("Location: products.php?success=added");
                         exit;
@@ -511,11 +504,6 @@ include("../layout/header.php");
     <div class="form-group">
       <label for="base_price">Base Price</label>
       <input type="number" id="base_price" name="base_price" step="0.01" min="0" value="<?php echo htmlspecialchars($base_price); ?>" required>
-    </div>
-
-    <div class="form-group">
-      <label for="discount">Discount</label>
-      <input type="number" id="discount" name="discount" step="0.01" min="0" value="<?php echo htmlspecialchars($discount); ?>">
     </div>
 
     <div class="form-group form-group-full">

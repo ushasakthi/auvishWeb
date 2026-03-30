@@ -105,6 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_return_request
     } else {
         $stmt = $conn->prepare(
             'SELECT oi.order_item_id
+                    , oi.promotion_id
+                    , oi.promotion_title
              FROM order_item oi
              INNER JOIN orders o ON o.order_id = oi.order_id
              WHERE oi.order_item_id = ? AND o.order_id = ? AND o.customer_id = ?
@@ -118,6 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_return_request
 
         if (!$validItem) {
             $message = 'Invalid order item selected for return request.';
+            $messageClass = 'message-error';
+        } elseif ((int) ($validItem['promotion_id'] ?? 0) > 0 || trim((string) ($validItem['promotion_title'] ?? '')) !== '') {
+            $message = 'Items purchased under a promotion are not eligible for return.';
             $messageClass = 'message-error';
         } else {
             $stmt = $conn->prepare(
@@ -259,6 +264,9 @@ if ($order) {
             oi.line_total,
             oi.size,
             oi.color,
+            oi.promotion_id,
+            oi.promotion_title,
+            oi.promotion_code,
             p.product_name,
             r.id AS review_id,
             r.rating AS review_rating,
@@ -937,6 +945,7 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
           <div class="item-list">
             <?php foreach ($orderItems as $item): ?>
               <?php $returnRequest = $returnRequestsByItem[(int) ($item['order_item_id'] ?? 0)] ?? null; ?>
+              <?php $hasPromotion = (int) ($item['promotion_id'] ?? 0) > 0 || trim((string) ($item['promotion_title'] ?? '')) !== ''; ?>
               <div class="item-row">
                 <div>
                   <strong><?php echo h($item['product_name']); ?></strong>
@@ -945,6 +954,14 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
                     <?php if (!empty($item['size'])): ?> | Size: <?php echo h($item['size']); ?><?php endif; ?>
                     <?php if (!empty($item['color'])): ?> | Color: <?php echo h($item['color']); ?><?php endif; ?>
                   </div>
+                  <?php if ($hasPromotion): ?>
+                    <div class="item-meta" style="margin-top:0.45rem;">
+                      Promotion:
+                      <?php echo h($item['promotion_title'] !== '' ? $item['promotion_title'] : 'Applied Promotion'); ?>
+                      <?php if (!empty($item['promotion_code'])): ?>(<?php echo h($item['promotion_code']); ?>)<?php endif; ?>
+                      | Return: Not allowed
+                    </div>
+                  <?php endif; ?>
                   <?php if (strtoupper((string) ($order['order_status'] ?? '')) === 'DELIVERED'): ?>
                     <div class="item-actions">
                       <div class="review-box">
@@ -997,6 +1014,13 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
                           </span>
                           <div class="item-meta" style="margin-top:0.45rem;">
                             Requested: <?php echo h($returnRequest['requested_at']); ?>
+                          </div>
+                        </div>
+                      <?php elseif ($hasPromotion): ?>
+                        <div class="return-status-box">
+                          <div class="label">Return Request</div>
+                          <div class="item-meta" style="margin-top:0.45rem;">
+                            This item was purchased under a promotion and is not eligible for return.
                           </div>
                         </div>
                       <?php else: ?>

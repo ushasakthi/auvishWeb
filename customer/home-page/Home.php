@@ -12,11 +12,12 @@ if ($conn->connect_error) {
 }
 
 require_once __DIR__ . '/../account/wishlist_helpers.php';
+require_once __DIR__ . '/../products/promotion_pricing.php';
 
 function fetch_home_products(mysqli $conn, string $condition, string $orderBy, int $limit = 9): array
 {
   $products = [];
-  $sql = "SELECT id, product_name, base_price, discount, image_url, is_new, is_popular
+  $sql = "SELECT id, product_name, base_price, image_url, is_new, is_popular
           FROM products
           WHERE is_active = 1 AND {$condition}
           ORDER BY {$orderBy}
@@ -63,7 +64,7 @@ $wishlist_flash = consume_wishlist_flash();
 $wishlist_ids = $is_customer_logged_in ? fetch_customer_wishlist_ids($conn, $customer_id) : array();
 $wishlist_login_url = '../auth/login.php?redirect=' . rawurlencode($current_request_uri);
 
-$promotion_products = fetch_home_products($conn, 'discount > 0', 'discount DESC, id DESC', 6);
+$latest_promotions = customer_fetch_latest_promotions($conn, 6);
 $popular_products = fetch_home_products($conn, 'is_popular = 1', 'id DESC', 9);
 $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
 ?>
@@ -660,50 +661,28 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
   <section class="products" id="products">
     <h1 class="heading">Latest <span>Promotions</span></h1>
     <div class="box-container">
-      <?php if ($promotion_products): ?>
-        <?php foreach ($promotion_products as $product): ?>
+      <?php if ($latest_promotions): ?>
+        <?php foreach ($latest_promotions as $promotion): ?>
           <?php
-            $basePrice = (float) $product['base_price'];
-            $discount = (float) $product['discount'];
-            $finalPrice = max(0, $basePrice - $discount);
-            $discountPercent = $basePrice > 0 ? round(($discount / $basePrice) * 100) : 0;
-            $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
+            $previewProduct = $promotion['preview_product'] ?? null;
+            $promotionLabel = $promotion['promotion_type'] === 'PERCENTAGE'
+              ? rtrim(rtrim(number_format((float) $promotion['discount_value'], 2, '.', ''), '0'), '.') . '% OFF'
+              : 'LKR ' . number_format((float) $promotion['discount_value'], 2) . ' OFF';
+            $promoCode = trim((string) ($promotion['promo_code'] ?? ''));
           ?>
           <div class="box">
-            <span class="discount">-<?php echo (int) $discountPercent; ?>%</span>
+            <span class="discount"><?php echo htmlspecialchars($promotionLabel); ?></span>
             <div class="image">
-              <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+              <img src="<?php echo htmlspecialchars(home_product_image($previewProduct['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($promotion['title']); ?>">
             </div>
             <div class="content">
-              <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
-              <div class="price">
-                <?php echo htmlspecialchars(home_product_price($finalPrice)); ?>
-                <span><?php echo htmlspecialchars(home_product_price($basePrice)); ?></span>
-              </div>
+              <h3><?php echo htmlspecialchars($promotion['title']); ?></h3>
+              <div class="price"><?php echo htmlspecialchars($promoCode !== '' ? $promoCode : 'No code required'); ?></div>
+              <p style="padding-left:0; padding-right:0; margin-bottom:0; color:var(--muted); font-weight:600;">
+                <?php echo htmlspecialchars($previewProduct['product_name'] ?? ((int) ($promotion['assigned_count'] ?? 0) . ' assigned products')); ?>
+              </p>
               <div class="card-actions">
-                <form method="post" action="../checkout/cart.php">
-                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
-                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
-                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
-                  <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
-                </form>
-                <?php if ($is_customer_logged_in): ?>
-                  <form method="post" action="../account/wishlist_action.php">
-                    <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
-                    <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
-                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                    <button type="submit" class="wishlist-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
-                      <i class="fas fa-heart"></i>
-                      <?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?>
-                    </button>
-                  </form>
-                <?php else: ?>
-                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link">
-                    <i class="fas fa-heart"></i>
-                    Login for Wishlist
-                  </a>
-                <?php endif; ?>
+                <a href="../products/promotion-products.php?promotion_id=<?php echo (int) $promotion['id']; ?>" class="mini-cart-btn" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">Browse Products</a>
               </div>
             </div>
           </div>
@@ -720,7 +699,7 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
       <?php if ($popular_products): ?>
         <?php foreach ($popular_products as $product): ?>
           <?php
-            $finalPrice = max(0, (float) $product['base_price'] - (float) $product['discount']);
+            $finalPrice = (float) $product['base_price'];
             $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
           ?>
           <div class="product-card">
@@ -775,7 +754,7 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
       <?php if ($new_arrival_products): ?>
         <?php foreach ($new_arrival_products as $product): ?>
           <?php
-            $finalPrice = max(0, (float) $product['base_price'] - (float) $product['discount']);
+            $finalPrice = (float) $product['base_price'];
             $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
           ?>
           <div class="arrival-card">
