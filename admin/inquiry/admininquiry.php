@@ -85,6 +85,33 @@ include("../layout/header.php");
     overflow: auto;
   }
 
+  .table-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+
+  .table-search {
+    width: min(100%, 320px);
+  }
+
+  .table-search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.68rem 0.8rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+
+  .table-search-input:focus {
+    border-color: #c8a27a;
+    box-shadow: 0 0 0 3px rgba(200, 162, 122, 0.16);
+  }
+
   .inquiry-table {
     width: 100%;
     min-width: 1080px;
@@ -175,6 +202,18 @@ include("../layout/header.php");
 <section class="inquiry-wrap">
   <h1 class="page-title">Support <span>Inquiries</span></h1>
 
+  <div class="table-toolbar">
+    <div class="table-search">
+      <input
+        type="search"
+        id="inquiryTableSearch"
+        class="table-search-input"
+        placeholder="Search summary table..."
+        aria-label="Search support inquiries summary table"
+      >
+    </div>
+  </div>
+
   <div class="table-card">
     <table class="inquiry-table">
       <thead>
@@ -192,7 +231,7 @@ include("../layout/header.php");
       <tbody>
       <?php if ($inquiries_result && $inquiries_result->num_rows > 0): ?>
         <?php while ($row = $inquiries_result->fetch_assoc()): ?>
-          <tr>
+          <tr data-search-row>
             <td>
               <div class="subject-line"><?php echo htmlspecialchars(trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''))); ?></div>
               <div class="sub-text"><?php echo htmlspecialchars($row['email']); ?></div>
@@ -225,6 +264,25 @@ include("../layout/header.php");
     </table>
   </div>
 </section>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("inquiryTableSearch");
+    const tableRows = document.querySelectorAll(".inquiry-table tbody tr[data-search-row]");
+
+    if (!searchInput || !tableRows.length) {
+      return;
+    }
+
+    searchInput.addEventListener("input", function () {
+      const searchTerm = this.value.trim().toLowerCase();
+
+      tableRows.forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();

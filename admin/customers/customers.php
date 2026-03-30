@@ -113,6 +113,10 @@ include("../layout/header.php");
   .success-message { color: #1f7a46; }
   .error-message { color: #a63232; }
   .card-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 1.1rem; overflow: auto; }
+  .table-toolbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.8rem; }
+  .table-search { width: min(100%, 320px); }
+  .table-search-input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0.68rem 0.8rem; font-size: 0.92rem; color: var(--ink); background: #fff; outline: none; }
+  .table-search-input:focus { border-color: #c8a27a; box-shadow: 0 0 0 3px rgba(200, 162, 122, 0.16); }
   .customer-table { width: 100%; min-width: 1080px; border-collapse: collapse; }
   .customer-table th, .customer-table td { padding: 0.8rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.92rem; vertical-align: top; }
   .customer-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #fbf7f2; }
@@ -135,6 +139,18 @@ include("../layout/header.php");
   <?php if ($error_message !== ""): ?>
     <div class="message-box error-message"><?php echo htmlspecialchars($error_message); ?></div>
   <?php endif; ?>
+
+  <div class="table-toolbar">
+    <div class="table-search">
+      <input
+        type="search"
+        id="customerTableSearch"
+        class="table-search-input"
+        placeholder="Search summary table..."
+        aria-label="Search customers summary table"
+      >
+    </div>
+  </div>
 
   <div class="card-box">
     <table class="customer-table">
@@ -163,7 +179,7 @@ include("../layout/header.php");
             $toggle_text = $is_active ? "Disable" : "Enable";
             $location_text = trim(($customer["city"] ?? "") . (trim((string)($customer["country"] ?? "")) !== "" ? ", " . $customer["country"] : ""));
           ?>
-          <tr>
+          <tr data-search-row>
             <td><?php echo (int)$customer["id"]; ?></td>
             <td><strong><?php echo htmlspecialchars($full_name !== "" ? $full_name : "-"); ?></strong><br><span class="sub-text"><?php echo htmlspecialchars($customer["email"] ?? "-"); ?></span></td>
             <td><?php echo htmlspecialchars(($customer["phone"] ?? "") !== "" ? $customer["phone"] : "-"); ?></td>
@@ -190,6 +206,25 @@ include("../layout/header.php");
     </table>
   </div>
 </section>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("customerTableSearch");
+    const tableRows = document.querySelectorAll(".customer-table tbody tr[data-search-row]");
+
+    if (!searchInput || !tableRows.length) {
+      return;
+    }
+
+    searchInput.addEventListener("input", function () {
+      const searchTerm = this.value.trim().toLowerCase();
+
+      tableRows.forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();

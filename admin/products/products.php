@@ -186,8 +186,32 @@ include("../layout/header.php");
 
   .table-toolbar {
     display: flex;
-    justify-content: flex-start;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
     margin-bottom: 0.8rem;
+  }
+
+  .table-search {
+    margin-left: auto;
+    width: min(100%, 320px);
+  }
+
+  .table-search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.68rem 0.8rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+
+  .table-search-input:focus {
+    border-color: #c8a27a;
+    box-shadow: 0 0 0 3px rgba(200, 162, 122, 0.16);
   }
 
   .create-btn {
@@ -343,6 +367,15 @@ include("../layout/header.php");
     <?php if (admin_has_permission("Add Product")): ?>
       <a class="create-btn" href="add_product.php">Create Product</a>
     <?php endif; ?>
+    <div class="table-search">
+      <input
+        type="search"
+        id="productTableSearch"
+        class="table-search-input"
+        placeholder="Search summary table..."
+        aria-label="Search products summary table"
+      >
+    </div>
   </div>
 
   <div class="card-box">
@@ -373,7 +406,7 @@ include("../layout/header.php");
             $toggle_text = $is_active ? "Disable" : "Enable";
             $final_price = (float)$product["base_price"] - (float)$product["discount"];
           ?>
-          <tr>
+          <tr data-search-row>
             <td><?php echo (int)$product["id"]; ?></td>
             <td>
               <?php if (!empty($product["image_url"])): ?>
@@ -443,6 +476,25 @@ include("../layout/header.php");
     </table>
   </div>
 </section>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("productTableSearch");
+    const tableRows = document.querySelectorAll(".product-table tbody tr[data-search-row]");
+
+    if (!searchInput || !tableRows.length) {
+      return;
+    }
+
+    searchInput.addEventListener("input", function () {
+      const searchTerm = this.value.trim().toLowerCase();
+
+      tableRows.forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();

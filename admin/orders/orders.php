@@ -59,6 +59,33 @@ include("../layout/header.php");
     margin-bottom: 1rem;
   }
 
+  .table-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+
+  .table-search {
+    width: min(100%, 320px);
+  }
+
+  .table-search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.68rem 0.8rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+
+  .table-search-input:focus {
+    border-color: #c8a27a;
+    box-shadow: 0 0 0 3px rgba(200, 162, 122, 0.16);
+  }
+
   .order-table {
     width: 100%;
     border-collapse: collapse;
@@ -155,6 +182,18 @@ function admin_order_status_class($status)
 <section class="order-wrap">
   <h1 class="page-title">Order <span>Management</span></h1>
 
+  <div class="table-toolbar">
+    <div class="table-search">
+      <input
+        type="search"
+        id="orderTableSearch"
+        class="table-search-input"
+        placeholder="Search summary table..."
+        aria-label="Search orders summary table"
+      >
+    </div>
+  </div>
+
   <div class="card-box">
     <table class="order-table">
       <thead>
@@ -177,7 +216,7 @@ function admin_order_status_class($status)
             $payment_status = strtoupper((string)($order["payment_status"] ?? "PENDING"));
             $order_status = strtoupper((string)($order["order_status"] ?? "PROCESSING"));
           ?>
-          <tr>
+          <tr data-search-row>
             <td><?php echo (int)$order["order_id"]; ?></td>
             <td>
               <strong><?php echo htmlspecialchars($order["order_code"]); ?></strong><br>
@@ -217,6 +256,25 @@ function admin_order_status_class($status)
     </table>
   </div>
 </section>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("orderTableSearch");
+    const tableRows = document.querySelectorAll(".order-table tbody tr[data-search-row]");
+
+    if (!searchInput || !tableRows.length) {
+      return;
+    }
+
+    searchInput.addEventListener("input", function () {
+      const searchTerm = this.value.trim().toLowerCase();
+
+      tableRows.forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();

@@ -76,6 +76,33 @@ include("../layout/header.php");
     margin-bottom: 1rem;
   }
 
+  .table-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 0.8rem;
+  }
+
+  .table-search {
+    width: min(100%, 320px);
+  }
+
+  .table-search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.68rem 0.8rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+
+  .table-search-input:focus {
+    border-color: #c8a27a;
+    box-shadow: 0 0 0 3px rgba(200, 162, 122, 0.16);
+  }
+
   .return-table {
     width: 100%;
     border-collapse: collapse;
@@ -149,6 +176,18 @@ include("../layout/header.php");
 <section class="return-wrap">
   <h1 class="page-title">Return <span>Requests</span></h1>
 
+  <div class="table-toolbar">
+    <div class="table-search">
+      <input
+        type="search"
+        id="returnTableSearch"
+        class="table-search-input"
+        placeholder="Search summary table..."
+        aria-label="Search returns summary table"
+      >
+    </div>
+  </div>
+
   <div class="card-box">
     <table class="return-table">
       <thead>
@@ -166,7 +205,7 @@ include("../layout/header.php");
       <tbody>
       <?php if ($returns_result && $returns_result->num_rows > 0): ?>
         <?php while ($request = $returns_result->fetch_assoc()): ?>
-          <tr>
+          <tr data-search-row>
             <td><?php echo (int)$request["id"]; ?></td>
             <td><?php echo htmlspecialchars($request["order_code"]); ?></td>
             <td>
@@ -199,6 +238,25 @@ include("../layout/header.php");
     </table>
   </div>
 </section>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("returnTableSearch");
+    const tableRows = document.querySelectorAll(".return-table tbody tr[data-search-row]");
+
+    if (!searchInput || !tableRows.length) {
+      return;
+    }
+
+    searchInput.addEventListener("input", function () {
+      const searchTerm = this.value.trim().toLowerCase();
+
+      tableRows.forEach(function (row) {
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();
