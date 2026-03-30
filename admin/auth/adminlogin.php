@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "Database connection failed.";
             $message_class = "error";
         } else {
-            $stmt = $conn->prepare("SELECT id, role_id, email, password, first_name, last_name, is_active, failed_login_attempts FROM system_users WHERE email = ? LIMIT 1");
+            $stmt = $conn->prepare("SELECT id, role_id, email, password, first_name, last_name, is_active, failed_login_attempts, email_verified_at FROM system_users WHERE email = ? LIMIT 1");
             if ($stmt) {
                 $stmt->bind_param("s", $email);
                 $stmt->execute();
@@ -32,6 +32,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 if ($user && (int)$user["is_active"] !== 1) {
                     $message = "Account disabled. Contact admin";
+                    $message_class = "error";
+                } elseif ($user && empty($user["email_verified_at"])) {
+                    $message = "Please verify your email before signing in.";
                     $message_class = "error";
                 } elseif ($user && password_verify($password, $user["password"])) {
                     $reset_attempts_stmt = $conn->prepare("UPDATE system_users SET failed_login_attempts = 0 WHERE id = ?");
@@ -281,6 +284,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: #8a2334;
             background: #fff4f5;
             border: 1px solid #f2c8cf;
+            border-radius: 16px;
+            padding: 0.8rem 1rem;
+        }
+
+        .message.success {
+            color: #1f7a46;
+            background: #edf9f2;
+            border: 1px solid #ccead6;
             border-radius: 16px;
             padding: 0.8rem 1rem;
         }

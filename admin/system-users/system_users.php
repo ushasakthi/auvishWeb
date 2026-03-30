@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
+require_once __DIR__ . "/mailhog_mailer.php";
+require_once __DIR__ . "/../../shared/account_verification.php";
 admin_require_any_permission(array("View System Summary", "View System Users"), "You do not have permission: View System Summary");
 
 include("../layout/header.php");
@@ -66,8 +68,63 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     }
 }
 
+if (isset($_GET["resend_verification_id"])) {
+    $user_id = (int) $_GET["resend_verification_id"];
+
+    if (!admin_has_permission("Send System User Verification Email")) {
+        $error_message = "You do not have permission for this action.";
+    } elseif ($user_id <= 0) {
+        $error_message = "Invalid system user selected.";
+    } else {
+        $stmt = $conn->prepare(
+            "SELECT id, email, first_name, last_name, is_active, email_verified_at
+             FROM system_users
+             WHERE id = ?
+             LIMIT 1"
+        );
+
+        if ($stmt) {
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $user = $result ? $result->fetch_assoc() : null;
+            $stmt->close();
+
+            if (!$user) {
+                $error_message = "System user not found.";
+            } elseif ((int) ($user["is_active"] ?? 0) !== 1) {
+                $error_message = "Verification email can only be sent to active system users.";
+            } elseif (!empty($user["email_verified_at"])) {
+                $error_message = "This system user has already verified their email.";
+            } else {
+                $payload = refresh_email_verification_token($conn, 'system_users', (int) $user["id"]);
+                if ($payload) {
+                    $verification_link = build_auth_absolute_url('/auvishWeb/admin/auth/verify_email.php?token=' . urlencode($payload['plain_token']));
+                    $mail_sent = mailhog_send_system_user_welcome(
+                        $user["email"],
+                        trim((string) ($user["first_name"] ?? "") . " " . (string) ($user["last_name"] ?? "")),
+                        'Use your existing password',
+                        $verification_link
+                    );
+
+                    if ($mail_sent) {
+                        $success_message = "Verification email sent successfully.";
+                        admin_log_activity($conn, "UPDATE", "Resent verification email to system user #{$user_id} ({$user["email"]})");
+                    } else {
+                        $error_message = "Verification email could not be sent to MailHog.";
+                    }
+                } else {
+                    $error_message = "Failed to refresh verification token.";
+                }
+            }
+        } else {
+            $error_message = "Failed to prepare verification lookup query.";
+        }
+    }
+}
+
 $users_result = $conn->query(
-    "SELECT su.id, su.email, su.first_name, su.last_name, su.phone, su.is_active, su.created_at, ur.role_name
+    "SELECT su.id, su.email, su.first_name, su.last_name, su.phone, su.is_active, su.created_at, su.email_verified_at, ur.role_name
      FROM system_users su
      LEFT JOIN user_roles ur ON su.role_id = ur.id
      ORDER BY su.id DESC"
@@ -234,6 +291,7 @@ $users_result = $conn->query(
           <th>Role</th>
           <th>Phone</th>
           <th>Status</th>
+          <th>Email Verification</th>
           <th>Created</th>
           <th>Action</th>
         </tr>
@@ -247,6 +305,8 @@ $users_result = $conn->query(
             $status_text = ((int)$user["is_active"] === 1) ? "Active" : "Disabled";
             $toggle_state = ((int)$user["is_active"] === 1) ? 0 : 1;
             $toggle_text = ((int)$user["is_active"] === 1) ? "Disable" : "Active";
+            $verification_text = !empty($user["email_verified_at"]) ? "Verified" : "Pending";
+            $can_resend_verification = (int)$user["is_active"] === 1 && empty($user["email_verified_at"]);
           ?>
           <tr>
             <td><?php echo (int)$user["id"]; ?></td>
@@ -255,6 +315,7 @@ $users_result = $conn->query(
             <td><?php echo htmlspecialchars($user["role_name"] ?? "-"); ?></td>
             <td><?php echo htmlspecialchars($user["phone"] ?: "-"); ?></td>
             <td><span class="status <?php echo $status_class; ?>"><?php echo $status_text; ?></span></td>
+            <td><?php echo htmlspecialchars($verification_text); ?></td>
             <td><?php echo htmlspecialchars($user["created_at"]); ?></td>
             <td>
               <?php if (admin_has_permission("View System User")): ?>
@@ -268,7 +329,10 @@ $users_result = $conn->query(
                   <?php echo $toggle_text; ?>
                 </a>
               <?php endif; ?>
-              <?php if (!admin_has_permission("View System User") && !admin_has_permission("Edit System User") && !(($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User")))): ?>
+              <?php if ($can_resend_verification && admin_has_permission("Send System User Verification Email")): ?>
+                <a class="action-link" href="system_users.php?resend_verification_id=<?php echo (int)$user["id"]; ?>">Send Verification</a>
+              <?php endif; ?>
+              <?php if (!admin_has_permission("View System User") && !admin_has_permission("Edit System User") && !(($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User"))) && !($can_resend_verification && admin_has_permission("Send System User Verification Email"))): ?>
                 -
               <?php endif; ?>
             </td>
@@ -276,7 +340,7 @@ $users_result = $conn->query(
         <?php endwhile; ?>
       <?php else: ?>
         <tr>
-          <td class="empty-state" colspan="8">No system users found.</td>
+          <td class="empty-state" colspan="9">No system users found.</td>
         </tr>
       <?php endif; ?>
       </tbody>

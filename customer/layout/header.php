@@ -31,13 +31,16 @@ if ($customer_full_name === '') {
     font-size: 1.7rem;
     color: var(--brand);
     letter-spacing: 0.03em;
+    flex-shrink: 0;
   }
 
   .navbar {
     display: flex;
+    flex: 1 1 auto;
     flex-wrap: wrap;
     gap: 0.65rem;
     justify-content: center;
+    min-width: 0;
   }
 
   .navbar a {
@@ -56,19 +59,11 @@ if ($customer_full_name === '') {
     color: var(--brand);
   }
 
-  .search-bar input {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.6rem 0.95rem;
-    width: 210px;
-    outline: none;
-    font-size: 0.9rem;
-    background: #fff;
-  }
-
   .auth-links {
     display: flex;
     gap: 0.6rem;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .auth-links a {
@@ -90,6 +85,8 @@ if ($customer_full_name === '') {
 
   .customer-menu {
     position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .customer-menu-btn {
@@ -154,13 +151,9 @@ if ($customer_full_name === '') {
   }
 
   @media (max-width: 720px) {
-    .search-bar,
     .auth-links {
       width: 100%;
-    }
-
-    .search-bar input {
-      width: 100%;
+      margin-left: 0;
     }
 
     .auth-links a {
@@ -171,6 +164,10 @@ if ($customer_full_name === '') {
     .navbar {
       width: 100%;
       justify-content: flex-start;
+    }
+
+    .customer-menu {
+      margin-left: 0;
     }
   }
 </style>
@@ -183,9 +180,6 @@ if ($customer_full_name === '') {
     <a href="<?php echo $customer_base; ?>/checkout/cart.php"<?php echo $customer_active_page === 'cart' ? ' class="active"' : ''; ?>>Shopping Cart</a>
     <a href="<?php echo $customer_base; ?>/home-page/inquiry.php"<?php echo $customer_active_page === 'inquiry' ? ' class="active"' : ''; ?>>Support/Inquiry</a>
   </nav>
-  <div class="search-bar">
-    <input type="text" placeholder="Search for products..." />
-  </div>
   <?php if ($is_customer_logged_in): ?>
     <div class="customer-menu" id="customerMenu">
       <button type="button" class="customer-menu-btn" id="customerMenuBtn">

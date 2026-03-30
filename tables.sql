@@ -15,6 +15,9 @@ CREATE TABLE system_users (
     is_active INT DEFAULT 1,    
     failed_login_attempts INT NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    email_verified_at DATETIME DEFAULT NULL,
+    email_verification_token_hash VARCHAR(255) DEFAULT NULL,
+    email_verification_expires_at DATETIME DEFAULT NULL,
     reset_token_hash VARCHAR(255) DEFAULT NULL,
     reset_token_expires_at DATETIME DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES user_roles(id)
@@ -72,6 +75,9 @@ CREATE TABLE customer (
     city VARCHAR(100),
     postal_code VARCHAR(20),
     country VARCHAR(100),
+    email_verified_at DATETIME DEFAULT NULL,
+    email_verification_token_hash VARCHAR(255) DEFAULT NULL,
+    email_verification_expires_at DATETIME DEFAULT NULL,
     reset_token_hash VARCHAR(255) DEFAULT NULL,
     reset_token_expires_at DATETIME DEFAULT NULL
 );

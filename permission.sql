@@ -99,6 +99,13 @@ ON DUPLICATE KEY UPDATE
 perm_name = VALUES(perm_name),
 perm_category = VALUES(perm_category);
 
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(52,'Send System User Verification Email','System Users'),
+(53,'Send Customer Verification Email','Customers')
+ON DUPLICATE KEY UPDATE
+perm_name = VALUES(perm_name),
+perm_category = VALUES(perm_category);
+
 
 
 -- Assign ALL permissions to the role currently used by system user 1
@@ -138,6 +145,7 @@ WHERE p.perm_name IN (
   'Update Support Inquiry',
   'View Customer Summary',
   'View Customer',
+  'Send Customer Verification Email',
   'View Customer Report',
   'View Promotion Summary',
   'View Promotion'

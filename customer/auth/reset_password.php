@@ -1,6 +1,7 @@
 <?php
 session_start();
 date_default_timezone_set("Asia/Colombo");
+require_once __DIR__ . "/../../shared/password_strength.php";
 
 $message = "";
 $message_class = "";
@@ -17,6 +18,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
 
     if ($password === "" || $confirm_password === "") {
         $message = "Password and confirm password are required.";
+        $message_class = "error";
+    } elseif (password_strength_error($password) !== "") {
+        $message = password_strength_error($password);
         $message_class = "error";
     } elseif ($password !== $confirm_password) {
         $message = "Passwords do not match.";
@@ -270,6 +274,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
         color: var(--brand);
       }
 
+      .password-hint {
+        margin-top: -0.3rem;
+        margin-bottom: 0.75rem;
+        color: #59708d;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
       @media (max-width: 980px) {
         .reset-shell {
           grid-template-columns: 1fr;
@@ -311,10 +323,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
           <form method="POST">
             <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
             <label for="password">New password</label>
-            <input type="password" id="password" name="password" placeholder="Enter new password" required>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter new password"
+              minlength="8"
+              pattern="<?php echo htmlspecialchars(password_strength_html_pattern()); ?>"
+              title="<?php echo htmlspecialchars(password_strength_requirements_text()); ?>"
+              required
+            >
+            <div class="password-hint"><?php echo htmlspecialchars(password_strength_requirements_text()); ?></div>
 
             <label for="confirm_password">Confirm password</label>
-            <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Re-enter password"
+              minlength="8"
+              pattern="<?php echo htmlspecialchars(password_strength_html_pattern()); ?>"
+              title="<?php echo htmlspecialchars(password_strength_requirements_text()); ?>"
+              required
+            >
             <button type="submit">Update password</button>
           </form>
         <?php endif; ?>

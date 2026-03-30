@@ -54,6 +54,71 @@ function build_return_request_code(int $returnRequestId): string
     return "RR-" . str_pad((string)$returnRequestId, 6, "0", STR_PAD_LEFT);
 }
 
+function restock_return_variant(mysqli $conn, int $productId, string $size, string $color, int $quantity): void
+{
+    if ($productId <= 0 || $quantity <= 0) {
+        throw new RuntimeException("Invalid variant restock request.");
+    }
+
+    $size = trim($size);
+    $color = trim($color);
+
+    $sql = "SELECT id, quantity
+            FROM product_variant
+            WHERE product_id = ?";
+    $types = "i";
+    $params = array($productId);
+
+    if ($size !== "") {
+        $sql .= " AND size = ?";
+        $types .= "s";
+        $params[] = $size;
+    }
+
+    if ($color !== "") {
+        $sql .= " AND color = ?";
+        $types .= "s";
+        $params[] = $color;
+    }
+
+    $sql .= " ORDER BY id ASC LIMIT 1 FOR UPDATE";
+
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new RuntimeException("Failed to prepare variant restock lookup.");
+    }
+
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $variant = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+
+    if (!$variant) {
+        throw new RuntimeException("Returned product variant was not found.");
+    }
+
+    $updatedQuantity = (int)($variant["quantity"] ?? 0) + $quantity;
+    $variantId = (int)$variant["id"];
+
+    $update_stmt = $conn->prepare(
+        "UPDATE product_variant
+         SET quantity = ?, availability = 'IN_STOCK'
+         WHERE id = ?"
+    );
+    if (!$update_stmt) {
+        throw new RuntimeException("Failed to prepare variant restock update.");
+    }
+
+    $update_stmt->bind_param("ii", $updatedQuantity, $variantId);
+    $ok = $update_stmt->execute();
+    $update_stmt->close();
+
+    if (!$ok) {
+        throw new RuntimeException("Failed to restore returned variant stock.");
+    }
+}
+
 $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
 if ($id <= 0) {
     header("Location: returns.php");
@@ -112,6 +177,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["return_status"])) {
                 "SELECT
                     rr.id,
                     oi.order_id,
+                    oi.product_id,
+                    oi.quantity,
+                    oi.size,
+                    oi.color,
                     oi.line_total,
                     pay.method
                  FROM return_request rr
@@ -172,6 +241,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["return_status"])) {
                     throw new RuntimeException("Failed to create refund payment record.");
                 }
             }
+
+            restock_return_variant(
+                $conn,
+                (int)$refund_context["product_id"],
+                (string)($refund_context["size"] ?? ""),
+                (string)($refund_context["color"] ?? ""),
+                (int)($refund_context["quantity"] ?? 0)
+            );
         }
 
         $conn->commit();

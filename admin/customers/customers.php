@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
+require_once __DIR__ . "/../auth/mailhog_mailer.php";
+require_once __DIR__ . "/../../shared/account_verification.php";
 admin_require_permission("View Customer Summary");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -81,6 +83,60 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     exit;
 }
 
+if (isset($_GET["resend_verification_id"])) {
+    $customer_id = (int) $_GET["resend_verification_id"];
+
+    if (!admin_has_permission("Send Customer Verification Email")) {
+        $error_message = "You do not have permission for this action.";
+    } elseif ($customer_id <= 0) {
+        $error_message = "Invalid customer selected.";
+    } else {
+        $stmt = $conn->prepare(
+            "SELECT id, email, first_name, last_name, is_active, email_verified_at
+             FROM customer
+             WHERE id = ?
+             LIMIT 1"
+        );
+
+        if ($stmt) {
+            $stmt->bind_param("i", $customer_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $customer = $result ? $result->fetch_assoc() : null;
+            $stmt->close();
+
+            if (!$customer) {
+                $error_message = "Customer not found.";
+            } elseif ((int) ($customer["is_active"] ?? 0) !== 1) {
+                $error_message = "Verification email can only be sent to active customers.";
+            } elseif (!empty($customer["email_verified_at"])) {
+                $error_message = "This customer has already verified their email.";
+            } else {
+                $payload = refresh_email_verification_token($conn, 'customer', (int) $customer["id"]);
+                if ($payload) {
+                    $verification_link = build_auth_absolute_url('/auvishWeb/customer/auth/verify_email.php?token=' . urlencode($payload['plain_token']));
+                    $mail_sent = mailhog_send_customer_verification_email(
+                        $customer["email"],
+                        trim((string) ($customer["first_name"] ?? "") . " " . (string) ($customer["last_name"] ?? "")),
+                        $verification_link
+                    );
+
+                    if ($mail_sent) {
+                        $success_message = "Verification email sent successfully.";
+                        admin_log_activity($conn, "UPDATE", "Resent verification email to customer #{$customer_id} ({$customer["email"]})");
+                    } else {
+                        $error_message = "Verification email could not be sent to MailHog.";
+                    }
+                } else {
+                    $error_message = "Failed to refresh verification token.";
+                }
+            }
+        } else {
+            $error_message = "Failed to prepare verification lookup query.";
+        }
+    }
+}
+
 $customers_result = $conn->query(
     "SELECT
         c.id,
@@ -91,13 +147,14 @@ $customers_result = $conn->query(
         c.city,
         c.country,
         c.is_active,
+        c.email_verified_at,
         c.created_at,
         COUNT(DISTINCT o.order_id) AS order_count,
         COALESCE(SUM(CASE WHEN pay.return_request_id IS NULL AND pay.payment_status = 'SUCCESS' THEN pay.paid_amount ELSE 0 END), 0) AS total_paid
      FROM customer c
      LEFT JOIN orders o ON o.customer_id = c.id
      LEFT JOIN payment pay ON pay.order_id = o.order_id
-     GROUP BY c.id, c.first_name, c.last_name, c.email, c.phone, c.city, c.country, c.is_active, c.created_at
+     GROUP BY c.id, c.first_name, c.last_name, c.email, c.phone, c.city, c.country, c.is_active, c.email_verified_at, c.created_at
      ORDER BY c.id DESC"
 );
 
@@ -164,6 +221,7 @@ include("../layout/header.php");
           <th>Orders</th>
           <th>Total Paid</th>
           <th>Status</th>
+          <th>Email Verification</th>
           <th>Joined</th>
           <th>Action</th>
         </tr>
@@ -179,6 +237,8 @@ include("../layout/header.php");
             $toggle_state = $is_active ? 0 : 1;
             $toggle_text = $is_active ? "Disable" : "Enable";
             $location_text = trim(($customer["city"] ?? "") . (trim((string)($customer["country"] ?? "")) !== "" ? ", " . $customer["country"] : ""));
+            $verification_text = !empty($customer["email_verified_at"]) ? "Verified" : "Pending";
+            $can_resend_verification = $is_active && empty($customer["email_verified_at"]);
           ?>
           <tr data-search-row>
             <td><?php echo (int)$customer["id"]; ?></td>
@@ -188,6 +248,7 @@ include("../layout/header.php");
             <td><?php echo (int)$customer["order_count"]; ?></td>
             <td>LKR <?php echo htmlspecialchars(number_format((float)$customer["total_paid"], 2)); ?></td>
             <td><span class="status-pill <?php echo $status_class; ?>"><?php echo $status_text; ?></span></td>
+            <td><?php echo htmlspecialchars($verification_text); ?></td>
             <td><?php echo htmlspecialchars($customer["created_at"] ?? "-"); ?></td>
             <td>
               <?php if (admin_has_permission("View Customer")): ?>
@@ -196,12 +257,15 @@ include("../layout/header.php");
               <?php if (($toggle_state === 0 && admin_has_permission("Disable Customer")) || ($toggle_state === 1 && admin_has_permission("Active Customer"))): ?>
                 <a class="action-link" href="customers.php?toggle_id=<?php echo (int)$customer["id"]; ?>&state=<?php echo $toggle_state; ?>"><?php echo $toggle_text; ?></a>
               <?php endif; ?>
-              <?php if (!admin_has_permission("View Customer") && !(($toggle_state === 0 && admin_has_permission("Disable Customer")) || ($toggle_state === 1 && admin_has_permission("Active Customer")))): ?>-<?php endif; ?>
+              <?php if ($can_resend_verification && admin_has_permission("Send Customer Verification Email")): ?>
+                <a class="action-link" href="customers.php?resend_verification_id=<?php echo (int)$customer["id"]; ?>">Send Verification</a>
+              <?php endif; ?>
+              <?php if (!admin_has_permission("View Customer") && !(($toggle_state === 0 && admin_has_permission("Disable Customer")) || ($toggle_state === 1 && admin_has_permission("Active Customer"))) && !($can_resend_verification && admin_has_permission("Send Customer Verification Email"))): ?>-<?php endif; ?>
             </td>
           </tr>
         <?php endwhile; ?>
       <?php else: ?>
-        <tr><td class="empty-state" colspan="9">No customers found.</td></tr>
+        <tr><td class="empty-state" colspan="10">No customers found.</td></tr>
       <?php endif; ?>
       </tbody>
     </table>

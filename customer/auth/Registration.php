@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../admin/auth/mailhog_mailer.php';
+require_once __DIR__ . '/../../shared/password_strength.php';
+require_once __DIR__ . '/../../shared/account_verification.php';
 
 $first_name = '';
 $last_name = '';
@@ -17,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['message'] = "<span style='color: red;'>All fields are required.</span>";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $_SESSION['message'] = "<span style='color: red;'>Please enter a valid email address.</span>";
+    } elseif (password_strength_error($password) !== '') {
+        $_SESSION['message'] = "<span style='color: red;'>" . htmlspecialchars(password_strength_error($password), ENT_QUOTES, 'UTF-8') . "</span>";
     } elseif ($password !== $confirm_password) {
         $_SESSION['message'] = "<span style='color: red;'>Password and confirm password do not match.</span>";
     } else {
@@ -36,26 +40,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($check_stmt->num_rows > 0) {
                 $_SESSION['message'] = "<span style='color: red;'>This email is already registered.</span>";
             } else {
+                $verification_payload = build_email_verification_payload();
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
                 $is_active = 1;
 
                 $insert_stmt = $conn->prepare(
-                    "INSERT INTO customer (email, password, first_name, last_name, is_active) VALUES (?, ?, ?, ?, ?)"
+                    "INSERT INTO customer (
+                        email,
+                        password,
+                        first_name,
+                        last_name,
+                        is_active,
+                        email_verification_token_hash,
+                        email_verification_expires_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)"
                 );
 
                 if ($insert_stmt) {
-                    $insert_stmt->bind_param("ssssi", $email, $hashed_password, $first_name, $last_name, $is_active);
+                    $insert_stmt->bind_param(
+                        "ssssiss",
+                        $email,
+                        $hashed_password,
+                        $first_name,
+                        $last_name,
+                        $is_active,
+                        $verification_payload['token_hash'],
+                        $verification_payload['expires_at']
+                    );
 
                     if ($insert_stmt->execute()) {
-                        $subject = "Your Auvish Closet Account Is Created";
-                        $body = "Hello " . $first_name . " " . $last_name . ",\r\n\r\n"
-                            . "Your customer account has been created successfully and is now active.\r\n"
-                            . "Please go to Manage Profile and update your address details.\r\n\r\n"
-                            . "Regards,\r\n"
-                            . "Auvish Closet";
-                        mailhog_send_email($email, $subject, $body);
+                        $verification_link = build_auth_absolute_url(
+                            '/auvishWeb/customer/auth/verify_email.php?token=' . urlencode($verification_payload['plain_token'])
+                        );
+                        mailhog_send_customer_verification_email($email, trim($first_name . ' ' . $last_name), $verification_link);
 
-                        $_SESSION['message'] = "<span style='color: green;'>Registration successful. You can now log in.</span>";
+                        $_SESSION['message'] = "<span style='color: green;'>Registration successful. Please verify your email before logging in.</span>";
                         header('Location: login.php');
                         exit;
                     } else {
@@ -284,6 +303,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-decoration: none;
         }
 
+        .password-hint {
+            margin-top: 0.4rem;
+            color: #59708d;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
         @media (max-width: 980px) {
             .register-container {
                 grid-template-columns: 1fr;
@@ -329,12 +355,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="two-col">
                         <div>
                             <label for="first_name">First name</label>
-                            <input type="text" id="first_name" name="first_name" placeholder="Usha" value="<?php echo htmlspecialchars($first_name); ?>" required>
+                            <input type="text" id="first_name" name="first_name" placeholder="First name" value="<?php echo htmlspecialchars($first_name); ?>" required>
                         </div>
 
                         <div>
                             <label for="last_name">Last name</label>
-                            <input type="text" id="last_name" name="last_name" placeholder="Nethmi" value="<?php echo htmlspecialchars($last_name); ?>" required>
+                            <input type="text" id="last_name" name="last_name" placeholder="Last name" value="<?php echo htmlspecialchars($last_name); ?>" required>
                         </div>
                     </div>
 
@@ -345,12 +371,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     <div>
                         <label for="password">Password</label>
-                        <input type="password" id="password" name="password" placeholder="Create password" required>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create password"
+                            minlength="8"
+                            pattern="<?php echo htmlspecialchars(password_strength_html_pattern()); ?>"
+                            title="<?php echo htmlspecialchars(password_strength_requirements_text()); ?>"
+                            required
+                        >
+                        <div class="password-hint"><?php echo htmlspecialchars(password_strength_requirements_text()); ?></div>
                     </div>
 
                     <div>
                         <label for="confirm_password">Confirm password</label>
-                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Re-enter password"
+                            minlength="8"
+                            pattern="<?php echo htmlspecialchars(password_strength_html_pattern()); ?>"
+                            title="<?php echo htmlspecialchars(password_strength_requirements_text()); ?>"
+                            required
+                        >
                     </div>
 
                     <button type="submit" id="registerBtn">Create account</button>

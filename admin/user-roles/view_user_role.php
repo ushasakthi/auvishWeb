@@ -26,6 +26,7 @@ $managed_permissions = array(
     "Disable System User",
     "Active System User",
     "View System User",
+    "Send System User Verification Email",
     "View Brand Summary",
     "Add Brand",
     "Edit Brand",
@@ -62,6 +63,7 @@ $managed_permissions = array(
     "View Customer",
     "Disable Customer",
     "Active Customer",
+    "Send Customer Verification Email",
     "View Sales Report",
     "View Order Report",
     "View Inventory Report",
@@ -351,7 +353,7 @@ include("../layout/header.php");
       <?php if (count($permissions) === 0): ?>
         <div class="message-box error-message">No matching permissions found. Run the SQL seed query first.</div>
       <?php else: ?>
-        <div class="permission-table-wrap">
+        <div class="permission-table-wrap" id="permissionTableWrap">
           <table class="permission-table">
             <thead>
               <tr>
@@ -364,7 +366,7 @@ include("../layout/header.php");
             <tbody>
               <?php foreach ($permissions as $perm): ?>
                 <?php $enabled = in_array((int)$perm["id"], $assigned_ids, true); ?>
-                <tr>
+                <tr id="permission-row-<?php echo (int)$perm["id"]; ?>" data-permission-id="<?php echo (int)$perm["id"]; ?>">
                   <td><?php echo (int)$perm["id"]; ?></td>
                   <td><?php echo htmlspecialchars($perm["perm_name"]); ?></td>
                   <td>
@@ -375,9 +377,9 @@ include("../layout/header.php");
                   <td>
                     <?php if (admin_has_permission("Edit User Role")): ?>
                       <?php if ($enabled): ?>
-                        <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=0">Disable</a>
+                        <a class="action-link permission-toggle-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=0">Disable</a>
                       <?php else: ?>
-                        <a class="action-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=1">Enable</a>
+                        <a class="action-link permission-toggle-link" href="view_user_role.php?id=<?php echo (int)$role["id"]; ?>&permission_id=<?php echo (int)$perm["id"]; ?>&enable=1">Enable</a>
                       <?php endif; ?>
                     <?php else: ?>
                       -
@@ -392,6 +394,48 @@ include("../layout/header.php");
     </div>
   <?php endif; ?>
 </section>
+
+<script>
+  (function () {
+    var wrap = document.getElementById("permissionTableWrap");
+    if (!wrap) {
+      return;
+    }
+
+    var storageKey = "role_permission_scroll_<?php echo (int)$role["id"]; ?>";
+    var savedStateRaw = sessionStorage.getItem(storageKey);
+
+    if (savedStateRaw) {
+      try {
+        var savedState = JSON.parse(savedStateRaw);
+        if (typeof savedState.scrollTop === "number") {
+          wrap.scrollTop = savedState.scrollTop;
+        }
+
+        if (savedState.permissionId) {
+          var activeRow = document.getElementById("permission-row-" + savedState.permissionId);
+          if (activeRow) {
+            activeRow.scrollIntoView({ block: "nearest" });
+          }
+        }
+      } catch (error) {
+        sessionStorage.removeItem(storageKey);
+      }
+    }
+
+    var toggleLinks = document.querySelectorAll(".permission-toggle-link");
+    toggleLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        var row = link.closest("tr");
+        var permissionId = row ? row.getAttribute("data-permission-id") : "";
+        sessionStorage.setItem(storageKey, JSON.stringify({
+          scrollTop: wrap.scrollTop,
+          permissionId: permissionId
+        }));
+      });
+    });
+  })();
+</script>
 
 <?php
 $conn->close();

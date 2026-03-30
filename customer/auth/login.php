@@ -7,16 +7,15 @@ if ($redirect_target === '' || strpos($redirect_target, '/customer/') === false)
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-  
     $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
     if ($conn->connect_error) {
         die('Connection failed: ' . $conn->connect_error);
-    }   
-    $stmt = $conn->prepare("SELECT id, email, password, first_name, last_name, is_active, failed_login_attempts FROM customer WHERE email = ? LIMIT 1");
+    }
+
+    $stmt = $conn->prepare("SELECT id, email, password, first_name, last_name, is_active, failed_login_attempts, email_verified_at FROM customer WHERE email = ? LIMIT 1");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -25,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($customer) {
         if ((int) $customer['is_active'] !== 1) {
             $_SESSION['message'] = "<span style='color: red;'>Account disabled. Contact admin.</span>";
+        } elseif (empty($customer['email_verified_at'])) {
+            $_SESSION['message'] = "<span style='color: red;'>Please verify your email before logging in.</span>";
         } elseif (password_verify($password, $customer['password'])) {
             $reset_attempts_stmt = $conn->prepare("UPDATE customer SET failed_login_attempts = 0 WHERE id = ?");
             if ($reset_attempts_stmt) {

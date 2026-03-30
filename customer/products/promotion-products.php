@@ -116,6 +116,7 @@ $conn->close();
     .hero-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
     .back-link { display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.38rem 0.72rem; font-weight: 700; color: var(--brand); font-size: 0.88rem; }
     .promo-pill { display: inline-flex; align-items: center; gap: 0.45rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.74rem; font-weight: 800; color: var(--brand); margin-top: 0.55rem; }
+    .notice-box { margin-top: 0.85rem; padding: 0.8rem 0.95rem; border-radius: 14px; border: 1px solid rgba(159, 61, 42, 0.16); background: #fff7f3; color: #7c2d1f; font-size: 0.9rem; font-weight: 700; }
     .heading { font-family: "Prata", serif; font-size: clamp(1.35rem, 2.5vw, 1.95rem); margin-top: 0.55rem; margin-bottom: 0.2rem; }
     .hero p { max-width: 760px; color: #4d433d; font-size: 0.9rem; }
     .flash { margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 14px; font-weight: 700; border: 1px solid transparent; }
@@ -135,6 +136,7 @@ $conn->close();
     .base-price { color: #8b7c72; text-decoration: line-through; font-size: 0.88rem; }
     .discount-badge { display:inline-flex; align-items:center; gap:0.35rem; width:fit-content; background:var(--brand-soft); color:var(--brand); border-radius:999px; padding:0.28rem 0.6rem; font-size:0.76rem; font-weight:800; min-height:2rem; }
     .discount-placeholder { min-height: 2rem; }
+    .return-note { color: #7c2d1f; font-size: 0.84rem; font-weight: 700; min-height: 1.3rem; }
     .variant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
     .field { display: flex; flex-direction: column; gap: 0.35rem; }
     .field label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #453933; }
@@ -186,6 +188,9 @@ $conn->close();
           <?php echo htmlspecialchars($promo_code !== '' ? 'Promo code: ' . $promo_code : 'No promo code required'); ?>
           | Valid until <?php echo htmlspecialchars(date('Y-m-d H:i', strtotime((string) $promotion['end_at']))); ?>
         </p>
+        <div class="notice-box">
+          Items purchased under this promotion are not eligible for return.
+        </div>
       </section>
 
       <?php if (!empty($products)): ?>
@@ -237,6 +242,7 @@ $conn->close();
                       <span class="base-price">LKR <?php echo number_format((float) $product['base_price'], 2); ?></span>
                     <?php endif; ?>
                   </div>
+                  <div class="return-note">Promotion item: returns are not allowed.</div>
                 </div>
 
                 <div class="action-stack">

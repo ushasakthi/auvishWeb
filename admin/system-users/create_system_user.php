@@ -2,6 +2,8 @@
 require_once __DIR__ . "/mailhog_mailer.php";
 require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
+require_once __DIR__ . "/../../shared/password_strength.php";
+require_once __DIR__ . "/../../shared/account_verification.php";
 admin_require_permission("Create System User");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -22,25 +24,52 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($role_id <= 0 || $email === "" || $password === "" || $first_name === "" || $last_name === "") {
         $error_message = "Role, email, password, first name and last name are required.";
+    } elseif (password_strength_error($password) !== "") {
+        $error_message = password_strength_error($password);
     } else {
+        $verification_payload = build_email_verification_payload();
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
         $insert_stmt = $conn->prepare(
-            "INSERT INTO system_users (role_id, email, password, first_name, last_name, phone, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO system_users (
+                role_id,
+                email,
+                password,
+                first_name,
+                last_name,
+                phone,
+                is_active,
+                email_verification_token_hash,
+                email_verification_expires_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
         );
 
         if ($insert_stmt) {
-            $insert_stmt->bind_param("isssssi", $role_id, $email, $hashed_password, $first_name, $last_name, $phone, $is_active);
+            $insert_stmt->bind_param(
+                "isssssiss",
+                $role_id,
+                $email,
+                $hashed_password,
+                $first_name,
+                $last_name,
+                $phone,
+                $is_active,
+                $verification_payload['token_hash'],
+                $verification_payload['expires_at']
+            );
             if ($insert_stmt->execute()) {
                 $new_user_id = (int)$conn->insert_id;
                 $insert_stmt->close();
                 $full_name = trim($first_name . " " . $last_name);
+                $verification_link = build_auth_absolute_url(
+                    '/auvishWeb/admin/auth/verify_email.php?token=' . urlencode($verification_payload['plain_token'])
+                );
                 $description = "Created system user #{$new_user_id} ({$email})"
                     . ", name: " . ($full_name !== "" ? $full_name : "-")
                     . ", role_id: {$role_id}"
                     . ", phone: " . ($phone !== "" ? $phone : "-")
                     . ", status: Active";
                 admin_log_activity($conn, "CREATE", $description);
-                $mail_sent = mailhog_send_system_user_welcome($email, $full_name, $password);
+                $mail_sent = mailhog_send_system_user_welcome($email, $full_name, $password, $verification_link);
                 header("Location: system_users.php?created=1&mail_sent=" . ($mail_sent ? "1" : "0"));
                 exit;
             }
@@ -150,6 +179,13 @@ include("../layout/header.php");
     text-decoration: underline;
   }
 
+  .password-hint {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
   @media (max-width: 768px) {
     .form-grid {
       grid-template-columns: 1fr;
@@ -186,7 +222,16 @@ include("../layout/header.php");
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" required>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            minlength="8"
+            pattern="<?php echo htmlspecialchars(password_strength_html_pattern()); ?>"
+            title="<?php echo htmlspecialchars(password_strength_requirements_text()); ?>"
+            required
+          >
+          <div class="password-hint"><?php echo htmlspecialchars(password_strength_requirements_text()); ?></div>
         </div>
 
         <div class="form-group">

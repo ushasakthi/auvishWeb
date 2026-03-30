@@ -85,6 +85,7 @@ function admin_has_any_permission_in_category($category)
             "View System User",
             "Disable System User",
             "Active System User",
+            "Send System User Verification Email",
         ),
         "Brand" => array(
             "View Brand Summary",
@@ -137,6 +138,7 @@ function admin_has_any_permission_in_category($category)
             "View Customer",
             "Disable Customer",
             "Active Customer",
+            "Send Customer Verification Email",
         ),
         "Reports" => array(
             "View Sales Report",
