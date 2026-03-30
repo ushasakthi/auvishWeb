@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
 
                 if ($customer) {
                     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                    $update_stmt = $conn->prepare("UPDATE customer SET password = ?, reset_token_hash = NULL, reset_token_expires_at = NULL WHERE id = ?");
+                    $update_stmt = $conn->prepare("UPDATE customer SET password = ?, reset_token_hash = NULL, reset_token_expires_at = NULL, failed_login_attempts = 0 WHERE id = ?");
                     if ($update_stmt) {
                         $customer_id = (int)$customer["id"];
                         $update_stmt->bind_param("si", $hashed_password, $customer_id);

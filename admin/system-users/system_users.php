@@ -35,7 +35,7 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
 
     if ($toggle_id > 0 && $error_message === "") {
         $before_state = null;
-        $before_stmt = $conn->prepare("SELECT is_active FROM system_users WHERE id = ?");
+        $before_stmt = $conn->prepare("SELECT is_active, failed_login_attempts FROM system_users WHERE id = ?");
         if ($before_stmt) {
             $before_stmt->bind_param("i", $toggle_id);
             $before_stmt->execute();
@@ -47,9 +47,10 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
             $before_stmt->close();
         }
 
-        $toggle_stmt = $conn->prepare("UPDATE system_users SET is_active = ? WHERE id = ?");
+        $toggle_stmt = $conn->prepare("UPDATE system_users SET is_active = ?, failed_login_attempts = ? WHERE id = ?");
         if ($toggle_stmt) {
-            $toggle_stmt->bind_param("ii", $state, $toggle_id);
+            $failed_login_attempts = $state === 1 ? 0 : (int)($before_row["failed_login_attempts"] ?? 0);
+            $toggle_stmt->bind_param("iii", $state, $failed_login_attempts, $toggle_id);
             if ($toggle_stmt->execute()) {
                 $success_message = $state === 1 ? "User activated successfully." : "User disabled successfully.";
                 $from_text = $before_state === null ? "Unknown" : ($before_state === 1 ? "Active" : "Disabled");

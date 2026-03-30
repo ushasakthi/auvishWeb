@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($conn->connect_error) {
         die('Connection failed: ' . $conn->connect_error);
     }   
-    $stmt = $conn->prepare("SELECT id, email, password, first_name, last_name, is_active FROM customer WHERE email = ? LIMIT 1");
+    $stmt = $conn->prepare("SELECT id, email, password, first_name, last_name, is_active, failed_login_attempts FROM customer WHERE email = ? LIMIT 1");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -26,6 +26,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ((int) $customer['is_active'] !== 1) {
             $_SESSION['message'] = "<span style='color: red;'>Account disabled. Contact admin.</span>";
         } elseif (password_verify($password, $customer['password'])) {
+            $reset_attempts_stmt = $conn->prepare("UPDATE customer SET failed_login_attempts = 0 WHERE id = ?");
+            if ($reset_attempts_stmt) {
+                $customer_id = (int) $customer['id'];
+                $reset_attempts_stmt->bind_param("i", $customer_id);
+                $reset_attempts_stmt->execute();
+                $reset_attempts_stmt->close();
+            }
+
             $_SESSION['message'] = "<span style='color: green;'>Login successful!</span>";
             $_SESSION['logged_in'] = true;
             $_SESSION['customer_id'] = (int) $customer['id'];
@@ -35,7 +43,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: " . $redirect_target);
             exit();
         } else {
-            $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";
+            $failed_attempts = ((int) ($customer['failed_login_attempts'] ?? 0)) + 1;
+
+            if ($failed_attempts >= 3) {
+                $disable_stmt = $conn->prepare("UPDATE customer SET failed_login_attempts = ?, is_active = 0 WHERE id = ?");
+                if ($disable_stmt) {
+                    $customer_id = (int) $customer['id'];
+                    $disable_stmt->bind_param("ii", $failed_attempts, $customer_id);
+                    $disable_stmt->execute();
+                    $disable_stmt->close();
+                }
+                $_SESSION['message'] = "<span style='color: red;'>Account disabled after 3 failed login attempts. Contact admin.</span>";
+            } else {
+                $attempt_stmt = $conn->prepare("UPDATE customer SET failed_login_attempts = ? WHERE id = ?");
+                if ($attempt_stmt) {
+                    $customer_id = (int) $customer['id'];
+                    $attempt_stmt->bind_param("ii", $failed_attempts, $customer_id);
+                    $attempt_stmt->execute();
+                    $attempt_stmt->close();
+                }
+                $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";
+            }
         }
     } else {
         $_SESSION['message'] = "<span style='color: red;'>Incorrect email or password.</span>";

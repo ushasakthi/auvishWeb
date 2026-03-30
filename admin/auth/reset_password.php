@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
 
                 if ($user) {
                     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                    $update_stmt = $conn->prepare("UPDATE system_users SET password = ?, reset_token_hash = NULL, reset_token_expires_at = NULL WHERE id = ?");
+                    $update_stmt = $conn->prepare("UPDATE system_users SET password = ?, reset_token_hash = NULL, reset_token_expires_at = NULL, failed_login_attempts = 0 WHERE id = ?");
                     if ($update_stmt) {
                         $user_id = (int)$user["id"];
                         $update_stmt->bind_param("si", $hashed_password, $user_id);

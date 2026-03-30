@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "Database connection failed.";
             $message_class = "error";
         } else {
-            $stmt = $conn->prepare("SELECT id, role_id, email, password, first_name, last_name, is_active FROM system_users WHERE email = ? LIMIT 1");
+            $stmt = $conn->prepare("SELECT id, role_id, email, password, first_name, last_name, is_active, failed_login_attempts FROM system_users WHERE email = ? LIMIT 1");
             if ($stmt) {
                 $stmt->bind_param("s", $email);
                 $stmt->execute();
@@ -34,6 +34,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $message = "Account disabled. Contact admin";
                     $message_class = "error";
                 } elseif ($user && password_verify($password, $user["password"])) {
+                    $reset_attempts_stmt = $conn->prepare("UPDATE system_users SET failed_login_attempts = 0 WHERE id = ?");
+                    if ($reset_attempts_stmt) {
+                        $user_id = (int)$user["id"];
+                        $reset_attempts_stmt->bind_param("i", $user_id);
+                        $reset_attempts_stmt->execute();
+                        $reset_attempts_stmt->close();
+                    }
+
                     $_SESSION["admin_user_id"] = (int)$user["id"];
                     $_SESSION["admin_role_id"] = (int)$user["role_id"];
                     $_SESSION["admin_email"] = $user["email"];
@@ -41,7 +49,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     header("Location: ../dashboard/index.php");
                     exit;
                 } else {
-                    $message = "Invalid credentials.";
+                    if ($user) {
+                        $failed_attempts = ((int)($user["failed_login_attempts"] ?? 0)) + 1;
+
+                        if ($failed_attempts >= 3) {
+                            $disable_stmt = $conn->prepare("UPDATE system_users SET failed_login_attempts = ?, is_active = 0 WHERE id = ?");
+                            if ($disable_stmt) {
+                                $user_id = (int)$user["id"];
+                                $disable_stmt->bind_param("ii", $failed_attempts, $user_id);
+                                $disable_stmt->execute();
+                                $disable_stmt->close();
+                            }
+                            $message = "Account disabled after 3 failed login attempts. Contact admin.";
+                        } else {
+                            $attempt_stmt = $conn->prepare("UPDATE system_users SET failed_login_attempts = ? WHERE id = ?");
+                            if ($attempt_stmt) {
+                                $user_id = (int)$user["id"];
+                                $attempt_stmt->bind_param("ii", $failed_attempts, $user_id);
+                                $attempt_stmt->execute();
+                                $attempt_stmt->close();
+                            }
+                            $message = "Invalid credentials.";
+                        }
+                    } else {
+                        $message = "Invalid credentials.";
+                    }
+
                     $message_class = "error";
                 }
             } else {

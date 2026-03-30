@@ -40,7 +40,7 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     if ($toggle_id > 0) {
         $before_customer = null;
         $before_stmt = $conn->prepare(
-            "SELECT id, first_name, last_name, email, is_active
+            "SELECT id, first_name, last_name, email, is_active, failed_login_attempts
              FROM customer
              WHERE id = ?
              LIMIT 1"
@@ -54,9 +54,10 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
         }
 
         if ($before_customer) {
-            $toggle_stmt = $conn->prepare("UPDATE customer SET is_active = ? WHERE id = ?");
+            $toggle_stmt = $conn->prepare("UPDATE customer SET is_active = ?, failed_login_attempts = ? WHERE id = ?");
             if ($toggle_stmt) {
-                $toggle_stmt->bind_param("ii", $state, $toggle_id);
+                $failed_login_attempts = $state === 1 ? 0 : (int)($before_customer["failed_login_attempts"] ?? 0);
+                $toggle_stmt->bind_param("iii", $state, $failed_login_attempts, $toggle_id);
                 if ($toggle_stmt->execute()) {
                     $toggle_stmt->close();
                     $full_name = trim(($before_customer["first_name"] ?? "") . " " . ($before_customer["last_name"] ?? ""));
