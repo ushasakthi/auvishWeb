@@ -18,6 +18,7 @@ $can_order_menu = admin_has_any_permission_in_category("Orders");
 $can_return_menu = admin_has_any_permission_in_category("Returns");
 $can_inquiry_menu = admin_has_any_permission_in_category("Inquiry");
 $can_customer_menu = admin_has_any_permission_in_category("Customers");
+$can_reports_menu = admin_has_any_permission_in_category("Reports");
 
 $current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
 $is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
@@ -30,6 +31,7 @@ $is_order_menu = strpos($current_path, "/admin/orders/") !== false;
 $is_return_menu = strpos($current_path, "/admin/returns/") !== false;
 $is_inquiry_menu = strpos($current_path, "/admin/inquiry/") !== false;
 $is_customer_menu = strpos($current_path, "/admin/customers/") !== false;
+$is_reports_menu = strpos($current_path, "/admin/reports/") !== false;
 $is_my_profile_menu = strpos($current_path, "/admin/profile/") !== false;
 $admin_full_name = trim((string)($_SESSION["admin_name"] ?? ""));
 if ($admin_full_name === "") {
@@ -136,6 +138,49 @@ if ($admin_full_name === "") {
             cursor: not-allowed;
             background: #eee8e2 !important;
             color: #7e736b !important;
+        }
+
+        .nav-group-toggle {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .nav-group-toggle .nav-group-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-group-toggle .nav-group-caret {
+            margin-left: auto;
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.open .nav-group-toggle .nav-group-caret {
+            transform: rotate(180deg);
+        }
+
+        .nav-submenu {
+            list-style: none;
+            margin: 0.2rem 0 0.65rem;
+            padding-left: 1.1rem;
+            display: none;
+        }
+
+        .nav-item.open .nav-submenu {
+            display: block;
+        }
+
+        .nav-submenu .nav-link {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding-left: 0.85rem;
+            margin-bottom: 0.35rem;
         }
 
         .main-content {
@@ -323,6 +368,22 @@ if ($admin_full_name === "") {
                     <a class="nav-link <?php echo $is_customer_menu ? "active" : ""; ?>" href="../customers/customers.php"><i class="fas fa-user-friends"></i>Customers</a>
                 <?php else: ?>
                     <span class="nav-link disabled"><i class="fas fa-user-friends"></i>Customers</span>
+                <?php endif; ?>
+            </li>
+            <li class="nav-item <?php echo $is_reports_menu ? "open" : ""; ?>">
+                <?php if ($can_reports_menu): ?>
+                    <button type="button" class="nav-link nav-group-toggle <?php echo $is_reports_menu ? "active" : ""; ?>" data-nav-toggle="reports-submenu" aria-expanded="<?php echo $is_reports_menu ? "true" : "false"; ?>">
+                        <span class="nav-group-label"><i class="fas fa-chart-line"></i>Reports</span>
+                        <i class="fas fa-chevron-down nav-group-caret"></i>
+                    </button>
+                    <ul class="nav-submenu" id="reports-submenu">
+                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/sales_report.php") !== false ? "active" : ""; ?>" href="../reports/sales_report.php">Sales Report</a></li>
+                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/order_report.php") !== false ? "active" : ""; ?>" href="../reports/order_report.php">Order Report</a></li>
+                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/inventory_report.php") !== false ? "active" : ""; ?>" href="../reports/inventory_report.php">Inventory / Stock Report</a></li>
+                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/customer_report.php") !== false ? "active" : ""; ?>" href="../reports/customer_report.php">Customer Report</a></li>
+                    </ul>
+                <?php else: ?>
+                    <span class="nav-link disabled"><i class="fas fa-chart-line"></i>Reports</span>
                 <?php endif; ?>
             </li>
              <li class="nav-item">

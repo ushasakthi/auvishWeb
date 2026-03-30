@@ -33,6 +33,21 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    var navToggles = document.querySelectorAll('[data-nav-toggle]');
+    navToggles.forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            var parentItem = toggle.closest('.nav-item');
+            var submenuId = toggle.getAttribute('data-nav-toggle');
+            var submenu = submenuId ? document.getElementById(submenuId) : null;
+            if (!parentItem || !submenu) {
+                return;
+            }
+
+            var isOpen = parentItem.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
 });
 </script>
 </body>

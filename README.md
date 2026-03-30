@@ -43,7 +43,10 @@ After creating the tables, run these records if you want a basic admin role and 
 
 ```sql
 INSERT INTO user_roles (id, role_name)
-VALUES (1, 'New');
+VALUES (1, 'Admin');
+
+INSERT INTO user_roles (id, role_name)
+VALUES (2, 'Support Staff');
 
 INSERT INTO system_users (
     id,
@@ -62,7 +65,7 @@ INSERT INTO system_users (
     1,
     'admin@gmail.com',
     '$2y$10$JLmnrz5.jBkRWGNcUl7wMOkmtH0fiY8QG9CLH5AApDM9JsuOKCaJG',
-    'Demo',
+    'Super',
     'Admin',
     NULL,
     1,

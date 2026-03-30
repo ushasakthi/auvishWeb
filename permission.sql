@@ -79,38 +79,16 @@ ON DUPLICATE KEY UPDATE
 perm_name = VALUES(perm_name),
 perm_category = VALUES(perm_category);
 
--- Assign ALL User Roles + System Users permissions to a role (change role_id)
-INSERT INTO role_permission (role_id, permission_id)
-SELECT 1 AS role_id, p.id
-FROM permission p
-WHERE p.perm_name IN (
-  'Add User Role',
-  'Edit User Role',
-  'Delete User Role',
-  'View User Role',
-  'User Role Summary',
-  'View System Summary',
-  'Create System User',
-  'Edit System User',
-  'View System User',
-  'Disable System User',
-  'Active System User',
-  'View Brand Summary',
-  'Add Brand',
-  'Edit Brand',
-  'Disable Brand',
-  'Active Brand',
-  'View Customer Summary',
-  'View Customer',
-  'Disable Customer',
-  'Active Customer'
-)
-AND NOT EXISTS (
-  SELECT 1
-  FROM role_permission rp
-  WHERE rp.role_id = 1
-    AND rp.permission_id = p.id
-);
+INSERT INTO permission (id,perm_name,perm_category) VALUES
+(42,'View Sales Report','Reports'),
+(43,'View Order Report','Reports'),
+(44,'View Inventory Report','Reports'),
+(45,'View Customer Report','Reports')
+ON DUPLICATE KEY UPDATE
+perm_name = VALUES(perm_name),
+perm_category = VALUES(perm_category);
+
+
 
 -- Assign ALL permissions to the role currently used by system user 1
 -- Note: permissions are role-based, so this grants them to every user with the same role.
@@ -126,3 +104,34 @@ WHERE su.id = 1
     WHERE rp.role_id = su.role_id
       AND rp.permission_id = p.id
   );
+
+
+-- Assign key admin permissions to role 2 (Support Staff)
+INSERT INTO role_permission (role_id, permission_id)
+SELECT 2 AS role_id, p.id
+FROM permission p
+WHERE p.perm_name IN (
+  'View Brand Summary',
+  'View Category Summary',
+  'View Product Summary',
+  'View Product',
+  'Edit Product',
+  'View Order Summary',
+  'View Order',
+  'Update Order Status',
+  'View Return Request Summary',
+  'View Return Request',
+  'Update Return Request Status',
+  'View Support Inquiry Summary',
+  'View Support Inquiry',
+  'Update Support Inquiry',
+  'View Customer Summary',
+  'View Customer',
+  'View Customer Report'
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM role_permission rp
+  WHERE rp.role_id = 2
+    AND rp.permission_id = p.id
+);

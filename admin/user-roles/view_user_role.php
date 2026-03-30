@@ -56,6 +56,10 @@ $managed_permissions = array(
     "View Customer",
     "Disable Customer",
     "Active Customer",
+    "View Sales Report",
+    "View Order Report",
+    "View Inventory Report",
+    "View Customer Report",
 );
 
 $updated_message = "";

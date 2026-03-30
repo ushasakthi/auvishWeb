@@ -130,6 +130,12 @@ function admin_has_any_permission_in_category($category)
             "Disable Customer",
             "Active Customer",
         ),
+        "Reports" => array(
+            "View Sales Report",
+            "View Order Report",
+            "View Inventory Report",
+            "View Customer Report",
+        ),
     );
 
     if (!isset($category_permissions[$category])) {
