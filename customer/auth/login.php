@@ -1,10 +1,45 @@
 <?php
 session_start();
 
-$redirect_target = trim((string) ($_GET['redirect'] ?? $_POST['redirect'] ?? ''));
-if ($redirect_target === '' || strpos($redirect_target, '/customer/') === false) {
-    $redirect_target = '../home-page/Home.php';
+function customer_safe_redirect_target($target): string
+{
+    $target = trim((string) $target);
+    if ($target === '') {
+        return '../home-page/Home.php';
+    }
+
+    $parts = parse_url($target);
+    if ($parts === false || isset($parts['scheme']) || isset($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+        return '../home-page/Home.php';
+    }
+
+    $path = (string) ($parts['path'] ?? '');
+    $allowedPrefixes = array(
+        '/auvishWeb/customer/',
+        '/customer/',
+        '../',
+        './',
+    );
+
+    $isAllowed = false;
+    foreach ($allowedPrefixes as $prefix) {
+        if ($path !== '' && strpos($path, $prefix) === 0) {
+            $isAllowed = true;
+            break;
+        }
+    }
+
+    if ($isAllowed && strpos($path, '../') === 0) {
+        $remainingPath = substr($path, 3);
+        if ($remainingPath === '' || strpos($remainingPath, '..') !== false) {
+            return '../home-page/Home.php';
+        }
+    }
+
+    return $isAllowed ? $target : '../home-page/Home.php';
 }
+
+$redirect_target = customer_safe_redirect_target($_GET['redirect'] ?? $_POST['redirect'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');

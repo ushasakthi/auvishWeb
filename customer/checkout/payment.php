@@ -4,11 +4,6 @@ require_once __DIR__ . '/../auth/mailhog_mailer.php';
 require_once __DIR__ . '/order_notifications.php';
 require_once __DIR__ . '/../products/promotion_pricing.php';
 
-if (empty($_SESSION['logged_in']) || empty($_SESSION['customer_id'])) {
-    header('Location: ../auth/login.php?redirect=' . rawurlencode($_SERVER['REQUEST_URI'] ?? '/customer/checkout/payment.php'));
-    exit();
-}
-
 $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
@@ -81,6 +76,37 @@ function payhereHash(string $merchantId, string $orderCode, string $amount, stri
 {
     $secretMd5 = strtoupper(md5($merchantSecret));
     return strtoupper(md5($merchantId . $orderCode . $amount . $currency . $secretMd5));
+}
+
+function payhereNotifySignature(
+    string $merchantId,
+    string $orderCode,
+    string $amount,
+    string $currency,
+    string $statusCode,
+    string $merchantSecret
+): string {
+    $secretMd5 = strtoupper(md5($merchantSecret));
+    return strtoupper(md5($merchantId . $orderCode . $amount . $currency . $statusCode . $secretMd5));
+}
+
+function payhereStatusToPaymentState(string $statusCode): ?array
+{
+    if ($statusCode === '2') {
+        return [
+            'payment_status' => 'SUCCESS',
+            'order_status' => 'PROCESSING',
+        ];
+    }
+
+    if ($statusCode === '-2') {
+        return [
+            'payment_status' => 'FAILED',
+            'order_status' => 'CANCELLED',
+        ];
+    }
+
+    return null;
 }
 
 function resolveProductId(mysqli $conn, array $item): int
@@ -373,6 +399,99 @@ function updateOrderPaymentStatus(
     $stmt->close();
 }
 
+function handlePayHereNotify(mysqli $conn): void
+{
+    $merchantId = trim((string) ($_POST['merchant_id'] ?? ''));
+    $orderCode = trim((string) ($_POST['order_id'] ?? ''));
+    $amount = trim((string) ($_POST['payhere_amount'] ?? ''));
+    $currency = trim((string) ($_POST['payhere_currency'] ?? ''));
+    $statusCode = trim((string) ($_POST['status_code'] ?? ''));
+    $signature = strtoupper(trim((string) ($_POST['md5sig'] ?? '')));
+    $gatewayRef = trim((string) ($_POST['payment_id'] ?? ''));
+
+    if (
+        $merchantId === ''
+        || $orderCode === ''
+        || $amount === ''
+        || $currency === ''
+        || $statusCode === ''
+        || $signature === ''
+        || PAYHERE_MERCHANT_ID === ''
+        || PAYHERE_MERCHANT_SECRET === ''
+    ) {
+        http_response_code(400);
+        echo 'Invalid notify payload';
+        exit();
+    }
+
+    if (!hash_equals(PAYHERE_MERCHANT_ID, $merchantId)) {
+        http_response_code(403);
+        echo 'Merchant mismatch';
+        exit();
+    }
+
+    $expectedSignature = payhereNotifySignature(
+        $merchantId,
+        $orderCode,
+        $amount,
+        $currency,
+        $statusCode,
+        PAYHERE_MERCHANT_SECRET
+    );
+
+    if (!hash_equals($expectedSignature, $signature)) {
+        http_response_code(403);
+        echo 'Signature mismatch';
+        exit();
+    }
+
+    $state = payhereStatusToPaymentState($statusCode);
+    if ($state === null) {
+        echo 'OK';
+        exit();
+    }
+
+    $existingOrder = fetchOrderByCode($conn, $orderCode);
+    if (!$existingOrder) {
+        http_response_code(404);
+        echo 'Order not found';
+        exit();
+    }
+
+    $currentPaymentStatus = strtoupper((string) ($existingOrder['payment_status'] ?? 'PENDING'));
+    if ($currentPaymentStatus === 'SUCCESS' && $state['payment_status'] === 'SUCCESS') {
+        echo 'OK';
+        exit();
+    }
+
+    $paidAmount = (float) ($existingOrder['total_amount'] ?? 0);
+    if (is_numeric($amount)) {
+        $paidAmount = (float) $amount;
+    }
+
+    $paidAt = $state['payment_status'] === 'SUCCESS' ? date('Y-m-d H:i:s') : null;
+
+    updateOrderPaymentStatus(
+        $conn,
+        $orderCode,
+        $state['payment_status'],
+        $state['order_status'],
+        'CARD',
+        $gatewayRef !== '' ? $gatewayRef : null,
+        $paidAmount,
+        $paidAt
+    );
+
+    if ($state['payment_status'] === 'SUCCESS' && $currentPaymentStatus !== 'SUCCESS') {
+        if (!send_order_payment_notification($conn, $orderCode)) {
+            error_log('Payment notification email failed for order ' . $orderCode);
+        }
+    }
+
+    echo 'OK';
+    exit();
+}
+
 function clearCheckoutSession(): void
 {
     unset($_SESSION['cart'], $_SESSION['checkout_subtotal'], $_SESSION['checkout_discount_amount'], $_SESSION['checkout_total'], $_SESSION['pending_order_code']);
@@ -386,6 +505,15 @@ function redirectToOrderDetails(string $orderCode, string $paymentFlow = ''): vo
     }
 
     header('Location: ' . $location);
+    exit();
+}
+
+if (($_GET['payhere'] ?? '') === 'notify' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    handlePayHereNotify($conn);
+}
+
+if (empty($_SESSION['logged_in']) || empty($_SESSION['customer_id'])) {
+    header('Location: ../auth/login.php?redirect=' . rawurlencode($_SERVER['REQUEST_URI'] ?? '/customer/checkout/payment.php'));
     exit();
 }
 
@@ -415,24 +543,6 @@ if ($flow === 'return') {
     $returnedOrder = $orderCode !== '' ? fetchOrderByCode($conn, $orderCode) : null;
 
     if ($returnedOrder) {
-        if (strtoupper((string) ($returnedOrder['payment_status'] ?? 'PENDING')) === 'PENDING') {
-            $paidAt = date('Y-m-d H:i:s');
-            updateOrderPaymentStatus(
-                $conn,
-                $orderCode,
-                'SUCCESS',
-                'PROCESSING',
-                'CARD',
-                'LOCAL-RETURN',
-                (float) ($returnedOrder['total_amount'] ?? 0),
-                $paidAt
-            );
-            if (!send_order_payment_notification($conn, $orderCode)) {
-                error_log('Payment notification email failed for order ' . $orderCode);
-            }
-            $returnedOrder = fetchOrderByCode($conn, $orderCode);
-        }
-
         $status = strtoupper((string) ($returnedOrder['payment_status'] ?? 'PENDING'));
         if ($status === 'SUCCESS') {
             clearCheckoutSession();

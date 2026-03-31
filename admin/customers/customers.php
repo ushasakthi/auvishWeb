@@ -3,6 +3,7 @@ require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
 require_once __DIR__ . "/../auth/mailhog_mailer.php";
 require_once __DIR__ . "/../../shared/account_verification.php";
+require_once __DIR__ . "/../../shared/csrf.php";
 admin_require_permission("View Customer Summary");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -29,9 +30,14 @@ if (isset($_GET["error"])) {
     }
 }
 
-if (isset($_GET["toggle_id"], $_GET["state"])) {
-    $toggle_id = (int)$_GET["toggle_id"];
-    $state = (int)$_GET["state"] === 1 ? 1 : 0;
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["toggle_id"], $_POST["state"])) {
+    if (!csrf_is_valid($_POST["csrf_token"] ?? null)) {
+        header("Location: customers.php?error=toggle_failed");
+        exit;
+    }
+
+    $toggle_id = (int)($_POST["toggle_id"] ?? 0);
+    $state = (int)($_POST["state"] ?? 0) === 1 ? 1 : 0;
     $toggle_permission = $state === 1 ? "Active Customer" : "Disable Customer";
 
     if (!admin_has_permission($toggle_permission)) {
@@ -83,10 +89,14 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     exit;
 }
 
-if (isset($_GET["resend_verification_id"])) {
-    $customer_id = (int) $_GET["resend_verification_id"];
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["resend_verification_id"])) {
+    if (!csrf_is_valid($_POST["csrf_token"] ?? null)) {
+        $error_message = "Security validation failed. Please try again.";
+    }
 
-    if (!admin_has_permission("Send Customer Verification Email")) {
+    $customer_id = (int) ($_POST["resend_verification_id"] ?? 0);
+
+    if ($error_message === "" && !admin_has_permission("Send Customer Verification Email")) {
         $error_message = "You do not have permission for this action.";
     } elseif ($customer_id <= 0) {
         $error_message = "Invalid customer selected.";
@@ -184,6 +194,9 @@ include("../layout/header.php");
   .sub-text { color: var(--muted); font-size: 0.88rem; }
   .action-link { color: var(--brand); font-weight: 700; text-decoration: none; margin-right: 0.65rem; white-space: nowrap; }
   .action-link:hover { text-decoration: underline; }
+  .action-form { display: inline; margin: 0; }
+  .action-button { border: 0; background: none; color: var(--brand); font-weight: 700; text-decoration: none; margin-right: 0.65rem; white-space: nowrap; cursor: pointer; padding: 0; font: inherit; }
+  .action-button:hover { text-decoration: underline; }
   .empty-state { text-align: center; padding: 1rem; color: var(--muted); font-weight: 700; }
 </style>
 
@@ -255,10 +268,19 @@ include("../layout/header.php");
                 <a class="action-link" href="view_customer.php?id=<?php echo (int)$customer["id"]; ?>">View</a>
               <?php endif; ?>
               <?php if (($toggle_state === 0 && admin_has_permission("Disable Customer")) || ($toggle_state === 1 && admin_has_permission("Active Customer"))): ?>
-                <a class="action-link" href="customers.php?toggle_id=<?php echo (int)$customer["id"]; ?>&state=<?php echo $toggle_state; ?>"><?php echo $toggle_text; ?></a>
+                <form class="action-form" method="POST">
+                  <?php echo csrf_input(); ?>
+                  <input type="hidden" name="toggle_id" value="<?php echo (int)$customer["id"]; ?>">
+                  <input type="hidden" name="state" value="<?php echo $toggle_state; ?>">
+                  <button class="action-button" type="submit"><?php echo $toggle_text; ?></button>
+                </form>
               <?php endif; ?>
               <?php if ($can_resend_verification && admin_has_permission("Send Customer Verification Email")): ?>
-                <a class="action-link" href="customers.php?resend_verification_id=<?php echo (int)$customer["id"]; ?>">Send Verification</a>
+                <form class="action-form" method="POST">
+                  <?php echo csrf_input(); ?>
+                  <input type="hidden" name="resend_verification_id" value="<?php echo (int)$customer["id"]; ?>">
+                  <button class="action-button" type="submit">Send Verification</button>
+                </form>
               <?php endif; ?>
               <?php if (!admin_has_permission("View Customer") && !(($toggle_state === 0 && admin_has_permission("Disable Customer")) || ($toggle_state === 1 && admin_has_permission("Active Customer"))) && !($can_resend_verification && admin_has_permission("Send Customer Verification Email"))): ?>-<?php endif; ?>
             </td>

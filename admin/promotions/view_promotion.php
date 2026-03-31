@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
 require_once __DIR__ . "/promotion_helpers.php";
+require_once __DIR__ . "/../../shared/csrf.php";
 admin_require_permission("View Promotion");
 
 $conn = new mysqli("localhost", "root", "", "auvishWeb");
@@ -32,13 +33,18 @@ if (isset($_GET["error"])) {
     }
 }
 
-if (isset($_GET["remove_product_id"])) {
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["remove_product_id"])) {
+    if (!csrf_is_valid($_POST["csrf_token"] ?? null)) {
+        header("Location: view_promotion.php?id={$id}&error=remove_failed");
+        exit;
+    }
+
     if (!admin_has_permission("Edit Promotion")) {
         header("Location: view_promotion.php?id={$id}&error=no_permission");
         exit;
     }
 
-    $remove_product_id = (int)$_GET["remove_product_id"];
+    $remove_product_id = (int)$_POST["remove_product_id"];
     if ($remove_product_id > 0) {
         $count_stmt = $conn->prepare("SELECT COUNT(*) AS total_count FROM promotion_product WHERE promotion_id = ?");
         $assignment_count = 0;
@@ -163,6 +169,9 @@ include("../layout/header.php");
   .status-pending { color: #9a6800; background: #fff2d9; }
   .action-link { color: var(--brand); font-weight: 700; text-decoration: none; margin-right: 0.8rem; }
   .action-link:hover { text-decoration: underline; }
+  .action-form { display: inline; margin: 0; }
+  .action-button { border: 0; background: none; color: var(--brand); font-weight: 700; text-decoration: none; cursor: pointer; padding: 0; font: inherit; }
+  .action-button:hover { text-decoration: underline; }
   .product-table { width: 100%; border-collapse: collapse; }
   .product-table th, .product-table td { padding: 0.8rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); font-size: 0.92rem; vertical-align: middle; }
   .product-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: #fbf7f2; }
@@ -232,7 +241,11 @@ include("../layout/header.php");
               <td><span class="status-pill <?php echo (int)$product["is_active"] === 1 ? "status-on" : "status-off"; ?>"><?php echo (int)$product["is_active"] === 1 ? "Active" : "Disabled"; ?></span></td>
               <td>
                 <?php if (admin_has_permission("Edit Promotion") && count($assigned_products) > 1): ?>
-                  <a class="action-link" href="view_promotion.php?id=<?php echo (int)$promotion["id"]; ?>&remove_product_id=<?php echo (int)$product["id"]; ?>">Remove</a>
+                  <form class="action-form" method="POST">
+                    <?php echo csrf_input(); ?>
+                    <input type="hidden" name="remove_product_id" value="<?php echo (int)$product["id"]; ?>">
+                    <button class="action-button" type="submit">Remove</button>
+                  </form>
                 <?php else: ?>
                   -
                 <?php endif; ?>

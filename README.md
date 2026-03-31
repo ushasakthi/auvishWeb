@@ -57,11 +57,15 @@ INSERT INTO system_users (
     last_name,
     phone,
     is_active,
+    failed_login_attempts,
     created_at,
+    email_verified_at,
+    email_verification_token_hash,
+    email_verification_expires_at,
     reset_token_hash,
     reset_token_expires_at
 ) VALUES (
-    3,
+    1,
     1,
     'admin@gmail.com',
     '$2y$10$JLmnrz5.jBkRWGNcUl7wMOkmtH0fiY8QG9CLH5AApDM9JsuOKCaJG',
@@ -69,7 +73,11 @@ INSERT INTO system_users (
     'Admin',
     NULL,
     1,
+    0,
     CURRENT_TIMESTAMP(),
+    CURRENT_TIMESTAMP(),
+    NULL,
+    NULL,
     NULL,
     NULL
 );

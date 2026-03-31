@@ -3,6 +3,7 @@ require_once __DIR__ . "/../auth/permission.php";
 require_once __DIR__ . "/../auth/activity_log.php";
 require_once __DIR__ . "/mailhog_mailer.php";
 require_once __DIR__ . "/../../shared/account_verification.php";
+require_once __DIR__ . "/../../shared/csrf.php";
 admin_require_any_permission(array("View System Summary", "View System Users"), "You do not have permission: View System Summary");
 
 include("../layout/header.php");
@@ -26,12 +27,16 @@ if (isset($_GET["created"]) && (int)$_GET["created"] === 1) {
     }
 }
 
-if (isset($_GET["toggle_id"], $_GET["state"])) {
-    $toggle_id = (int)$_GET["toggle_id"];
-    $state = (int)$_GET["state"] === 1 ? 1 : 0;
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["toggle_id"], $_POST["state"])) {
+    if (!csrf_is_valid($_POST["csrf_token"] ?? null)) {
+        $error_message = "Security validation failed. Please try again.";
+    }
+
+    $toggle_id = (int)($_POST["toggle_id"] ?? 0);
+    $state = (int)($_POST["state"] ?? 0) === 1 ? 1 : 0;
     $toggle_permission = $state === 1 ? "Active System User" : "Disable System User";
 
-    if (!admin_has_permission($toggle_permission)) {
+    if ($error_message === "" && !admin_has_permission($toggle_permission)) {
         $error_message = "You do not have permission for this action.";
     }
 
@@ -68,10 +73,14 @@ if (isset($_GET["toggle_id"], $_GET["state"])) {
     }
 }
 
-if (isset($_GET["resend_verification_id"])) {
-    $user_id = (int) $_GET["resend_verification_id"];
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["resend_verification_id"])) {
+    if (!csrf_is_valid($_POST["csrf_token"] ?? null)) {
+        $error_message = "Security validation failed. Please try again.";
+    }
 
-    if (!admin_has_permission("Send System User Verification Email")) {
+    $user_id = (int) ($_POST["resend_verification_id"] ?? 0);
+
+    if ($error_message === "" && !admin_has_permission("Send System User Verification Email")) {
         $error_message = "You do not have permission for this action.";
     } elseif ($user_id <= 0) {
         $error_message = "Invalid system user selected.";
@@ -256,6 +265,28 @@ $users_result = $conn->query(
     text-decoration: underline;
   }
 
+  .action-form {
+    display: inline;
+    margin: 0;
+  }
+
+  .action-button {
+    border: 0;
+    background: none;
+    color: var(--brand);
+    font-weight: 700;
+    text-decoration: none;
+    margin-right: 0.65rem;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+  }
+
+  .action-button:hover {
+    text-decoration: underline;
+  }
+
   .empty-state {
     text-align: center;
     padding: 1rem;
@@ -325,12 +356,19 @@ $users_result = $conn->query(
                 <a class="action-link" href="edit_system_user.php?id=<?php echo (int)$user["id"]; ?>">Edit</a>
               <?php endif; ?>
               <?php if (($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User"))): ?>
-                <a class="action-link" href="system_users.php?toggle_id=<?php echo (int)$user["id"]; ?>&state=<?php echo $toggle_state; ?>">
-                  <?php echo $toggle_text; ?>
-                </a>
+                <form class="action-form" method="POST">
+                  <?php echo csrf_input(); ?>
+                  <input type="hidden" name="toggle_id" value="<?php echo (int)$user["id"]; ?>">
+                  <input type="hidden" name="state" value="<?php echo $toggle_state; ?>">
+                  <button class="action-button" type="submit"><?php echo $toggle_text; ?></button>
+                </form>
               <?php endif; ?>
               <?php if ($can_resend_verification && admin_has_permission("Send System User Verification Email")): ?>
-                <a class="action-link" href="system_users.php?resend_verification_id=<?php echo (int)$user["id"]; ?>">Send Verification</a>
+                <form class="action-form" method="POST">
+                  <?php echo csrf_input(); ?>
+                  <input type="hidden" name="resend_verification_id" value="<?php echo (int)$user["id"]; ?>">
+                  <button class="action-button" type="submit">Send Verification</button>
+                </form>
               <?php endif; ?>
               <?php if (!admin_has_permission("View System User") && !admin_has_permission("Edit System User") && !(($toggle_state === 0 && admin_has_permission("Disable System User")) || ($toggle_state === 1 && admin_has_permission("Active System User"))) && !($can_resend_verification && admin_has_permission("Send System User Verification Email"))): ?>
                 -
