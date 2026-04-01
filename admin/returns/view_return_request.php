@@ -176,6 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["return_status"])) {
             $refund_stmt = $conn->prepare(
                 "SELECT
                     rr.id,
+                    rr.is_damaged,
                     oi.order_id,
                     oi.product_id,
                     oi.quantity,
@@ -242,13 +243,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["return_status"])) {
                 }
             }
 
-            restock_return_variant(
-                $conn,
-                (int)$refund_context["product_id"],
-                (string)($refund_context["size"] ?? ""),
-                (string)($refund_context["color"] ?? ""),
-                (int)($refund_context["quantity"] ?? 0)
-            );
+            if ((int)($refund_context["is_damaged"] ?? 0) !== 1) {
+                restock_return_variant(
+                    $conn,
+                    (int)$refund_context["product_id"],
+                    (string)($refund_context["size"] ?? ""),
+                    (string)($refund_context["color"] ?? ""),
+                    (int)($refund_context["quantity"] ?? 0)
+                );
+            }
         }
 
         $conn->commit();
@@ -791,6 +794,10 @@ include("../layout/header.php");
           <div class="info-row">
             <div class="info-label">Request Type</div>
             <div class="info-value"><?php echo h($request["type"]); ?></div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Damaged Item</div>
+            <div class="info-value"><?php echo (int)($request["is_damaged"] ?? 0) === 1 ? "Yes" : "No"; ?></div>
           </div>
           <div class="info-row">
             <div class="info-label">Request Status</div>

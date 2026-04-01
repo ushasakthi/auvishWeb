@@ -11,6 +11,7 @@ if ($conn->connect_error) {
 
 $payhereConfig = require __DIR__ . '/payhere_sandbox_config.php';
 
+define('PAYHERE_ENVIRONMENT', strtoupper((string) ($payhereConfig['environment'] ?? 'SANDBOX')));
 define('PAYHERE_SANDBOX_URL', (string) ($payhereConfig['payment_url'] ?? 'https://sandbox.payhere.lk/pay/checkout'));
 define('PAYHERE_MERCHANT_ID', (string) ($payhereConfig['merchant_id'] ?? ''));
 define('PAYHERE_MERCHANT_SECRET', (string) ($payhereConfig['secret_key'] ?? ''));
@@ -544,6 +545,37 @@ if ($flow === 'return') {
 
     if ($returnedOrder) {
         $status = strtoupper((string) ($returnedOrder['payment_status'] ?? 'PENDING'));
+        $pendingOrderCode = trim((string) ($_SESSION['pending_order_code'] ?? ''));
+
+        // Local sandbox fallback: localhost cannot receive PayHere server callbacks,
+        // so treat the successful browser return as paid for the same in-session order.
+        if (
+            PAYHERE_ENVIRONMENT === 'SANDBOX'
+            && $status === 'PENDING'
+            && $pendingOrderCode !== ''
+            && hash_equals($pendingOrderCode, $orderCode)
+        ) {
+            $paidAt = date('Y-m-d H:i:s');
+            $gatewayRef = trim((string) ($returnedOrder['gateway_ref'] ?? ''));
+            updateOrderPaymentStatus(
+                $conn,
+                $orderCode,
+                'SUCCESS',
+                'PROCESSING',
+                'CARD',
+                $gatewayRef !== '' ? $gatewayRef : 'SANDBOX-RETURN',
+                (float) ($returnedOrder['total_amount'] ?? 0),
+                $paidAt
+            );
+
+            if (!send_order_payment_notification($conn, $orderCode)) {
+                error_log('Payment notification email failed for order ' . $orderCode);
+            }
+
+            clearCheckoutSession();
+            redirectToOrderDetails($orderCode, 'return');
+        }
+
         if ($status === 'SUCCESS') {
             clearCheckoutSession();
             redirectToOrderDetails($orderCode, 'return');

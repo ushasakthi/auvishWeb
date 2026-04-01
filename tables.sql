@@ -185,6 +185,7 @@ CREATE TABLE return_request (
     order_item_id INT NOT NULL,    
     customer_id INT NOT NULL,    
     type ENUM('RETURN','EXCHANGE') NOT NULL,    
+    is_damaged BOOLEAN NOT NULL DEFAULT FALSE,
     reason TEXT,    
     status ENUM('REQUESTED','APPROVED','REJECTED','PICKED_UP','REFUNDED','EXCHANGED') NOT NULL DEFAULT 'REQUESTED',    
     requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,    

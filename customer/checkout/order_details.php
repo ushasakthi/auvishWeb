@@ -92,6 +92,7 @@ if ($orderCode !== '') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_return_request'])) {
     $orderItemId = (int) ($_POST['order_item_id'] ?? 0);
     $reason = trim((string) ($_POST['reason'] ?? ''));
+    $isDamaged = (int) ($_POST['is_damaged'] ?? 0) === 1 ? 1 : 0;
 
     if (!$order) {
         $message = 'Order details could not be found.';
@@ -144,10 +145,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_return_request
                 $type = 'RETURN';
                 $status = 'REQUESTED';
                 $stmt = $conn->prepare(
-                    'INSERT INTO return_request (order_item_id, customer_id, type, reason, status)
-                     VALUES (?, ?, ?, ?, ?)'
+                    'INSERT INTO return_request (order_item_id, customer_id, type, is_damaged, reason, status)
+                     VALUES (?, ?, ?, ?, ?, ?)'
                 );
-                $stmt->bind_param('iisss', $orderItemId, $customerId, $type, $reason, $status);
+                $stmt->bind_param('iisiss', $orderItemId, $customerId, $type, $isDamaged, $reason, $status);
                 $ok = $stmt->execute();
                 $returnRequestId = (int) $conn->insert_id;
                 $stmt->close();
@@ -285,7 +286,7 @@ if ($order) {
     $stmt->close();
 
     $stmt = $conn->prepare(
-        'SELECT rr.id, rr.order_item_id, rr.status, rr.reason, rr.requested_at, rr.resolved_at
+        'SELECT rr.id, rr.order_item_id, rr.status, rr.is_damaged, rr.reason, rr.requested_at, rr.resolved_at
          FROM return_request rr
          INNER JOIN order_item oi ON oi.order_item_id = rr.order_item_id
          WHERE rr.customer_id = ? AND oi.order_id = ?
@@ -609,6 +610,58 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
     .return-form {
       display: grid;
       gap: 0.55rem;
+    }
+
+    .return-form label {
+      font-weight: 700;
+      color: #3f342d;
+      font-size: 0.93rem;
+    }
+
+    .damage-select-wrap {
+      position: relative;
+    }
+
+    .damage-select-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0.9rem;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid #7c6253;
+      border-bottom: 2px solid #7c6253;
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .damage-select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 2.8rem 0.75rem 0.9rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #2f2621;
+      background: linear-gradient(180deg, #fffdfa 0%, #fff7f1 100%);
+      outline: none;
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .damage-select:focus {
+      border-color: rgba(159, 61, 42, 0.55);
+      box-shadow: 0 0 0 4px rgba(159, 61, 42, 0.14);
+    }
+
+    .damage-hint {
+      margin-top: -0.12rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.45;
     }
 
     .return-form textarea {
@@ -1015,6 +1068,9 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
                           <div class="item-meta" style="margin-top:0.45rem;">
                             Requested: <?php echo h($returnRequest['requested_at']); ?>
                           </div>
+                          <div class="item-meta" style="margin-top:0.25rem;">
+                            Damaged Item: <?php echo (int) ($returnRequest['is_damaged'] ?? 0) === 1 ? 'Yes' : 'No'; ?>
+                          </div>
                         </div>
                       <?php elseif ($hasPromotion): ?>
                         <div class="return-status-box">
@@ -1026,6 +1082,14 @@ $grand_total_amount = (float) ($order['total_amount'] ?? 0);
                       <?php else: ?>
                         <form class="return-form" method="post" action="order_details.php?order_code=<?php echo rawurlencode($order['order_code']); ?>">
                           <input type="hidden" name="order_item_id" value="<?php echo (int) $item['order_item_id']; ?>">
+                          <label for="is_damaged_<?php echo (int) $item['order_item_id']; ?>">Damaged Item</label>
+                          <div class="damage-select-wrap">
+                            <select class="damage-select" name="is_damaged" id="is_damaged_<?php echo (int) $item['order_item_id']; ?>">
+                              <option value="0">No, item is in good condition</option>
+                              <option value="1">Yes, item is damaged</option>
+                            </select>
+                          </div>
+                          <div class="damage-hint">Damaged refunded items will not be added back to stock.</div>
                           <textarea name="reason" placeholder="Reason for return request (optional)"></textarea>
                           <button type="submit" name="submit_return_request" class="return-btn">Request Return</button>
                         </form>
