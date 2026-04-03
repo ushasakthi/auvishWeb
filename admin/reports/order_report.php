@@ -67,6 +67,7 @@ $status_sql = "
     ) r ON r.order_id = o.order_id
     WHERE 1 = 1 {$filter_sql}
     GROUP BY o.order_status
+    HAVING total_value > 0
     ORDER BY total_orders DESC, o.order_status ASC
 ";
 $status_stmt = $conn->prepare($status_sql);
@@ -101,6 +102,7 @@ $recent_orders_sql = "
         GROUP BY oi.order_id
     ) r ON r.order_id = o.order_id
     WHERE 1 = 1 {$filter_sql}
+      AND (o.total_amount - COALESCE(r.refunded_amount, 0)) > 0
     ORDER BY o.order_id DESC
     LIMIT 10
 ";

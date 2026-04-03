@@ -122,18 +122,16 @@ $top_customers_sql = "
         COUNT(o.order_id) AS total_orders,
         COALESCE(SUM(o.total_amount), 0) AS total_spend
     FROM customer c
-    LEFT JOIN orders o ON o.customer_id = c.id {$order_filter_sql}
-    WHERE 1 = 1 {$customer_filter_sql}
+    INNER JOIN orders o ON o.customer_id = c.id
+    WHERE 1 = 1 {$order_filter_sql}
     GROUP BY c.id, c.first_name, c.last_name, c.email
     ORDER BY total_orders DESC, total_spend DESC, c.first_name ASC
     LIMIT 10
 ";
 $top_customers_stmt = $conn->prepare($top_customers_sql);
 if ($top_customers_stmt) {
-    $combined_types = $order_filter_types . $customer_filter_types;
-    $combined_values = array_merge($order_filter_values, $customer_filter_values);
-    if (!empty($combined_values)) {
-        $top_customers_stmt->bind_param($combined_types, ...$combined_values);
+    if (!empty($order_filter_values)) {
+        $top_customers_stmt->bind_param($order_filter_types, ...$order_filter_values);
     }
     $top_customers_stmt->execute();
     $top_customers_result = $top_customers_stmt->get_result();

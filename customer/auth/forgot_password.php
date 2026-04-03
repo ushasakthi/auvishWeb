@@ -26,7 +26,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $customer = $result->fetch_assoc();
                 $stmt->close();
 
-                if ($customer && (int)$customer["is_active"] === 1) {
+                if (!$customer) {
+                    $message = "No customer account was found for that email address.";
+                    $message_class = "error";
+                } elseif ((int)$customer["is_active"] !== 1) {
+                    $message = "This customer account is disabled. Please contact support for help.";
+                    $message_class = "error";
+                } else {
                     $plain_token = bin2hex(random_bytes(32));
                     $token_hash = hash("sha256", $plain_token);
                     $expires_at = date("Y-m-d H:i:s", time() + 3600);
@@ -55,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 . "Auvish Closet";
 
                             if (mailhog_send_email($email, $subject, $body)) {
-                                $message = "If the account exists and is active, a reset link has been sent.";
+                                $message = "A password reset link has been sent to your email address.";
                                 $message_class = "success";
                             } else {
                                 $message = "Reset token created, but email could not be sent to MailHog.";
@@ -70,9 +76,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $message = "Reset feature requires DB columns (see SQL query).";
                         $message_class = "error";
                     }
-                } else {
-                    $message = "If the account exists and is active, a reset link has been sent.";
-                    $message_class = "success";
                 }
             } else {
                 $message = "Unable to process request.";

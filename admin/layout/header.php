@@ -20,6 +20,10 @@ $can_return_menu = admin_has_any_permission_in_category("Returns");
 $can_inquiry_menu = admin_has_any_permission_in_category("Inquiry");
 $can_customer_menu = admin_has_any_permission_in_category("Customers");
 $can_reports_menu = admin_has_any_permission_in_category("Reports");
+$can_sales_report = admin_has_permission("View Sales Report");
+$can_order_report = admin_has_permission("View Order Report");
+$can_inventory_report = admin_has_permission("View Inventory Report");
+$can_customer_report = admin_has_permission("View Customer Report");
 
 $current_path = str_replace("\\", "/", $_SERVER["PHP_SELF"] ?? "");
 $is_dashboard_menu = strpos($current_path, "/admin/dashboard/") !== false;
@@ -132,14 +136,6 @@ if ($admin_full_name === "") {
         .nav-link.active {
             background-color: var(--brand-soft) !important;
             color: var(--brand) !important;
-        }
-
-        .nav-link.disabled {
-            pointer-events: none;
-            opacity: 0.45;
-            cursor: not-allowed;
-            background: #eee8e2 !important;
-            color: #7e736b !important;
         }
 
         .nav-group-toggle {
@@ -323,92 +319,78 @@ if ($admin_full_name === "") {
             <li class="nav-item">
                 <a class="nav-link <?php echo $is_dashboard_menu ? "active" : ""; ?>" href="../dashboard/index.php"><i class="fas fa-home"></i>Home</a>
             </li>
-            <li class="nav-item">
-                <?php if ($can_brand_menu): ?>
+            <?php if ($can_brand_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_brand_menu ? "active" : ""; ?>" href="../brand/brands.php"><i class="fas fa-tags"></i>Brand</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-tags"></i>Brand</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_category_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_category_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_category_menu ? "active" : ""; ?>" href="../category/categories.php"><i class="fas fa-layer-group"></i>Category</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-layer-group"></i>Category</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_product_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_product_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_product_menu ? "active" : ""; ?>" href="../products/products.php"><i class="fas fa-box-open"></i>Products</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-box-open"></i>Products</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_promotion_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_promotion_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_promotion_menu ? "active" : ""; ?>" href="../promotions/promotions.php"><i class="fas fa-bullhorn"></i>Promotions</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-bullhorn"></i>Promotions</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_order_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_order_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_order_menu ? "active" : ""; ?>" href="../orders/orders.php"><i class="fas fa-receipt"></i>Orders</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-receipt"></i>Orders</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_return_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_return_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_return_menu ? "active" : ""; ?>" href="../returns/returns.php"><i class="fas fa-undo-alt"></i>Returns</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-undo-alt"></i>Returns</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_inquiry_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_inquiry_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_inquiry_menu ? "active" : ""; ?>" href="../inquiry/admininquiry.php"><i class="fas fa-envelope"></i>Support/Inquiry</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-envelope"></i>Support/Inquiry</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_customer_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_customer_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_customer_menu ? "active" : ""; ?>" href="../customers/customers.php"><i class="fas fa-user-friends"></i>Customers</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-user-friends"></i>Customers</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item <?php echo $is_reports_menu ? "open" : ""; ?>">
-                <?php if ($can_reports_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_reports_menu): ?>
+                <li class="nav-item <?php echo $is_reports_menu ? "open" : ""; ?>">
                     <button type="button" class="nav-link nav-group-toggle <?php echo $is_reports_menu ? "active" : ""; ?>" data-nav-toggle="reports-submenu" aria-expanded="<?php echo $is_reports_menu ? "true" : "false"; ?>">
                         <span class="nav-group-label"><i class="fas fa-chart-line"></i>Reports</span>
                         <i class="fas fa-chevron-down nav-group-caret"></i>
                     </button>
                     <ul class="nav-submenu" id="reports-submenu">
-                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/sales_report.php") !== false ? "active" : ""; ?>" href="../reports/sales_report.php">Sales Report</a></li>
-                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/order_report.php") !== false ? "active" : ""; ?>" href="../reports/order_report.php">Order Report</a></li>
-                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/inventory_report.php") !== false ? "active" : ""; ?>" href="../reports/inventory_report.php">Inventory / Stock Report</a></li>
-                        <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/customer_report.php") !== false ? "active" : ""; ?>" href="../reports/customer_report.php">Customer Report</a></li>
+                        <?php if ($can_sales_report): ?>
+                            <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/sales_report.php") !== false ? "active" : ""; ?>" href="../reports/sales_report.php">Sales Report</a></li>
+                        <?php endif; ?>
+                        <?php if ($can_order_report): ?>
+                            <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/order_report.php") !== false ? "active" : ""; ?>" href="../reports/order_report.php">Order Report</a></li>
+                        <?php endif; ?>
+                        <?php if ($can_inventory_report): ?>
+                            <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/inventory_report.php") !== false ? "active" : ""; ?>" href="../reports/inventory_report.php">Inventory / Stock Report</a></li>
+                        <?php endif; ?>
+                        <?php if ($can_customer_report): ?>
+                            <li><a class="nav-link <?php echo strpos($current_path, "/admin/reports/customer_report.php") !== false ? "active" : ""; ?>" href="../reports/customer_report.php">Customer Report</a></li>
+                        <?php endif; ?>
                     </ul>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-chart-line"></i>Reports</span>
-                <?php endif; ?>
-            </li>
-             <li class="nav-item">
-                <?php if ($can_user_roles_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_user_roles_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_user_roles_menu ? "active" : ""; ?>" href="../user-roles/user_roles.php"><i class="fas fa-user-shield"></i>User Roles</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-user-shield"></i>User Roles</span>
-                <?php endif; ?>
-            </li>
-            <li class="nav-item">
-                <?php if ($can_system_users_menu): ?>
+                </li>
+            <?php endif; ?>
+            <?php if ($can_system_users_menu): ?>
+                <li class="nav-item">
                     <a class="nav-link <?php echo $is_system_users_menu ? "active" : ""; ?>" href="../system-users/system_users.php"><i class="fas fa-users-cog"></i>System Users</a>
-                <?php else: ?>
-                    <span class="nav-link disabled"><i class="fas fa-users-cog"></i>System Users</span>
-                <?php endif; ?>
-            </li>
+                </li>
+            <?php endif; ?>
         </ul>
     </div>
 
