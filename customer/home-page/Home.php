@@ -824,11 +824,50 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
     let currentProductIndex = 0;
     const products = document.querySelectorAll('.product-card');
     const totalProducts = products.length;
-    const productsPerPage = 3;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const paginationButtons = document.querySelector('.pagination-buttons');
+
+    function getProductsPerPage() {
+      if (window.innerWidth <= 520) {
+        return 1;
+      }
+
+      if (window.innerWidth <= 720) {
+        return 2;
+      }
+
+      if (window.innerWidth <= 1080) {
+        return 3;
+      }
+
+      return 4;
+    }
+
+    function syncPaginationVisibility(productsPerPage) {
+      if (!paginationButtons) {
+        return;
+      }
+
+      paginationButtons.style.display = totalProducts > productsPerPage ? 'flex' : 'none';
+    }
 
     function showProducts() {
       if (totalProducts === 0) {
         return;
+      }
+
+      const productsPerPage = getProductsPerPage();
+
+      if (currentProductIndex >= totalProducts) {
+        currentProductIndex = 0;
+      }
+
+      if (totalProducts <= productsPerPage) {
+        currentProductIndex = 0;
+      } else {
+        const maxStartIndex = Math.max(totalProducts - productsPerPage, 0);
+        currentProductIndex = Math.min(currentProductIndex, maxStartIndex);
       }
 
       products.forEach((product, index) => {
@@ -838,9 +877,13 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
           product.style.display = 'none';
         }
       });
+
+      syncPaginationVisibility(productsPerPage);
     }
 
     function changeProduct(direction) {
+      const productsPerPage = getProductsPerPage();
+
       if (totalProducts <= productsPerPage) {
         showProducts();
         return;
@@ -856,6 +899,8 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
 
       showProducts();
     }
+
+    window.addEventListener('resize', showProducts);
 
     showProducts();
   </script>
