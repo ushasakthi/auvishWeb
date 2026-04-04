@@ -8,7 +8,11 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-$inquiries_result = $conn->query(
+$current_admin_id = (int)($_SESSION["admin_user_id"] ?? 0);
+$can_assign_support_inquiry = admin_has_permission("Assign Support Inquiry");
+$empty_state_text = $can_assign_support_inquiry ? "No support inquiries found." : "No inquiries are currently assigned to you.";
+
+$inquiries_stmt = $conn->prepare(
     "SELECT
         si.id,
         si.subject,
@@ -26,8 +30,17 @@ $inquiries_result = $conn->query(
      FROM support_inquiry si
      INNER JOIN customer c ON c.id = si.customer_id
      LEFT JOIN system_users su ON su.id = si.assigned_to_user_id
+     WHERE (? = 1 OR si.assigned_to_user_id = ?)
      ORDER BY si.id DESC"
 );
+
+$inquiries_result = false;
+if ($inquiries_stmt) {
+    $can_assign_flag = $can_assign_support_inquiry ? 1 : 0;
+    $inquiries_stmt->bind_param("ii", $can_assign_flag, $current_admin_id);
+    $inquiries_stmt->execute();
+    $inquiries_result = $inquiries_stmt->get_result();
+}
 
 function admin_support_status_class($status)
 {
@@ -156,6 +169,7 @@ include("../layout/header.php");
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 800;
+    white-space: nowrap;
   }
 
   .status-open,
@@ -200,7 +214,7 @@ include("../layout/header.php");
 </style>
 
 <section class="inquiry-wrap">
-  <h1 class="page-title">Support <span>Inquiries</span></h1>
+  <h1 class="page-title"><?php echo $can_assign_support_inquiry ? 'Support <span>Inquiries</span>' : 'Assigned <span>Inquiries</span>'; ?></h1>
 
   <div class="table-toolbar">
     <div class="table-search">
@@ -243,7 +257,7 @@ include("../layout/header.php");
             </td>
             <td><?php echo htmlspecialchars(str_replace('_', ' ', (string)$row['category'])); ?></td>
             <td><span class="status-pill <?php echo admin_support_priority_class($row['priority']); ?>"><?php echo htmlspecialchars($row['priority']); ?></span></td>
-            <td><span class="status-pill <?php echo admin_support_status_class($row['status']); ?>"><?php echo htmlspecialchars(str_replace('_', ' ', (string)$row['status'])); ?></span></td>
+            <td><span class="status-pill <?php echo admin_support_status_class($row['status']); ?>"><?php echo htmlspecialchars(strtoupper(trim((string)$row['status'])) === 'IN_PROGRESS' ? 'IN PROGRESS' : str_replace('_', ' ', (string)$row['status'])); ?></span></td>
             <td><?php echo htmlspecialchars(trim((string)($row['assigned_name'] ?? '')) !== '' ? $row['assigned_name'] : 'Unassigned'); ?></td>
             <td><?php echo htmlspecialchars($row['created_at']); ?></td>
             <td>
@@ -257,7 +271,7 @@ include("../layout/header.php");
         <?php endwhile; ?>
       <?php else: ?>
         <tr>
-          <td class="empty-state" colspan="8">No support inquiries found.</td>
+          <td class="empty-state" colspan="8"><?php echo htmlspecialchars($empty_state_text); ?></td>
         </tr>
       <?php endif; ?>
       </tbody>
@@ -285,6 +299,9 @@ include("../layout/header.php");
 </script>
 
 <?php
+if ($inquiries_stmt) {
+    $inquiries_stmt->close();
+}
 $conn->close();
 include("../layout/footer.php");
 ?>

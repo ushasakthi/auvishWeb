@@ -109,6 +109,45 @@ function admin_promotion_collect_product_ids(mysqli $conn)
     return array(true, $product_ids);
 }
 
+function admin_promotion_find_products_below_min_order_amount(mysqli $conn, array $product_ids, $min_order_amount)
+{
+    $min_order_amount = (float)$min_order_amount;
+
+    if ($min_order_amount <= 0 || count($product_ids) === 0) {
+        return array();
+    }
+
+    $placeholders = implode(",", array_fill(0, count($product_ids), "?"));
+    $types = str_repeat("i", count($product_ids));
+    $stmt = $conn->prepare(
+        "SELECT id, product_name, product_code, base_price
+         FROM products
+         WHERE id IN ($placeholders)
+           AND base_price < ?
+         ORDER BY product_name ASC, id ASC"
+    );
+
+    if (!$stmt) {
+        return array();
+    }
+
+    $types .= "d";
+    $params = $product_ids;
+    $params[] = $min_order_amount;
+
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $invalid_products = array();
+
+    while ($result && ($row = $result->fetch_assoc())) {
+        $invalid_products[] = $row;
+    }
+
+    $stmt->close();
+    return $invalid_products;
+}
+
 function admin_promotion_is_live_window($startAt, $endAt)
 {
     $startTimestamp = strtotime((string)$startAt);

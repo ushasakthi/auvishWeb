@@ -48,6 +48,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif ($error_message === "" && $min_order_amount !== "" && (!is_numeric($min_order_amount) || (float)$min_order_amount < 0)) {
         $error_message = "Minimum order amount must be a valid non-negative number.";
     } else {
+        $min_order_amount_float = (float)$min_order_amount;
+
+        if ($error_message === "" && count($assigned_product_ids) > 0) {
+            $invalid_price_products = admin_promotion_find_products_below_min_order_amount($conn, $assigned_product_ids, $min_order_amount_float);
+            if (!empty($invalid_price_products)) {
+                $invalid_labels = array();
+                foreach ($invalid_price_products as $invalid_product) {
+                    $invalid_labels[] = trim((string)($invalid_product["product_name"] ?? "Product")) . " (" . trim((string)($invalid_product["product_code"] ?? "")) . ")";
+                }
+                $error_message = "These products cannot be assigned because their base price is lower than the minimum order amount: " . implode(", ", $invalid_labels) . ".";
+            }
+        }
+
         list($start_ok, $start_value) = admin_promotion_parse_datetime_input($start_at);
         list($end_ok, $end_value) = admin_promotion_parse_datetime_input($end_at);
 
@@ -111,7 +124,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $error_message = "Failed to prepare promotion query.";
                 } else {
                     $discount_value_float = (float)$discount_value;
-                    $min_order_amount_float = (float)$min_order_amount;
                     $stmt->bind_param(
                         "ssssddss",
                         $promo_code,
@@ -177,11 +189,13 @@ include("../layout/header.php");
   .assignment-list { max-height: 340px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
   .assignment-item { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.78rem 0.85rem; border-bottom: 1px solid var(--line); }
   .assignment-item:last-child { border-bottom: 0; }
+  .assignment-item.is-disabled { opacity: 0.6; background: #f5efe7; }
   .product-meta strong { display: block; }
   .product-meta small { color: var(--muted); font-weight: 700; }
   .status-pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
   .status-on { color: #1f7a46; background: #e8f8ef; }
   .status-off { color: #a63232; background: #fdeaea; }
+  .status-disabled-by-min { color: #7d4b11; background: #fff0db; }
   .helper-text { color: var(--muted); font-size: 0.86rem; margin-top: 0.55rem; }
   .submit-btn { border: 0; border-radius: 10px; background: var(--brand); color: #fff; padding: 0.58rem 1rem; font-weight: 700; cursor: pointer; }
   .cancel-link { color: var(--brand); font-weight: 700; text-decoration: none; margin-left: 0.6rem; }
@@ -243,20 +257,27 @@ include("../layout/header.php");
         <?php if (!empty($products)): ?>
           <?php foreach ($products as $product): ?>
             <?php $is_checked = in_array((int)$product["id"], $assigned_product_ids, true); ?>
-            <label class="assignment-item" data-product-row>
-              <input type="checkbox" name="product_ids[]" value="<?php echo (int)$product["id"]; ?>" <?php echo $is_checked ? "checked" : ""; ?>>
+            <?php $base_price = (float)$product["base_price"]; ?>
+            <?php $blocked_by_min_order = (float)$min_order_amount > 0 && $base_price < (float)$min_order_amount; ?>
+            <label class="assignment-item <?php echo $blocked_by_min_order ? "is-disabled" : ""; ?>" data-product-row data-base-price="<?php echo htmlspecialchars(number_format($base_price, 2, '.', '')); ?>">
+              <input type="checkbox" name="product_ids[]" value="<?php echo (int)$product["id"]; ?>" <?php echo $is_checked && !$blocked_by_min_order ? "checked" : ""; ?> <?php echo $blocked_by_min_order ? "disabled" : ""; ?>>
               <span class="product-meta">
                 <strong><?php echo htmlspecialchars($product["product_name"]); ?></strong>
                 <small><?php echo htmlspecialchars($product["product_code"]); ?> | <?php echo htmlspecialchars($product["brand_name"]); ?> | <?php echo htmlspecialchars($product["category_name"]); ?> | LKR <?php echo number_format((float)$product["base_price"], 2); ?></small>
               </span>
-              <span class="status-pill <?php echo (int)$product["is_active"] === 1 ? "status-on" : "status-off"; ?>"><?php echo (int)$product["is_active"] === 1 ? "Active" : "Disabled"; ?></span>
+              <span
+                class="status-pill <?php echo $blocked_by_min_order ? "status-disabled-by-min" : ((int)$product["is_active"] === 1 ? "status-on" : "status-off"); ?>"
+                data-status-pill
+                data-default-label="<?php echo htmlspecialchars((int)$product["is_active"] === 1 ? "Active" : "Disabled"); ?>"
+                data-default-class="<?php echo htmlspecialchars((int)$product["is_active"] === 1 ? "status-on" : "status-off"); ?>"
+              ><?php echo $blocked_by_min_order ? "Below Minimum" : ((int)$product["is_active"] === 1 ? "Active" : "Disabled"); ?></span>
             </label>
           <?php endforeach; ?>
         <?php else: ?>
           <div class="assignment-item">No products available for assignment.</div>
         <?php endif; ?>
       </div>
-      <div class="helper-text">Products can only be assigned while this promotion is currently live. A product already used in another live promotion cannot be assigned here.</div>
+      <div class="helper-text">Products can only be assigned while this promotion is currently live. A product already used in another live promotion cannot be assigned here. Products with base prices below the minimum order amount are disabled automatically.</div>
     </div>
 
     <div class="form-group form-group-full">
@@ -269,14 +290,55 @@ include("../layout/header.php");
 <script>
   (function () {
     const searchInput = document.getElementById("productAssignmentSearch");
+    const minOrderAmountInput = document.getElementById("min_order_amount");
     const productRows = document.querySelectorAll("[data-product-row]");
     if (!searchInput || !productRows.length) { return; }
+
+    function syncMinimumOrderState() {
+      const minOrderAmount = parseFloat(minOrderAmountInput && minOrderAmountInput.value ? minOrderAmountInput.value : "0");
+      productRows.forEach(function (row) {
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        const statusPill = row.querySelector("[data-status-pill]");
+        const basePrice = parseFloat(row.getAttribute("data-base-price") || "0");
+        const blockedByMinimum = minOrderAmount > 0 && basePrice < minOrderAmount;
+        const defaultLabel = statusPill ? (statusPill.getAttribute("data-default-label") || "Active") : "Active";
+        const defaultClass = statusPill ? (statusPill.getAttribute("data-default-class") || "status-on") : "status-on";
+
+        if (!checkbox || !statusPill) {
+          return;
+        }
+
+        if (blockedByMinimum) {
+          checkbox.checked = false;
+          checkbox.disabled = true;
+          row.classList.add("is-disabled");
+          statusPill.textContent = "Below Minimum";
+          statusPill.classList.remove("status-on", "status-off");
+          statusPill.classList.add("status-disabled-by-min");
+          return;
+        }
+
+        checkbox.disabled = false;
+        row.classList.remove("is-disabled");
+        statusPill.textContent = defaultLabel;
+        statusPill.classList.remove("status-disabled-by-min", "status-on", "status-off");
+        statusPill.classList.add(defaultClass);
+      });
+    }
+
     searchInput.addEventListener("input", function () {
       const searchTerm = this.value.trim().toLowerCase();
       productRows.forEach(function (row) {
         row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
       });
     });
+
+    if (minOrderAmountInput) {
+      minOrderAmountInput.addEventListener("input", syncMinimumOrderState);
+      minOrderAmountInput.addEventListener("change", syncMinimumOrderState);
+    }
+
+    syncMinimumOrderState();
   })();
 </script>
 

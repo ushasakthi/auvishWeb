@@ -65,6 +65,7 @@ $first_name = trim((string)strtok($full_name !== "" ? $full_name : "Admin", " ")
 if ($first_name === "") {
     $first_name = "Admin";
 }
+$current_admin_id = (int)($_SESSION["admin_user_id"] ?? 0);
 $admin_role_id = (int)($_SESSION["admin_role_id"] ?? 0);
 $show_full_dashboard = $admin_role_id === 1;
 $show_support_dashboard = $admin_role_id === 2;
@@ -149,6 +150,7 @@ if ($can_view_products) {
 
 $recent_inquiries = array();
 if ($can_view_inquiries) {
+    $can_assign_support_inquiry = admin_has_permission("Assign Support Inquiry");
     $recent_inquiries = dashboard_fetch_all(
         $conn,
         "SELECT
@@ -162,8 +164,11 @@ if ($can_view_inquiries) {
          FROM support_inquiry si
          INNER JOIN customer c ON c.id = si.customer_id
          WHERE si.status IN ('OPEN', 'IN_PROGRESS')
+           AND (? = 1 OR si.assigned_to_user_id = ?)
          ORDER BY si.created_at DESC
-         LIMIT 5"
+         LIMIT 5",
+        "ii",
+        array($can_assign_support_inquiry ? 1 : 0, $current_admin_id)
     );
 }
 
@@ -576,8 +581,8 @@ include("../layout/header.php");
         <?php endif; ?>
 
         <section class="panel-card">
-            <div class="panel-head">
-                <h3 class="panel-title">Recent Unresolved Inquiries</h3>
+                <div class="panel-head">
+                <h3 class="panel-title"><?php echo admin_has_permission("Assign Support Inquiry") ? "Recent Unresolved Inquiries" : "My Assigned Inquiries"; ?></h3>
                 <?php if ($can_view_inquiries): ?>
                     <a class="panel-link" href="../inquiry/admininquiry.php">Open inquiries</a>
                 <?php endif; ?>
@@ -586,9 +591,12 @@ include("../layout/header.php");
             <?php if (!$can_view_inquiries): ?>
                 <p class="empty-state">You do not have permission to view support inquiries.</p>
             <?php elseif (!empty($recent_inquiries)): ?>
-                <div class="inquiry-list">
+                    <div class="inquiry-list">
                     <?php foreach ($recent_inquiries as $inquiry): ?>
-                        <?php $status_class = strtoupper((string)$inquiry["status"]) === "IN_PROGRESS" ? "status-progress" : "status-open"; ?>
+                        <?php
+                        $inquiry_status = strtoupper(trim((string)($inquiry["status"] ?? "OPEN")));
+                        $status_class = $inquiry_status === "IN_PROGRESS" ? "status-progress" : "status-open";
+                        ?>
                         <article class="inquiry-item">
                             <p class="item-title"><?php echo htmlspecialchars($inquiry["subject"]); ?></p>
                             <p class="item-meta">
@@ -597,7 +605,7 @@ include("../layout/header.php");
                             </p>
                             <div class="inquiry-meta-row">
                                 <span class="status-badge <?php echo $status_class; ?>">
-                                    <?php echo htmlspecialchars(str_replace("_", " ", (string)$inquiry["status"])); ?>
+                                    <?php echo htmlspecialchars($inquiry_status === "IN_PROGRESS" ? "IN PROGRESS" : str_replace("_", " ", $inquiry_status)); ?>
                                 </span>
                                 <?php if (admin_has_permission("View Support Inquiry")): ?>
                                     <a class="panel-link" href="../inquiry/view_inquiry.php?id=<?php echo (int)$inquiry["id"]; ?>">View inquiry</a>
@@ -607,7 +615,7 @@ include("../layout/header.php");
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <p class="empty-state">No unresolved inquiries at the moment.</p>
+                <p class="empty-state"><?php echo admin_has_permission("Assign Support Inquiry") ? "No unresolved inquiries at the moment." : "No inquiries are currently assigned to you."; ?></p>
             <?php endif; ?>
         </section>
 

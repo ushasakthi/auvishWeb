@@ -82,7 +82,7 @@ $customer_base = rtrim($app_base, '/') . '/customer';
       <ul>
         <li><i class="fas fa-phone"></i> <a href="tel:+94710560495">+94 710 560 495</a></li>
         <li><i class="fas fa-envelope"></i> <a href="mailto:auvishcloset@gmail.com">auvishcloset@gmail.com</a></li>
-        <li><i class="fas fa-map-marker-alt"></i> 05, Hill Street, London</li>
+        <li><i class="fas fa-map-marker-alt"></i> 01, 1st Lane, Colombo</li>
       </ul>
     </div>
 

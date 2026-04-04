@@ -405,7 +405,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (messageElement && messageElement.innerHTML.trim() !== '') {
             setTimeout(() => {
                 messageElement.innerHTML = ''; 
-            }, 3000); 
+            }, 8000); 
         }
     </script>
 </body>

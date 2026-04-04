@@ -20,66 +20,51 @@ $error_message = "";
 $success_message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = trim($_POST["email"] ?? "");
     $first_name = trim($_POST["first_name"] ?? "");
     $last_name = trim($_POST["last_name"] ?? "");
     $phone = trim($_POST["phone"] ?? "");
 
-    if ($email === "" || $first_name === "" || $last_name === "") {
-        $error_message = "Email, first name and last name are required.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error_message = "Please enter a valid email address.";
+    if ($first_name === "" || $last_name === "") {
+        $error_message = "First name and last name are required.";
     } else {
-        $check_stmt = $conn->prepare("SELECT id FROM system_users WHERE email = ? AND id <> ? LIMIT 1");
-        if ($check_stmt) {
-            $check_stmt->bind_param("si", $email, $admin_id);
-            $check_stmt->execute();
-            $check_stmt->store_result();
-            $email_exists = $check_stmt->num_rows > 0;
-            $check_stmt->close();
+        $before_stmt = $conn->prepare("SELECT email, first_name, last_name, phone FROM system_users WHERE id = ? LIMIT 1");
+        $before_user = null;
+        if ($before_stmt) {
+            $before_stmt->bind_param("i", $admin_id);
+            $before_stmt->execute();
+            $before_result = $before_stmt->get_result();
+            $before_user = $before_result ? $before_result->fetch_assoc() : null;
+            $before_stmt->close();
+        }
 
-            if ($email_exists) {
-                $error_message = "Email already exists.";
-            } else {
-                $before_stmt = $conn->prepare("SELECT email, first_name, last_name, phone FROM system_users WHERE id = ? LIMIT 1");
-                $before_user = null;
-                if ($before_stmt) {
-                    $before_stmt->bind_param("i", $admin_id);
-                    $before_stmt->execute();
-                    $before_result = $before_stmt->get_result();
-                    $before_user = $before_result ? $before_result->fetch_assoc() : null;
-                    $before_stmt->close();
-                }
-
-                $update_stmt = $conn->prepare(
-                    "UPDATE system_users SET email = ?, first_name = ?, last_name = ?, phone = ? WHERE id = ?"
-                );
-                if ($update_stmt) {
-                    $update_stmt->bind_param("ssssi", $email, $first_name, $last_name, $phone, $admin_id);
-                    if ($update_stmt->execute()) {
-                        $_SESSION["admin_email"] = $email;
-                        $_SESSION["admin_name"] = trim($first_name . " " . $last_name);
-                        $success_message = "Profile updated successfully.";
-
-                        if ($before_user) {
-                            $old_full_name = trim(($before_user["first_name"] ?? "") . " " . ($before_user["last_name"] ?? ""));
-                            $new_full_name = trim($first_name . " " . $last_name);
-                            $description = "Updated own profile"
-                                . ", email: " . ($before_user["email"] ?? "-") . " -> {$email}"
-                                . ", name: " . ($old_full_name !== "" ? $old_full_name : "-") . " -> " . ($new_full_name !== "" ? $new_full_name : "-")
-                                . ", phone: " . (($before_user["phone"] ?? "") !== "" ? $before_user["phone"] : "-") . " -> " . ($phone !== "" ? $phone : "-");
-                            admin_log_activity($conn, "UPDATE", $description);
-                        }
-                    } else {
-                        $error_message = "Failed to update profile.";
-                    }
-                    $update_stmt->close();
-                } else {
-                    $error_message = "Failed to prepare update query.";
-                }
-            }
+        if (!$before_user) {
+            $error_message = "Unable to load your profile.";
         } else {
-            $error_message = "Failed to validate email.";
+            $email = trim((string)($before_user["email"] ?? ""));
+            $update_stmt = $conn->prepare(
+                "UPDATE system_users SET email = ?, first_name = ?, last_name = ?, phone = ? WHERE id = ?"
+            );
+            if ($update_stmt) {
+                $update_stmt->bind_param("ssssi", $email, $first_name, $last_name, $phone, $admin_id);
+                if ($update_stmt->execute()) {
+                    $_SESSION["admin_email"] = $email;
+                    $_SESSION["admin_name"] = trim($first_name . " " . $last_name);
+                    $success_message = "Profile updated successfully.";
+
+                    $old_full_name = trim(($before_user["first_name"] ?? "") . " " . ($before_user["last_name"] ?? ""));
+                    $new_full_name = trim($first_name . " " . $last_name);
+                    $description = "Updated own profile"
+                        . ", email: " . ($before_user["email"] ?? "-") . " -> {$email}"
+                        . ", name: " . ($old_full_name !== "" ? $old_full_name : "-") . " -> " . ($new_full_name !== "" ? $new_full_name : "-")
+                        . ", phone: " . (($before_user["phone"] ?? "") !== "" ? $before_user["phone"] : "-") . " -> " . ($phone !== "" ? $phone : "-");
+                    admin_log_activity($conn, "UPDATE", $description);
+                } else {
+                    $error_message = "Failed to update profile.";
+                }
+                $update_stmt->close();
+            } else {
+                $error_message = "Failed to prepare update query.";
+            }
         }
     }
 }
@@ -231,7 +216,7 @@ include("../layout/header.php");
 
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user["email"] ?? ""); ?>" required>
+          <input type="email" id="email" name="email_display" value="<?php echo htmlspecialchars($user["email"] ?? ""); ?>" readonly>
         </div>
 
         <div class="form-group">

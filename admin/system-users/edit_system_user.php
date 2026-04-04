@@ -18,13 +18,12 @@ $error_message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $role_id = (int)($_POST["role_id"] ?? 0);
-    $email = trim($_POST["email"] ?? "");
     $first_name = trim($_POST["first_name"] ?? "");
     $last_name = trim($_POST["last_name"] ?? "");
     $phone = trim($_POST["phone"] ?? "");
 
-    if ($role_id <= 0 || $email === "" || $first_name === "" || $last_name === "") {
-        $error_message = "Role, email, first name and last name are required.";
+    if ($role_id <= 0 || $first_name === "" || $last_name === "") {
+        $error_message = "Role, first name and last name are required.";
     } else {
         $before_stmt = $conn->prepare("SELECT role_id, email, first_name, last_name, phone FROM system_users WHERE id = ?");
         $before_user = null;
@@ -36,6 +35,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $before_stmt->close();
         }
 
+        if (!$before_user) {
+            $error_message = "System user not found.";
+        } else {
+            $email = trim((string)($before_user["email"] ?? ""));
         $update_stmt = $conn->prepare(
             "UPDATE system_users SET role_id = ?, email = ?, first_name = ?, last_name = ?, phone = ? WHERE id = ?"
         );
@@ -68,6 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $update_stmt->close();
         } else {
             $error_message = "Failed to prepare update query.";
+        }
         }
     }
 }
@@ -154,6 +158,11 @@ include("../layout/header.php");
     font-family: inherit;
   }
 
+  .form-group input[readonly] {
+    background: #f5f1ed;
+    color: #6b625b;
+  }
+
   .checkbox-wrap {
     display: flex;
     align-items: center;
@@ -226,7 +235,7 @@ include("../layout/header.php");
 
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user["email"]); ?>" required>
+          <input type="email" id="email" name="email_display" value="<?php echo htmlspecialchars($user["email"]); ?>" readonly>
         </div>
 
         <div class="form-group">
