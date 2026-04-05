@@ -355,6 +355,23 @@ $conn->close();
       font-size: 0.86rem;
     }
 
+    .action-btn {
+      width: 100%;
+      min-height: 46px;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .action-btn i {
+      flex-shrink: 0;
+    }
+
+    .action-btn-label {
+      display: inline-block;
+      text-wrap: balance;
+    }
+
     .btn {
       border: 1px solid transparent;
       background: var(--brand);
@@ -387,9 +404,9 @@ $conn->close();
 
     .product-actions-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: 1fr;
       gap: 0.7rem;
-      align-items: end;
+      align-items: stretch;
     }
 
     .product-actions-row form,
@@ -421,12 +438,6 @@ $conn->close();
       background: var(--brand);
       border-color: var(--brand);
       color: #fff;
-    }
-
-    .product-actions-row .btn,
-    .product-actions-row .wishlist-btn,
-    .product-actions-row .wishlist-link {
-      min-height: 46px;
     }
 
     .tooltip-wrap .tooltip-text {
@@ -473,7 +484,7 @@ $conn->close();
 
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
     }
 
@@ -596,10 +607,6 @@ $conn->close();
       }
 
       .variant-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .product-actions-row {
         grid-template-columns: 1fr;
       }
 
@@ -784,11 +791,17 @@ $conn->close();
 
                     <div class="tooltip-wrap">
                       <?php if ($has_variants && $is_customer_logged_in): ?>
-                        <button type="submit" name="add_to_cart" class="btn" style="width: 100%;">Add to Cart</button>
+                        <button type="submit" name="add_to_cart" class="btn action-btn">
+                          <span class="action-btn-label">Add to Cart</span>
+                        </button>
                       <?php elseif ($has_variants): ?>
-                        <a class="btn" style="width: 100%;" href="<?php echo htmlspecialchars($login_url); ?>">Login to Add to Cart</a>
+                        <a class="btn action-btn" href="<?php echo htmlspecialchars($login_url); ?>">
+                          <span class="action-btn-label">Login to Add to Cart</span>
+                        </a>
                       <?php else: ?>
-                        <button type="submit" name="add_to_cart" class="btn" style="width: 100%;" disabled title="No in-stock variants available.">Add to Cart</button>
+                        <button type="submit" name="add_to_cart" class="btn action-btn" disabled title="No in-stock variants available.">
+                          <span class="action-btn-label">Add to Cart</span>
+                        </button>
                       <?php endif; ?>
                       <?php if (!$has_variants): ?>
                         <span class="tooltip-text">No in-stock variants available.</span>
@@ -801,15 +814,15 @@ $conn->close();
                       <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
                       <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
                       <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                      <button type="submit" class="wishlist-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                      <button type="submit" class="wishlist-btn action-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
                         <i class="fas fa-heart"></i>
-                        <?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?>
+                        <span class="action-btn-label"><?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?></span>
                       </button>
                     </form>
                   <?php else: ?>
-                    <a href="<?php echo htmlspecialchars($login_url); ?>" class="wishlist-link">
+                    <a href="<?php echo htmlspecialchars($login_url); ?>" class="wishlist-link action-btn">
                       <i class="fas fa-heart"></i>
-                      Login for Wishlist
+                      <span class="action-btn-label">Login for Wishlist</span>
                     </a>
                   <?php endif; ?>
                   </div>

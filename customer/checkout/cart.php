@@ -166,13 +166,23 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
 if (isset($_GET['remove'])) {
     $product_id = $_GET['remove'];
+    $removedItem = false;
+
     foreach (($_SESSION['cart'] ?? []) as $key => $item) {
         if ($item['id'] === $product_id) {
             unset($_SESSION['cart'][$key]); 
             $_SESSION['cart'] = array_values($_SESSION['cart']); 
+            $removedItem = true;
             break;
         }
     }
+
+    if ($removedItem) {
+        setCartFlash("Item removed from cart.", "cart-success");
+    } else {
+        setCartFlash("Cart item not found.", "cart-error");
+    }
+
     header("Location: cart.php");
     exit();
 }

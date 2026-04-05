@@ -388,17 +388,36 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
     }
 
     .card-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 0.6rem;
       margin-top: 0.8rem;
     }
 
     .card-actions form {
       margin: 0;
-      flex: 1 1 0;
+      width: 100%;
+    }
+
+    .card-actions a {
+      width: 100%;
+    }
+
+    .action-btn {
+      width: 100%;
+      min-height: 46px;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .action-btn i {
+      flex-shrink: 0;
+    }
+
+    .action-btn-label {
+      display: inline-block;
     }
 
     .mini-cart-btn {
@@ -412,6 +431,10 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
       cursor: pointer;
       transition: 0.2s ease;
       width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
     }
 
     .mini-cart-btn:hover {
@@ -588,6 +611,10 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
       .box-container, .product-grid, .arrivals-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 720px) {
@@ -713,22 +740,24 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
                   <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
                   <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
                   <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn action-btn">
+                    <span class="action-btn-label">Add to cart</span>
+                  </button>
                 </form>
                 <?php if ($is_customer_logged_in): ?>
                   <form method="post" action="../account/wishlist_action.php">
                     <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
                     <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
                     <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                    <button type="submit" class="wishlist-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                    <button type="submit" class="wishlist-btn action-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
                       <i class="fas fa-heart"></i>
-                      <?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?>
+                      <span class="action-btn-label"><?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?></span>
                     </button>
                   </form>
                 <?php else: ?>
-                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link">
+                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link action-btn">
                     <i class="fas fa-heart"></i>
-                    Login for Wishlist
+                    <span class="action-btn-label">Login for Wishlist</span>
                   </a>
                 <?php endif; ?>
               </div>
@@ -768,22 +797,24 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
                   <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
                   <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
                   <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                  <button type="submit" name="add_to_cart" class="mini-cart-btn">Add to cart</button>
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn action-btn">
+                    <span class="action-btn-label">Add to cart</span>
+                  </button>
                 </form>
                 <?php if ($is_customer_logged_in): ?>
                   <form method="post" action="../account/wishlist_action.php">
                     <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
                     <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
                     <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
-                    <button type="submit" class="wishlist-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                    <button type="submit" class="wishlist-btn action-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
                       <i class="fas fa-heart"></i>
-                      <?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?>
+                      <span class="action-btn-label"><?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?></span>
                     </button>
                   </form>
                 <?php else: ?>
-                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link">
+                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link action-btn">
                     <i class="fas fa-heart"></i>
-                    Login for Wishlist
+                    <span class="action-btn-label">Login for Wishlist</span>
                   </a>
                 <?php endif; ?>
               </div>
@@ -837,7 +868,7 @@ $new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
         return 2;
       }
 
-      if (window.innerWidth <= 1080) {
+      if (window.innerWidth <= 1320) {
         return 3;
       }
 
