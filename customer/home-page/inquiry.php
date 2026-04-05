@@ -2,6 +2,9 @@
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
+require_once __DIR__ . '/../checkout/order_notifications.php';
+
+$is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['customer_id']);
 
 // Database connection
 $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
@@ -11,25 +14,52 @@ if ($conn->connect_error) {
 }
 $success_message = "";
 $error_message = "";
+$form_data = array(
+    'name' => trim((string)($_SESSION['customer_first_name'] ?? '') . ' ' . (string)($_SESSION['customer_last_name'] ?? '')),
+    'email' => (string)($_SESSION['customer_email'] ?? ''),
+    'phone' => (string)($_SESSION['customer_phone'] ?? ''),
+    'subject' => '',
+    'message' => '',
+);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name']);
-    $email = trim($_POST['email']);
-    $phone = trim($_POST['phone']);
-    $subject = trim($_POST['subject']);
-    $message = trim($_POST['message']);
-    if (empty($name) || empty($email) || empty($subject) || empty($message)) {
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $subject = trim($_POST['subject'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+    $form_data = array(
+        'name' => $name,
+        'email' => $email,
+        'phone' => $phone,
+        'subject' => $subject,
+        'message' => $message,
+    );
+    if (!$is_customer_logged_in) {
+        $error_message = "Please log in to submit a support inquiry.";
+    } elseif (empty($name) || empty($email) || empty($subject) || empty($message)) {
         $error_message = "Please fill in all required fields.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_message = "Please enter a valid email address.";
     } else {
-        $stmt = $conn->prepare("INSERT INTO inquiries (name, email, phone, subject, message) 
-        VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssss", $name, $email, $phone, $subject, $message);
+        $customer_id = (int)$_SESSION['customer_id'];
+        $category = 'INQUIRY';
+        $priority = 'MEDIUM';
+        $status = 'OPEN';
+
+        $stmt = $conn->prepare("INSERT INTO support_inquiry (customer_id, subject, category, status, priority, message_text) 
+        VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("isssss", $customer_id, $subject, $category, $status, $priority, $message);
 
         if ($stmt->execute()) {
+            $new_inquiry_id = (int)$conn->insert_id;
             $success_message = "Your inquiry has been submitted successfully. 
             We will get back to you shortly.";
+            if (!send_support_inquiry_created_notification($conn, $new_inquiry_id)) {
+                error_log('Support inquiry created notification email failed for inquiry ' . $new_inquiry_id);
+            }
+            $form_data['subject'] = '';
+            $form_data['message'] = '';
         } else {
             $error_message = "Failed to submit your inquiry. Please try again.";
         }
@@ -137,31 +167,71 @@ $show_customer_auth_links = false;
     }
 
     main {
-      padding: 1.6rem 5vw 2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: 1.6rem 5vw 2.2rem;
+    }
+
+    .support-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .intro-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
     }
 
     h1 {
       font-family: "Prata", serif;
-      font-size: clamp(1.4rem, 2.6vw, 2.05rem);
-      margin-bottom: 1rem;
-      text-align: center;
+      font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
     }
 
     h1 span {
       color: var(--brand);
     }
 
+    .intro-copy {
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 1rem;
+      align-items: start;
+    }
+
     .inquiry-form {
       width: 100%;
-      max-width: 760px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 18px;
       box-shadow: var(--shadow);
-      padding: 1.1rem;
+      padding: 1.15rem;
+    }
+
+    .card-heading {
+      font-family: "Prata", serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-subtitle {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
     }
 
     .form-group {
@@ -184,11 +254,18 @@ $show_customer_auth_links = false;
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 0.62rem 0.75rem;
+      padding: 0.72rem 0.82rem;
       font-size: 0.93rem;
       background: #fff;
       outline: none;
       font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #d19b8d;
+      box-shadow: 0 0 0 4px rgba(159, 61, 42, 0.08);
     }
 
     .btn {
@@ -196,7 +273,7 @@ $show_customer_auth_links = false;
       border-radius: 10px;
       background: var(--brand);
       color: #fff;
-      padding: 0.58rem 1rem;
+      padding: 0.7rem 1rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.18s, opacity 0.18s;
@@ -209,11 +286,9 @@ $show_customer_auth_links = false;
 
     .success-message,
     .error-message {
-      width: 100%;
-      max-width: 760px;
       border-radius: 12px;
       padding: 0.7rem 0.8rem;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.95rem;
       font-weight: 700;
       border: 1px solid var(--line);
       background: #fff;
@@ -225,6 +300,39 @@ $show_customer_auth_links = false;
 
     .error-message {
       color: #a63232;
+    }
+
+    .faq-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .faq-card h3 {
+      font-family: "Prata", serif;
+      font-size: 1.08rem;
+    }
+
+    .faq-item {
+      padding: 0.8rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .faq-item strong {
+      display: block;
+      margin-bottom: 0.28rem;
+      color: #3f342d;
+    }
+
+    .faq-item span {
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
     .footer {
@@ -282,6 +390,10 @@ $show_customer_auth_links = false;
       .header {
         flex-wrap: wrap;
       }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 720px) {
@@ -297,6 +409,10 @@ $show_customer_auth_links = false;
         width: 100%;
         justify-content: flex-start;
       }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 
@@ -304,44 +420,90 @@ $show_customer_auth_links = false;
 <body>
 <?php require_once __DIR__ . '/../layout/header.php'; ?>
   <main>
-    <h1>Customer <span>Support/Inquiry</span></h1>
- 
-    <?php if (!empty($success_message)): ?>
-      <p class="success-message"><?php echo $success_message; ?></p>
-    <?php endif; ?>
+    <div class="support-shell">
+      <section class="intro-card">
+        <h1>Support <span>/ Inquiry</span></h1>
+        <p class="intro-copy">Send us your question or issue and our team will review it as soon as possible. If your inquiry is about an order, include the order code for a faster response.</p>
+      </section>
 
-    <?php if (!empty($error_message)): ?>
-      <p class="error-message"><?php echo $error_message; ?></p>
-    <?php endif; ?>
+      <section class="content-grid">
+        <div class="inquiry-form">
+          <div class="card-heading">Send an Inquiry</div>
+          <div class="card-subtitle">Tell us what you need, and we’ll get back to you with the next step.</div>
 
-    <form action="inquiry.php" method="POST" class="inquiry-form">
-      <div class="form-group">
-        <label for="name">Name <span class="required">*</span></label>
-        <input type="text" name="name" id="name" placeholder="Enter your name" required>
-      </div>
+          <?php if (!empty($success_message)): ?>
+            <p class="success-message"><?php echo htmlspecialchars($success_message); ?></p>
+          <?php endif; ?>
 
-      <div class="form-group">
-        <label for="email">Email <span class="required">*</span></label>
-        <input type="email" name="email" id="email" placeholder="Enter your email" required>
-      </div>
+          <?php if (!empty($error_message)): ?>
+            <p class="error-message"><?php echo htmlspecialchars($error_message); ?></p>
+          <?php endif; ?>
 
-      <div class="form-group">
-        <label for="phone">Phone Number</label>
-        <input type="text" name="phone" id="phone" placeholder="Enter your phone number">
-      </div>
+          <form action="inquiry.php" method="POST">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">Name <span class="required">*</span></label>
+                <input type="text" name="name" id="name" placeholder="Enter your name" value="<?php echo htmlspecialchars($form_data['name']); ?>" <?php echo $is_customer_logged_in ? 'disabled' : 'required'; ?> required>
+                <?php if ($is_customer_logged_in): ?>
+                  <input type="hidden" name="name" value="<?php echo htmlspecialchars($form_data['name']); ?>">
+                <?php endif; ?>
+              </div>
 
-      <div class="form-group">
-        <label for="subject">Subject <span class="required">*</span></label>
-        <input type="text" name="subject" id="subject" placeholder="Enter the subject" required>
-      </div>
+              <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" name="email" id="email" placeholder="Enter your email" value="<?php echo htmlspecialchars($form_data['email']); ?>" <?php echo $is_customer_logged_in ? 'disabled' : 'required'; ?> required>
+                <?php if ($is_customer_logged_in): ?>
+                  <input type="hidden" name="email" value="<?php echo htmlspecialchars($form_data['email']); ?>">
+                <?php endif; ?>
+              </div>
+            </div>
 
-      <div class="form-group">
-        <label for="message">Message <span class="required">*</span></label>
-        <textarea name="message" id="message" rows="5" placeholder="Type your message here" required></textarea>
-      </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" name="phone" id="phone" placeholder="Enter your phone number" value="<?php echo htmlspecialchars($form_data['phone']); ?>">
+              </div>
 
-      <button type="submit" class="btn">Submit Inquiry</button>
-    </form>
+              <div class="form-group">
+                <label for="subject">Subject <span class="required">*</span></label>
+                <input type="text" name="subject" id="subject" placeholder="What do you need help with?" value="<?php echo htmlspecialchars($form_data['subject']); ?>" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message <span class="required">*</span></label>
+              <textarea name="message" id="message" rows="7" placeholder="Include your order code, product details, or a short explanation of the issue." required><?php echo htmlspecialchars($form_data['message']); ?></textarea>
+            </div>
+
+            <button type="submit" class="btn">Submit Inquiry</button>
+          </form>
+        </div>
+
+        <aside class="faq-card">
+          <h3>Before You Send</h3>
+
+          <div class="faq-item">
+            <strong>For order issues</strong>
+            <span>Add your order code so we can locate the purchase faster.</span>
+          </div>
+
+          <div class="faq-item">
+            <strong>For product questions</strong>
+            <span>Mention the product name, size, or color you’re asking about.</span>
+          </div>
+
+          <div class="faq-item">
+            <strong>For returns or refunds</strong>
+            <span>Include what happened, when it arrived, and what resolution you need.</span>
+          </div>
+
+          <div class="faq-item">
+            <strong>For account help</strong>
+            <span>Tell us what page or step you were on when the issue happened.</span>
+          </div>
+        </aside>
+      </section>
+    </div>
   </main>
 <?php require_once __DIR__ . '/../layout/footer.php'; ?>
 </body>

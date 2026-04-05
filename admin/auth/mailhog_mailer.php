@@ -71,3 +71,41 @@ function mailhog_send_email($to_email, $subject, $body)
     fclose($socket);
     return true;
 }
+
+function mailhog_send_customer_verification_email($to_email, $full_name, $verification_link)
+{
+    $full_name = trim((string) $full_name);
+    if ($full_name === '') {
+        $full_name = 'Customer';
+    }
+
+    $subject = 'Verify Your Customer Account';
+    $body = "Hello " . $full_name . ",\r\n\r\n"
+        . "Welcome to Auvish Closet.\r\n"
+        . "Please verify your email address using the link below:\r\n"
+        . $verification_link . "\r\n\r\n"
+        . "This verification link will expire in 24 hours.\r\n\r\n"
+        . "If you did not create this account, please ignore this email.\r\n\r\n"
+        . "Auvish Closet";
+
+    return mailhog_send_email($to_email, $subject, $body);
+}
+
+function mailhog_send_admin_verification_email($to_email, $full_name, $verification_link)
+{
+    $full_name = trim((string) $full_name);
+    if ($full_name === '') {
+        $full_name = 'Admin User';
+    }
+
+    $subject = 'Verify Your Admin Account';
+    $body = "Hello " . $full_name . ",\r\n\r\n"
+        . "Your Auvish Closet admin account is ready.\r\n"
+        . "Please verify your email address using the link below before signing in:\r\n"
+        . $verification_link . "\r\n\r\n"
+        . "This verification link will expire in 24 hours.\r\n\r\n"
+        . "If you did not expect this account, please contact Auvish Closet.\r\n\r\n"
+        . "Auvish Closet";
+
+    return mailhog_send_email($to_email, $subject, $body);
+}

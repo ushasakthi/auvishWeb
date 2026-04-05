@@ -5,6 +5,68 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 $customer_active_page = 'home';
 $show_customer_auth_links = true;
+
+$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+if ($conn->connect_error) {
+  die('Connection failed: ' . $conn->connect_error);
+}
+
+require_once __DIR__ . '/../account/wishlist_helpers.php';
+require_once __DIR__ . '/../products/promotion_pricing.php';
+
+function fetch_home_products(mysqli $conn, string $condition, string $orderBy, int $limit = 9): array
+{
+  $products = [];
+  $sql = "SELECT id, product_name, base_price, image_url, is_new, is_popular
+          FROM products
+          WHERE is_active = 1 AND {$condition}
+          ORDER BY {$orderBy}
+          LIMIT ?";
+
+  $stmt = $conn->prepare($sql);
+  if (!$stmt) {
+    return $products;
+  }
+
+  $stmt->bind_param('i', $limit);
+  $stmt->execute();
+  $result = $stmt->get_result();
+
+  if ($result) {
+    while ($row = $result->fetch_assoc()) {
+      $products[] = $row;
+    }
+  }
+
+  $stmt->close();
+
+  return $products;
+}
+
+function home_product_image(?string $imageUrl): string
+{
+  if (!empty($imageUrl)) {
+    return '../../admin/uploads/' . $imageUrl;
+  }
+
+  return '../../Image/image1.jpg';
+}
+
+function home_product_price(float $amount): string
+{
+  return 'LKR ' . number_format(max(0, $amount), 2);
+}
+
+$is_customer_logged_in = customer_is_logged_in();
+$customer_id = (int) ($_SESSION['customer_id'] ?? 0);
+$current_request_uri = $_SERVER['REQUEST_URI'] ?? '/customer/home-page/Home.php';
+$wishlist_flash = consume_wishlist_flash();
+$wishlist_ids = $is_customer_logged_in ? fetch_customer_wishlist_ids($conn, $customer_id) : array();
+$wishlist_login_url = '../auth/login.php?redirect=' . rawurlencode($current_request_uri);
+
+$latest_promotions = customer_fetch_latest_promotions($conn, 6);
+$popular_products = fetch_home_products($conn, 'is_popular = 1', 'id DESC', 9);
+$new_arrival_products = fetch_home_products($conn, 'is_new = 1', 'id DESC', 9);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -44,6 +106,26 @@ $show_customer_auth_links = true;
     a {
       color: inherit;
       text-decoration: none;
+    }
+
+    .flash {
+      margin: 0 5vw 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .wishlist-success {
+      background: #eaf6ef;
+      color: #24613d;
+      border-color: rgba(36, 97, 61, 0.18);
+    }
+
+    .wishlist-error {
+      background: #fdf0ee;
+      color: #9d3b2c;
+      border-color: rgba(157, 59, 44, 0.18);
     }
 
     .header {
@@ -240,7 +322,7 @@ $show_customer_auth_links = true;
 
     .box-container, .product-grid, .arrivals-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
     }
 
@@ -305,6 +387,96 @@ $show_customer_auth_links = true;
       padding: 0.5rem 0.65rem;
     }
 
+    .card-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .card-actions form {
+      margin: 0;
+      width: 100%;
+    }
+
+    .card-actions a {
+      width: 100%;
+    }
+
+    .action-btn {
+      width: 100%;
+      min-height: 46px;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .action-btn i {
+      flex-shrink: 0;
+    }
+
+    .action-btn-label {
+      display: inline-block;
+    }
+
+    .mini-cart-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .mini-cart-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .mini-cart-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .wishlist-btn,
+    .wishlist-link {
+      border: 1px solid rgba(159, 61, 42, 0.18);
+      background: #fff7f3;
+      color: #7c2d1f;
+      border-radius: 999px;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .wishlist-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .wishlist-btn:hover,
+    .wishlist-link:hover {
+      transform: translateY(-1px);
+    }
+
     .content, .product-card h3, .arrival-card h3, .product-card p, .arrival-card p {
       padding-left: 0.85rem;
       padding-right: 0.85rem;
@@ -338,6 +510,16 @@ $show_customer_auth_links = true;
       font-weight: 700;
       color: var(--brand);
       margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      padding: 1rem;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
     }
 
     .pagination-buttons {
@@ -425,6 +607,14 @@ $show_customer_auth_links = true;
       .hero-media {
         min-height: 300px;
       }
+
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 720px) {
@@ -453,11 +643,27 @@ $show_customer_auth_links = true;
       .hero-copy {
         padding: 1.5rem;
       }
+
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .box-container, .product-grid, .arrivals-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <?php require_once __DIR__ . '/../layout/header.php'; ?>
+
+  <?php if ($wishlist_flash['message'] !== ''): ?>
+    <div class="flash <?php echo htmlspecialchars($wishlist_flash['class']); ?>">
+      <?php echo htmlspecialchars($wishlist_flash['message']); ?>
+    </div>
+  <?php endif; ?>
 
   <section class="hero">
     <div class="hero-copy">
@@ -482,130 +688,142 @@ $show_customer_auth_links = true;
   <section class="products" id="products">
     <h1 class="heading">Latest <span>Promotions</span></h1>
     <div class="box-container">
-      <div class="box">
-        <span class="discount">-10%</span>
-        <div class="image">
-          <img src="../../Image/image16.jpg" alt="Derby Casual Top">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
+      <?php if ($latest_promotions): ?>
+        <?php foreach ($latest_promotions as $promotion): ?>
+          <?php
+            $previewProduct = $promotion['preview_product'] ?? null;
+            $promotionLabel = $promotion['promotion_type'] === 'PERCENTAGE'
+              ? rtrim(rtrim(number_format((float) $promotion['discount_value'], 2, '.', ''), '0'), '.') . '% OFF'
+              : 'LKR ' . number_format((float) $promotion['discount_value'], 2) . ' OFF';
+            $promoCode = trim((string) ($promotion['promo_code'] ?? ''));
+          ?>
+          <div class="box">
+            <span class="discount"><?php echo htmlspecialchars($promotionLabel); ?></span>
+            <div class="image">
+              <img src="<?php echo htmlspecialchars(home_product_image($previewProduct['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($promotion['title']); ?>">
+            </div>
+            <div class="content">
+              <h3><?php echo htmlspecialchars($promotion['title']); ?></h3>
+              <div class="price"><?php echo htmlspecialchars($promoCode !== '' ? $promoCode : 'No code required'); ?></div>
+              <p style="padding-left:0; padding-right:0; margin-bottom:0; color:var(--muted); font-weight:600;">
+                <?php echo htmlspecialchars($previewProduct['product_name'] ?? ((int) ($promotion['assigned_count'] ?? 0) . ' assigned products')); ?>
+              </p>
+              <div class="card-actions">
+                <a href="../products/promotion-products.php?promotion_id=<?php echo (int) $promotion['id']; ?>" class="mini-cart-btn" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none;">Browse Products</a>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="content">
-          <h3>Derby Casual Top</h3>
-          <div class="price">$36.89 <span>$40.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-5%</span>
-        <div class="image">
-          <img src="../../Image/image18.jpeg" alt="Mango Men Casual Wear">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Mango Men Casual Wear</h3>
-          <div class="price">$20.89 <span>$21.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-7%</span>
-        <div class="image">
-          <img src="../../Image/image17.jpg" alt="Cairo Formal Wear">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Cairo Formal Wear</h3>
-          <div class="price">$30.69 <span>$33.00</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-10%</span>
-        <div class="image">
-          <img src="../../Image/image19.jpeg" alt="Mens Formal Suit">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Mens Formal Suit</h3>
-          <div class="price">$23.39 <span>$25.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-5%</span>
-        <div class="image">
-          <img src="../../Image/image22.jpg" alt="Fashion Accessories">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Fashion Accessories</h3>
-          <div class="price">$9.89 <span>$10.99</span></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <span class="discount">-9%</span>
-        <div class="image">
-          <img src="../../Image/image21.jpg" alt="Leather Purse">
-          <div class="icons">
-            <a href="#" class="fas fa-heart"></a>
-            <a href="#" class="cart-btn">add to cart</a>
-          </div>
-        </div>
-        <div class="content">
-          <h3>Leather Purse</h3>
-          <div class="price">$14.55 <span>$15.99</span></div>
-        </div>
-      </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No promotion products are available right now.</div>
+      <?php endif; ?>
     </div>
   </section>
 
   <section class="trending-products">
-    <h1 class="heading">Latest <span>Products</span></h1>
+    <h1 class="heading">Popular <span>Products</span></h1>
     <div class="product-grid">
-      <div class="product-card"><img src="../../Image/image25.jpg" alt="Womens Cairo Wear"><h3>Womens Cairo Wear</h3><p>$25.99</p></div>
-      <div class="product-card"><img src="../../Image/image29.jpeg" alt="KutKid T-Shirt"><h3>KutKid T-Shirt</h3><p>$17.50</p></div>
-      <div class="product-card"><img src="../../Image/image30.jpeg" alt="Mens Button Down Casual Shirt"><h3>Mens Button Down Casual Shirt</h3><p>$23.00</p></div>
-      <div class="product-card"><img src="../../Image/image27.jpg" alt="Womens Casual Leggings"><h3>Womens Casual Leggings</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="../../Image/image32.jpeg" alt="Couple Sunglass"><h3>Couple Sunglass</h3><p>$10.99</p></div>
-      <div class="product-card"><img src="../../Image/image26.jpg" alt="Mens Formal Shirt"><h3>Mens Formal Shirt</h3><p>$28.99</p></div>
-      <div class="product-card"><img src="../../Image/image5.jpeg" alt="Women Formal Suit"><h3>Women Formal Suit</h3><p>$27.99</p></div>
-      <div class="product-card"><img src="../../Image/image31.jpg" alt="Trendy HandBag"><h3>Trendy HandBag</h3><p>$18.99</p></div>
-      <div class="product-card"><img src="../../Image/image33.jpeg" alt="Boys Nehru Suit"><h3>Boys Nehru Suit</h3><p>$21.99</p></div>
+      <?php if ($popular_products): ?>
+        <?php foreach ($popular_products as $product): ?>
+          <?php
+            $finalPrice = (float) $product['base_price'];
+            $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
+          ?>
+          <div class="product-card">
+            <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+            <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+            <p><?php echo htmlspecialchars(home_product_price($finalPrice)); ?></p>
+            <div class="content">
+              <div class="card-actions">
+                <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
+                  <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn action-btn">
+                    <span class="action-btn-label">Add to cart</span>
+                  </button>
+                </form>
+                <?php if ($is_customer_logged_in): ?>
+                  <form method="post" action="../account/wishlist_action.php">
+                    <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                    <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+                    <button type="submit" class="wishlist-btn action-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                      <i class="fas fa-heart"></i>
+                      <span class="action-btn-label"><?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?></span>
+                    </button>
+                  </form>
+                <?php else: ?>
+                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link action-btn">
+                    <i class="fas fa-heart"></i>
+                    <span class="action-btn-label">Login for Wishlist</span>
+                  </a>
+                <?php endif; ?>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No popular products have been selected yet.</div>
+      <?php endif; ?>
     </div>
 
-    <div class="pagination-buttons">
-      <button id="prevBtn" onclick="changeProduct(-1)">Previous</button>
-      <button id="nextBtn" onclick="changeProduct(1)">Next</button>
-    </div>
+    <?php if (count($popular_products) > 3): ?>
+      <div class="pagination-buttons">
+        <button id="prevBtn" onclick="changeProduct(-1)">Previous</button>
+        <button id="nextBtn" onclick="changeProduct(1)">Next</button>
+      </div>
+    <?php endif; ?>
   </section>
 
   <section class="latest-arrivals">
     <h1 class="heading">New <span>Arrivals</span></h1>
     <div class="arrivals-grid">
-      <div class="arrival-card"><img src="../../Image/image35.jpg" alt="Womens Buff Skirt with Coat"><h3>Womens Buff Skirt with Coat</h3><p>$31.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image7.jpeg" alt="Boys Gabana Formal Suit"><h3>Boys Gabana Formal Suit</h3><p>$19.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image40.jpeg" alt="Silk Scarves"><h3>Silk Scarves</h3><p>$8.50</p></div>
-      <div class="arrival-card"><img src="../../Image/image38.jpeg" alt="Mens Formal High Neck Suit"><h3>Mens Formal High Neck Suit</h3><p>$32.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image39.jpeg" alt="Womens Trendy Suit"><h3>Womens Trendy Suit</h3><p>$25.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image41.jpg" alt="Leather HandBag"><h3>Leather HandBag</h3><p>$12.00</p></div>
-      <div class="arrival-card"><img src="../../Image/image36.jpeg" alt="Girls Raffle Trim Casual Wear"><h3>Girls Raffle Trim Casual Wear</h3><p>$18.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image43.jpg" alt="Trendy Womens Watch"><h3>Trendy Womens Watch</h3><p>$11.99</p></div>
-      <div class="arrival-card"><img src="../../Image/image42.jpeg" alt="Mens Casual Strips T-Shirt"><h3>Mens Casual Strips T-Shirt</h3><p>$16.99</p></div>
+      <?php if ($new_arrival_products): ?>
+        <?php foreach ($new_arrival_products as $product): ?>
+          <?php
+            $finalPrice = (float) $product['base_price'];
+            $isWishlisted = !empty($wishlist_ids[(int) $product['id']]);
+          ?>
+          <div class="arrival-card">
+            <img src="<?php echo htmlspecialchars(home_product_image($product['image_url'] ?? null)); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+            <h3><?php echo htmlspecialchars($product['product_name']); ?></h3>
+            <p><?php echo htmlspecialchars(home_product_price($finalPrice)); ?></p>
+            <div class="content">
+              <div class="card-actions">
+                <form method="post" action="../checkout/cart.php">
+                  <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                  <input type="hidden" name="product_name" value="<?php echo htmlspecialchars($product['product_name']); ?>">
+                  <input type="hidden" name="price" value="<?php echo htmlspecialchars((string) $finalPrice); ?>">
+                  <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+                  <button type="submit" name="add_to_cart" class="mini-cart-btn action-btn">
+                    <span class="action-btn-label">Add to cart</span>
+                  </button>
+                </form>
+                <?php if ($is_customer_logged_in): ?>
+                  <form method="post" action="../account/wishlist_action.php">
+                    <input type="hidden" name="product_id" value="<?php echo (int) $product['id']; ?>">
+                    <input type="hidden" name="wishlist_action" value="<?php echo $isWishlisted ? 'remove' : 'add'; ?>">
+                    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($current_request_uri); ?>">
+                    <button type="submit" class="wishlist-btn action-btn<?php echo $isWishlisted ? ' active' : ''; ?>">
+                      <i class="fas fa-heart"></i>
+                      <span class="action-btn-label"><?php echo $isWishlisted ? 'Remove Wishlist' : 'Add to Wishlist'; ?></span>
+                    </button>
+                  </form>
+                <?php else: ?>
+                  <a href="<?php echo htmlspecialchars($wishlist_login_url); ?>" class="wishlist-link action-btn">
+                    <i class="fas fa-heart"></i>
+                    <span class="action-btn-label">Login for Wishlist</span>
+                  </a>
+                <?php endif; ?>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="empty-state">No new arrivals are marked yet.</div>
+      <?php endif; ?>
     </div>
   </section>
 
@@ -637,9 +855,52 @@ $show_customer_auth_links = true;
     let currentProductIndex = 0;
     const products = document.querySelectorAll('.product-card');
     const totalProducts = products.length;
-    const productsPerPage = 3;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const paginationButtons = document.querySelector('.pagination-buttons');
+
+    function getProductsPerPage() {
+      if (window.innerWidth <= 520) {
+        return 1;
+      }
+
+      if (window.innerWidth <= 720) {
+        return 2;
+      }
+
+      if (window.innerWidth <= 1320) {
+        return 3;
+      }
+
+      return 4;
+    }
+
+    function syncPaginationVisibility(productsPerPage) {
+      if (!paginationButtons) {
+        return;
+      }
+
+      paginationButtons.style.display = totalProducts > productsPerPage ? 'flex' : 'none';
+    }
 
     function showProducts() {
+      if (totalProducts === 0) {
+        return;
+      }
+
+      const productsPerPage = getProductsPerPage();
+
+      if (currentProductIndex >= totalProducts) {
+        currentProductIndex = 0;
+      }
+
+      if (totalProducts <= productsPerPage) {
+        currentProductIndex = 0;
+      } else {
+        const maxStartIndex = Math.max(totalProducts - productsPerPage, 0);
+        currentProductIndex = Math.min(currentProductIndex, maxStartIndex);
+      }
+
       products.forEach((product, index) => {
         if (index >= currentProductIndex && index < currentProductIndex + productsPerPage) {
           product.style.display = 'block';
@@ -647,9 +908,18 @@ $show_customer_auth_links = true;
           product.style.display = 'none';
         }
       });
+
+      syncPaginationVisibility(productsPerPage);
     }
 
     function changeProduct(direction) {
+      const productsPerPage = getProductsPerPage();
+
+      if (totalProducts <= productsPerPage) {
+        showProducts();
+        return;
+      }
+
       currentProductIndex += direction * productsPerPage;
 
       if (currentProductIndex < 0) {
@@ -660,6 +930,8 @@ $show_customer_auth_links = true;
 
       showProducts();
     }
+
+    window.addEventListener('resize', showProducts);
 
     showProducts();
   </script>

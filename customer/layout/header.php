@@ -12,8 +12,81 @@ if ($customer_full_name === '') {
 }
 ?>
 <style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 5vw;
+    background: rgba(248, 244, 239, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    font-family: "Prata", serif;
+    font-size: 1.7rem;
+    color: var(--brand);
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  .navbar {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .navbar a {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: 0.25s;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .navbar a:hover,
+  .navbar a.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .auth-links {
+    display: flex;
+    gap: 0.6rem;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .auth-links a {
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    transition: 0.25s;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .auth-links a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
   .customer-menu {
     position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .customer-menu-btn {
@@ -28,6 +101,15 @@ if ($customer_full_name === '') {
     color: #3f342d;
     cursor: pointer;
     font-family: inherit;
+    text-decoration: none;
+  }
+
+  .customer-menu-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    color: currentColor;
+    flex-shrink: 0;
   }
 
   .customer-menu-list {
@@ -61,6 +143,33 @@ if ($customer_full_name === '') {
   .customer-menu.open .customer-menu-list {
     display: block;
   }
+
+  @media (max-width: 1120px) {
+    .header {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .auth-links {
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .auth-links a {
+      flex: 1;
+      text-align: center;
+    }
+
+    .navbar {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .customer-menu {
+      margin-left: 0;
+    }
+  }
 </style>
 <header class="header">
   <div class="logo">Auvish Closet</div>
@@ -71,20 +180,19 @@ if ($customer_full_name === '') {
     <a href="<?php echo $customer_base; ?>/checkout/cart.php"<?php echo $customer_active_page === 'cart' ? ' class="active"' : ''; ?>>Shopping Cart</a>
     <a href="<?php echo $customer_base; ?>/home-page/inquiry.php"<?php echo $customer_active_page === 'inquiry' ? ' class="active"' : ''; ?>>Support/Inquiry</a>
   </nav>
-  <div class="search-bar">
-    <input type="text" placeholder="Search for products..." />
-  </div>
   <?php if ($is_customer_logged_in): ?>
     <div class="customer-menu" id="customerMenu">
       <button type="button" class="customer-menu-btn" id="customerMenuBtn">
-        <i class="fas fa-user-circle" aria-hidden="true"></i>
+        <svg class="customer-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.14 0-7.5 2.52-7.5 5.63A1.12 1.12 0 0 0 5.63 21h12.74a1.12 1.12 0 0 0 1.13-1.12c0-3.11-3.36-5.63-7.5-5.63Z"/>
+        </svg>
         <?php echo htmlspecialchars($customer_full_name); ?>
       </button>
       <ul class="customer-menu-list" id="customerMenuList">
-        <li>My Orders</li>
-        <li>My Wishlists</li>
-        <li>My Requests</li>
-        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Managess Profile</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_orders.php">My Orders</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_wishlist.php">My Wishlists</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_requests.php">My Requests</a></li>
+        <li><a href="<?php echo $customer_base; ?>/account/my_profile.php">Manage Profile</a></li>
         <li><a href="<?php echo $customer_base; ?>/auth/logout.php">Logout</a></li>
       </ul>
     </div>

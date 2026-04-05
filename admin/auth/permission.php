@@ -67,9 +67,9 @@ function admin_has_any_permission($perm_names)
     return false;
 }
 
-function admin_has_any_permission_in_category($category)
+function admin_get_permission_categories()
 {
-    $category_permissions = array(
+    return array(
         "User Roles" => array(
             "User Role Summary",
             "Add User Role",
@@ -85,6 +85,7 @@ function admin_has_any_permission_in_category($category)
             "View System User",
             "Disable System User",
             "Active System User",
+            "Send System User Verification Email",
         ),
         "Brand" => array(
             "View Brand Summary",
@@ -100,7 +101,68 @@ function admin_has_any_permission_in_category($category)
             "Disable Category",
             "Active Category",
         ),
+        "Products" => array(
+            "View Product Summary",
+            "Add Product",
+            "View Product",
+            "Edit Product",
+            "Disable Product",
+            "Active Product",
+        ),
+        "Promotions" => array(
+            "View Promotion Summary",
+            "Add Promotion",
+            "View Promotion",
+            "Edit Promotion",
+            "Disable Promotion",
+            "Active Promotion",
+        ),
+        "Orders" => array(
+            "View Order Summary",
+            "View Order",
+            "Update Order Status",
+        ),
+        "Returns" => array(
+            "View Return Request Summary",
+            "View Return Request",
+            "Update Return Request Status",
+        ),
+        "Inquiry" => array(
+            "View Support Inquiry Summary",
+            "View Support Inquiry",
+            "Update Support Inquiry",
+            "Assign Support Inquiry",
+        ),
+        "Customers" => array(
+            "View Customer Summary",
+            "View Customer",
+            "Disable Customer",
+            "Active Customer",
+            "Send Customer Verification Email",
+        ),
+        "Reports" => array(
+            "View Sales Report",
+            "View Order Report",
+            "View Inventory Report",
+            "View Customer Report",
+        ),
     );
+}
+
+function admin_get_permission_category_name($permission_name)
+{
+    foreach (admin_get_permission_categories() as $category => $permissions) {
+        if (in_array($permission_name, $permissions, true)) {
+            return $category;
+        }
+    }
+
+    return "Other";
+}
+
+function admin_has_any_permission_in_category($category)
+{
+    $category_permissions = admin_get_permission_categories();
 
     if (!isset($category_permissions[$category])) {
         return false;

@@ -18,7 +18,6 @@ $message_type = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $first_name = trim($_POST['first_name'] ?? '');
     $last_name = trim($_POST['last_name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $address_line1 = trim($_POST['address_line1'] ?? '');
     $address_line2 = trim($_POST['address_line2'] ?? '');
@@ -26,20 +25,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postal_code = trim($_POST['postal_code'] ?? '');
     $country = trim($_POST['country'] ?? '');
 
-    if ($first_name === '' || $last_name === '' || $email === '') {
-        $message = 'First name, last name, and email are required.';
-        $message_type = 'error';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = 'Please enter a valid email address.';
+    if ($first_name === '' || $last_name === '') {
+        $message = 'First name and last name are required.';
         $message_type = 'error';
     } else {
-        $check_stmt = $conn->prepare("SELECT id FROM customer WHERE email = ? AND id != ? LIMIT 1");
-        $check_stmt->bind_param("si", $email, $customer_id);
-        $check_stmt->execute();
-        $check_stmt->store_result();
+        $existing_stmt = $conn->prepare("SELECT email FROM customer WHERE id = ? LIMIT 1");
+        $existing_email = '';
+        if ($existing_stmt) {
+            $existing_stmt->bind_param("i", $customer_id);
+            $existing_stmt->execute();
+            $existing_result = $existing_stmt->get_result();
+            $existing_customer = $existing_result ? $existing_result->fetch_assoc() : null;
+            $existing_email = trim((string)($existing_customer['email'] ?? ''));
+            $existing_stmt->close();
+        }
 
-        if ($check_stmt->num_rows > 0) {
-            $message = 'This email is already used by another account.';
+        if ($existing_email === '') {
+            $message = 'Unable to load your email address right now.';
             $message_type = 'error';
         } else {
             $update_stmt = $conn->prepare(
@@ -51,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 "sssssssssi",
                 $first_name,
                 $last_name,
-                $email,
+                $existing_email,
                 $phone,
                 $address_line1,
                 $address_line2,
@@ -64,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($update_stmt->execute()) {
                 $_SESSION['customer_first_name'] = $first_name;
                 $_SESSION['customer_last_name'] = $last_name;
-                $_SESSION['customer_email'] = $email;
+                $_SESSION['customer_email'] = $existing_email;
                 $message = 'Profile updated successfully.';
                 $message_type = 'success';
             } else {
@@ -74,8 +76,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $update_stmt->close();
         }
-
-        $check_stmt->close();
     }
 }
 
@@ -276,6 +276,11 @@ $show_customer_auth_links = false;
       font-family: inherit;
     }
 
+    input[readonly] {
+      background: #f5f1ed;
+      color: #6b625b;
+    }
+
     .btn {
       border: 0;
       border-radius: 10px;
@@ -400,7 +405,7 @@ $show_customer_auth_links = false;
 
           <div class="field">
             <label for="email">Email *</label>
-            <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($profile['email'] ?? ''); ?>" required>
+            <input type="email" id="email" name="email_display" value="<?php echo htmlspecialchars($profile['email'] ?? ''); ?>" readonly>
           </div>
 
           <div class="field">
