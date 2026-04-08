@@ -3,6 +3,8 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+date_default_timezone_set("Asia/Colombo");
+
 function admin_forbidden($message = "You do not have permission to access this page.")
 {
     http_response_code(403);

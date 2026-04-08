@@ -68,7 +68,7 @@ INSERT INTO system_users (
     1,
     1,
     'admin@gmail.com',
-    '$2y$10$JLmnrz5.jBkRWGNcUl7wMOkmtH0fiY8QG9CLH5AApDM9JsuOKCaJG',
+    '$2y$10$xdU.nZL/Nxqtoen7gCBUxe.neHc9Eqyupm8jDt601W74TDMghD2p6',
     'Super',
     'Admin',
     NULL,
@@ -89,6 +89,7 @@ Use these local URLs:
 
 - Customer home page: `http://localhost/auvishWeb/customer/home-page/Home.php`
 - Admin login: `http://localhost/auvishWeb/admin/auth/adminlogin.php`
+- Admin user name : admin@gmail.com, Admin pw : Admin123@
 
 If `localhost` does not open normally, use the Apache port configured in XAMPP.
 

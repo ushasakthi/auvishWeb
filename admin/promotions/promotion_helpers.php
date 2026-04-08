@@ -41,7 +41,7 @@ function admin_promotion_parse_datetime_input($value)
     return array(false, "");
 }
 
-function admin_promotion_fetch_products(mysqli $conn)
+function admin_promotion_fetch_products(mysqli $conn, $exclude_promotion_id = 0)
 {
     $products = array();
     $sql = "
@@ -56,14 +56,44 @@ function admin_promotion_fetch_products(mysqli $conn)
         FROM products p
         INNER JOIN brand b ON b.id = p.brand_id
         INNER JOIN category c ON c.id = p.category_id
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM promotion_product pp
+            INNER JOIN promotion pr ON pr.id = pp.promotion_id
+            WHERE pp.product_id = p.id
+              AND pr.is_active = 1
+              AND NOW() BETWEEN pr.start_at AND pr.end_at
+    ";
+
+    if ((int)$exclude_promotion_id > 0) {
+        $sql .= " AND pr.id <> ?";
+    }
+
+    $sql .= "
+        )
         ORDER BY p.product_name ASC, p.id ASC
     ";
-    $result = $conn->query($sql);
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $products[] = $row;
+
+    if ((int)$exclude_promotion_id > 0) {
+        $stmt = $conn->prepare($sql);
+        if ($stmt) {
+            $promotion_id = (int)$exclude_promotion_id;
+            $stmt->bind_param("i", $promotion_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            while ($result && ($row = $result->fetch_assoc())) {
+                $products[] = $row;
+            }
+            $stmt->close();
         }
-        $result->close();
+    } else {
+        $result = $conn->query($sql);
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $products[] = $row;
+            }
+            $result->close();
+        }
     }
 
     return $products;

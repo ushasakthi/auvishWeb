@@ -177,7 +177,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$products = admin_promotion_fetch_products($conn);
+$products = admin_promotion_fetch_products($conn, $id);
 $status_meta = admin_promotion_status_meta($promotion);
 
 include("../layout/header.php");
@@ -296,7 +296,7 @@ include("../layout/header.php");
           <div class="assignment-item">No products available for assignment.</div>
         <?php endif; ?>
       </div>
-      <div class="helper-text">Products can only be assigned while this promotion is currently live. A product already used in another live promotion cannot be assigned here. Products with base prices below the minimum order amount are disabled automatically.</div>
+      <div class="helper-text">Only products above the minimum order amount are shown here. Products already assigned to another live promotion are excluded automatically.</div>
     </div>
 
     <div class="form-group form-group-full">
@@ -313,8 +313,9 @@ include("../layout/header.php");
     const productRows = document.querySelectorAll("[data-product-row]");
     if (!searchInput || !productRows.length) { return; }
 
-    function syncMinimumOrderState() {
+    function syncProductVisibility() {
       const minOrderAmount = parseFloat(minOrderAmountInput && minOrderAmountInput.value ? minOrderAmountInput.value : "0");
+      const searchTerm = searchInput.value.trim().toLowerCase();
       productRows.forEach(function (row) {
         const checkbox = row.querySelector('input[type="checkbox"]');
         const statusPill = row.querySelector("[data-status-pill]");
@@ -331,6 +332,7 @@ include("../layout/header.php");
           checkbox.checked = false;
           checkbox.disabled = true;
           row.classList.add("is-disabled");
+          row.style.display = "none";
           statusPill.textContent = "Below Minimum";
           statusPill.classList.remove("status-on", "status-off");
           statusPill.classList.add("status-disabled-by-min");
@@ -342,22 +344,20 @@ include("../layout/header.php");
         statusPill.textContent = defaultLabel;
         statusPill.classList.remove("status-disabled-by-min", "status-on", "status-off");
         statusPill.classList.add(defaultClass);
+        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
       });
     }
 
     searchInput.addEventListener("input", function () {
-      const searchTerm = this.value.trim().toLowerCase();
-      productRows.forEach(function (row) {
-        row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
-      });
+      syncProductVisibility();
     });
 
     if (minOrderAmountInput) {
-      minOrderAmountInput.addEventListener("input", syncMinimumOrderState);
-      minOrderAmountInput.addEventListener("change", syncMinimumOrderState);
+      minOrderAmountInput.addEventListener("input", syncProductVisibility);
+      minOrderAmountInput.addEventListener("change", syncProductVisibility);
     }
 
-    syncMinimumOrderState();
+    syncProductVisibility();
   })();
 </script>
 
