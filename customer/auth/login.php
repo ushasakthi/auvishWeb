@@ -45,7 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    $conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+    $conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
     if ($conn->connect_error) {
         die('Connection failed: ' . $conn->connect_error);
     }

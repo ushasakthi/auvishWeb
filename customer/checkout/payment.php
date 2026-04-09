@@ -4,7 +4,8 @@ require_once __DIR__ . '/../auth/mailhog_mailer.php';
 require_once __DIR__ . '/order_notifications.php';
 require_once __DIR__ . '/../products/promotion_pricing.php';
 
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }

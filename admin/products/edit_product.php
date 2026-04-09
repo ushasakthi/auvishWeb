@@ -62,7 +62,7 @@ function admin_collect_product_variants_from_post_edit()
     return array(true, $variants);
 }
 
-$conn = new mysqli("localhost", "root", "", "auvishWeb");
+$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }

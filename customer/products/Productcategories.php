@@ -6,7 +6,8 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 $customer_active_page = 'categories';
 $show_customer_auth_links = true;
 
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }

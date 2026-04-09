@@ -18,7 +18,8 @@ if (!$is_customer_logged_in) {
 $customerId = (int) ($_SESSION['customer_id'] ?? 0);
 $wishlistFlash = consume_wishlist_flash();
 
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }

@@ -7,7 +7,8 @@ require_once __DIR__ . '/../checkout/order_notifications.php';
 $is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['customer_id']);
 
 // Database connection
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);

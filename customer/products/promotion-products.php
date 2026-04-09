@@ -10,7 +10,8 @@ $promotion_id = isset($_GET['promotion_id']) ? (int) $_GET['promotion_id'] : 0;
 $current_request_uri = $_SERVER['REQUEST_URI'] ?? '/customer/products/promotion-products.php';
 $login_url = '../auth/login.php?redirect=' . rawurlencode($current_request_uri);
 
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }

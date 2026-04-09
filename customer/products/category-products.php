@@ -18,7 +18,8 @@ $max_price = is_numeric($max_price_input) ? (float) $max_price_input : null;
 $current_request_uri = $_SERVER['REQUEST_URI'] ?? '/customer/products/category-products.php';
 $login_url = '../auth/login.php?redirect=' . rawurlencode($current_request_uri);
 
-$conn = new mysqli('localhost', 'root', '', 'auvishWeb');
+$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);
 }
