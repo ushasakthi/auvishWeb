@@ -10,7 +10,7 @@ if (empty($_SESSION["admin_user_id"])) {
     exit;
 }
 
-$conn = new mysqli("localhost", "root", "", "auvishWeb");
+$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
