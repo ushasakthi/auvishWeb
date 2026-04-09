@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Email and password are required.";
         $message_class = "error";
     } else {
-        $conn = new mysqli("localhost", "root", "", "auvishWeb");
+        $conn = new mysqli("localhost", "root", "1234", "auvishWeb");
         if ($conn->connect_error) {
             $message = "Database connection failed.";
             $message_class = "error";

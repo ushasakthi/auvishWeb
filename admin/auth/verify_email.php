@@ -9,7 +9,7 @@ $token = trim($_GET["token"] ?? "");
 if ($token === "") {
     $message = "Invalid or missing verification token.";
 } else {
-    $conn = new mysqli("localhost", "root", "", "auvishWeb");
+    $conn = new mysqli("localhost", "root", "1234", "auvishWeb");
     if ($conn->connect_error) {
         $message = "Database connection failed.";
     } else {

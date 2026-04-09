@@ -8,7 +8,7 @@ admin_require_any_permission(array("View System Summary", "View System Users"), 
 
 include("../layout/header.php");
 
-$conn = new mysqli("localhost", "root", "", "auvishWeb");
+$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }

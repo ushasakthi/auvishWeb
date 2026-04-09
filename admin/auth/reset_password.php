@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $token !== "") {
         $token_hash = hash("sha256", $token);
         $current_datetime = date("Y-m-d H:i:s");
 
-        $conn = new mysqli("localhost", "root", "", "auvishWeb");
+        $conn = new mysqli("localhost", "root", "1234", "auvishWeb");
         if ($conn->connect_error) {
             $message = "Database connection failed.";
             $message_class = "error";

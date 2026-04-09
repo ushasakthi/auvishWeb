@@ -4,7 +4,7 @@ require_once __DIR__ . "/../auth/activity_log.php";
 require_once __DIR__ . "/promotion_helpers.php";
 admin_require_permission("View Promotion Summary");
 
-$conn = new mysqli("localhost", "root", "", "auvishWeb");
+$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
