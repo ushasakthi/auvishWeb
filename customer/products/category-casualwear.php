@@ -29,7 +29,7 @@ $show_customer_auth_links = true;
       <div class="product-grid">
       <?php
           // Database connection
-          $conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+          $conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 
      

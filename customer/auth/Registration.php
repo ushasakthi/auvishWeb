@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($password !== $confirm_password) {
         $_SESSION['message'] = "<span style='color: red;'>Password and confirm password do not match.</span>";
     } else {
-        $conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+        $conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
         if ($conn->connect_error) {
             die('Connection failed: ' . $conn->connect_error);

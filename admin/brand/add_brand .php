@@ -5,7 +5,7 @@ include("../layout/header.php");
 $success_message = "";
 $error_message = "";
 
-$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+$conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 
 if ($conn->connect_error) {

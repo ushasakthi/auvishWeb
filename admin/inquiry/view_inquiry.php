@@ -5,7 +5,7 @@ require_once __DIR__ . "/../../customer/checkout/order_notifications.php";
 admin_require_permission("View Support Inquiry");
 date_default_timezone_set('Asia/Colombo');
 
-$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
+$conn = new mysqli("localhost", "root", "", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }

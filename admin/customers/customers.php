@@ -6,7 +6,7 @@ require_once __DIR__ . "/../../shared/account_verification.php";
 require_once __DIR__ . "/../../shared/csrf.php";
 admin_require_permission("View Customer Summary");
 
-$conn = new mysqli("localhost", "root", "1234", "auvishWeb");
+$conn = new mysqli("localhost", "root", "", "auvishWeb");
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }

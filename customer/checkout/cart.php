@@ -4,7 +4,7 @@ $is_customer_logged_in = !empty($_SESSION['logged_in']) && !empty($_SESSION['cus
 $login_redirect_target = $_SERVER['HTTP_REFERER'] ?? '../products/Productcategories.php';
 
 // Database connection
-$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+$conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 
 if ($conn->connect_error) {

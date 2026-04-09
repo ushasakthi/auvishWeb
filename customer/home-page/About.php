@@ -3,7 +3,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
   session_start();
 }
 
-$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+$conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 if ($conn->connect_error) {
   die('Connection failed: ' . $conn->connect_error);

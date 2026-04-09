@@ -7,7 +7,7 @@ if (empty($_SESSION['logged_in']) || empty($_SESSION['customer_id'])) {
     exit();
 }
 
-$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+$conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 if ($conn->connect_error) {
     die('Connection failed: ' . $conn->connect_error);

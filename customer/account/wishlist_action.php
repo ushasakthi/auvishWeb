@@ -25,7 +25,7 @@ if ($customerId <= 0 || $productId <= 0 || ($action !== 'add' && $action !== 're
     exit();
 }
 
-$conn = new mysqli('localhost', 'root', '1234', 'auvishWeb')
+$conn = new mysqli('localhost', 'root', "", 'auvishWeb')
 ;
 if ($conn->connect_error) {
     set_wishlist_flash('Wishlist service is unavailable right now.', 'wishlist-error');

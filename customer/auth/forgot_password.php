@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Email is required.";
         $message_class = "error";
     } else {
-        $conn = new mysqli("localhost", "root", "1234", "auvishWeb");
+        $conn = new mysqli("localhost", "root", "", "auvishWeb");
         if ($conn->connect_error) {
             $message = "Database connection failed.";
             $message_class = "error";
